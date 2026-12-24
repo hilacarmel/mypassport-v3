@@ -305,14 +305,22 @@
     function lbGo(d) { var n = lbI + d; if (n < 0 || n >= lbList.length) return; lbI = n; lbDraw(); }
     function lbDraw() {
         var ph = lbList[lbI];
-        lbEl.querySelector("img").src = ph.src;
-        lbEl.querySelector("#v3lbcap").value = ph.cap || "";
+        var im = lbEl.querySelector("img");
+        im.src = ph.src || "";
+        if (ph.load && !ph.loaded) {
+            ph.loaded = 1;
+            ph.load().then(function (u) { ph.src = u; if (lbEl && lbList[lbI] === ph) im.src = u; }).catch(function () { ph.loaded = 0; });
+        }
+        var capEl = lbEl.querySelector("#v3lbcap");
+        capEl.readOnly = lbRO; capEl.style.display = lbRO && !ph.cap ? "none" : "";
+        capEl.value = ph.cap || "";
         lbEl.querySelector("#v3lbn").textContent = (lbI + 1) + " / " + lbList.length;
         lbEl.querySelector("#v3lbp").style.visibility = lbI > 0 ? "visible" : "hidden";
         lbEl.querySelector("#v3lbx").style.visibility = lbI < lbList.length - 1 ? "visible" : "hidden";
     }
-    function lbOpen(list, i) {
-        lbClose(); lbList = list; lbI = i;
+    var lbRO = false;
+    function lbOpen(list, i, ro) {
+        lbClose(); lbList = list; lbI = i; lbRO = !!ro;
         lbEl = document.createElement("div");
         lbEl.style.cssText = "position:fixed;inset:0;z-index:2147482000;background:rgba(15,20,17,.92);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font-family:Inter,system-ui,sans-serif";
         var btn = "position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:24px;cursor:pointer";
@@ -403,6 +411,7 @@
     });
 
     window.V3S = {
+        lightbox: function (list, i, ro) { lbOpen(list, i, ro); },
         resolve: resolveUrls, lastError: function () { return resolveUrls.lastError; },
         start: function (user) { ME = user; },
         load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }).then(function () { return loadSharing(places); }).then(function () { return loadStories(places); }).catch(function (e) { console.warn("story load failed", e); }); }

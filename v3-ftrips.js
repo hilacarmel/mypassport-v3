@@ -54,9 +54,14 @@
                 var lines = String(t.itinerary).split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
                 if (lines.length) days.push({ d: "ITINERARY", items: lines.map(function (x) { return ["", x]; }) });
             }
+            var shared = [];
+            try {
+                var pr = await db.rpc("get_shared_trip_photos", { requested_trip_id: t.id });
+                if (pr.data && pr.data.status === "available") shared = (pr.data.photos || []).map(function (p) { return { id: p.id, cap: p.caption || "" }; });
+            } catch (e) { console.warn("shared photos", e); }
             var ps = paras(t.memories);
             return {
-                real: true, id: t.id, city: city, country: ctryName, date: t.dates || "", sights: [],
+                real: true, sharedPhotos: shared, id: t.id, city: city, country: ctryName, date: t.dates || "", sights: [],
                 photos: [], stories: stories[t.id] || [], hiddenStories: hidden[t.id] || 0, whyHidden: why,
                 share: { story: 1, itin: days.length > 0, blog: ps.length > 0 },
                 itin: days, blog: { title: t.title || city, paras: ps },
@@ -100,7 +105,11 @@
             if (n) h += '<div class="fplay" id="fplay" style="' + gStyle(["#2f5a49", "#17382b"]) + '"><div class="pb"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#214a3a"/></svg></div><div><b>Play story</b><small>' + n + (n === 1 ? " PHOTO" : " PHOTOS") + ' &middot; TAP TO WATCH</small></div></div>';
             else if (t.hiddenStories) h += '<div class="flock">' + esc2(pre) + " has " + t.hiddenStories + (t.hiddenStories === 1 ? " story photo" : " story photos") + " here, but the photo service would not show them to you yet. (" + esc2(t.whyHidden) + ")</div>";
             else h += '<div class="flock">' + esc2(pre) + " has no story right now. Stories last 24 hours.</div>";
-            h += '<div class="fnote">Posted photos are not shown here yet</div>';
+            if (t.sharedPhotos.length) {
+                h += '<div class="sec" style="margin-top:14px"><span>PHOTOS</span></div><div class="fpg">' + t.sharedPhotos.map(function (p, i) {
+                    return '<div class="fph v3fph" data-i="' + i + '" data-id="' + esc2(p.id) + '" style="background:#d7dfd6"><span>' + esc2(p.cap) + '</span></div>';
+                }).join("") + '</div>';
+            }
         } else if (ftab === "itin") {
             h += t.itin.length ? t.itin.map(function (dy) { return '<div class="fday"><div class="sec"><span>' + esc2(dy.d) + '</span></div>' + dy.items.map(function (it) { return '<div class="fstop"><span>' + esc2(it[0]) + '</span>' + esc2(it[1]) + '</div>'; }).join("") + '</div>'; }).join("") : '<div class="flock">' + esc2(pre) + " hasn't shared an itinerary for this trip.</div>";
         } else {
@@ -116,11 +125,53 @@
         if (t.stories.length) openStoryList(t.stories, [t.city, t.date].filter(Boolean).join(" \u00b7 "), false);
     };
 
+    /* ---------- a friend's posted photos, fetched one by one like the current site ---------- */
+    var BLOBS = {}, THUMBQ = [], thumbBusy = 0;
+    async function fetchPhoto(id, full) {
+        var r = await db.functions.invoke("cloudinary-photos", { body: { action: "shared_preview", photoId: id, full: !!full } });
+        if (r.error) throw r.error;
+        var d = r.data;
+        if (d instanceof Blob) return URL.createObjectURL(d);
+        if (d instanceof ArrayBuffer) return URL.createObjectURL(new Blob([d], { type: "image/jpeg" }));
+        throw new Error("Unexpected photo response");
+    }
+    function pumpThumbs() {
+        while (thumbBusy < 4 && THUMBQ.length) {
+            (function (el) {
+                thumbBusy++;
+                var id = el.getAttribute("data-id");
+                fetchPhoto(id, false).then(function (u) {
+                    BLOBS[id] = u;
+                    if (el.isConnected) { el.style.backgroundImage = "url(" + u + ")"; el.style.backgroundSize = "cover"; el.style.backgroundPosition = "center"; }
+                }).catch(function () { if (el.isConnected) el.title = "Photo unavailable"; })
+                  .then(function () { thumbBusy--; pumpThumbs(); });
+            })(THUMBQ.shift());
+        }
+    }
+    function hydratePhotos() {
+        Array.prototype.forEach.call(document.querySelectorAll("#fvw .v3fph"), function (el) {
+            var id = el.getAttribute("data-id");
+            if (BLOBS[id]) { el.style.backgroundImage = "url(" + BLOBS[id] + ")"; el.style.backgroundSize = "cover"; el.style.backgroundPosition = "center"; }
+            else if (!el.getAttribute("data-q")) { el.setAttribute("data-q", "1"); THUMBQ.push(el); }
+        });
+        pumpThumbs();
+    }
+    addEventListener("click", function (e) {
+        var el = hitAt(e, "#fvw .v3fph");
+        if (!el || !ftrip || !ftrip.real) return;
+        e.stopPropagation(); e.preventDefault();
+        var list = ftrip.sharedPhotos.map(function (p) {
+            return { id: p.id, cap: p.cap, src: BLOBS[p.id] || "", load: function () { return fetchPhoto(p.id, true); } };
+        });
+        V3S.lightbox(list, +el.getAttribute("data-i"), true);
+    }, true);
+
     /* ---------- show every stamp on a friend's passport ---------- */
     var ALL = {};
     var _rfv = renderFV;
     renderFV = function () {
         _rfv.apply(this, arguments);
+        try { hydratePhotos(); } catch (e) { console.warn(e); }
         try {
             var d = FD[fopen], box = $id("fvw");
             if (!d || !box || fcountry || ftrip) return;
