@@ -446,6 +446,18 @@
     async function fetchShared(id) {
         var r = await db.functions.invoke("cloudinary-photos", { body: { action: "shared_preview", photoId: id, full: true } });
         if (r.error) {
+            /* sign-in may be stale: refresh once and retry */
+            try {
+                var tx0 = r.error.context && r.error.context.text ? await r.error.context.clone().text() : "";
+                if (/unauthorized/i.test(tx0)) {
+                    var rf = await db.auth.refreshSession();
+                    console.info("[v3 shared photo] refreshed session:", rf && rf.error ? rf.error.message : "ok", rf && rf.data && rf.data.session ? "user " + rf.data.session.user.id : "no session");
+                    if (rf && rf.data && rf.data.session) r = await db.functions.invoke("cloudinary-photos", { body: { action: "shared_preview", photoId: id, full: true } });
+                    else throw new Error("Your sign-in has expired. Sign out and sign back in, then try again.");
+                }
+            } catch (e0) { if (/sign-in has expired/.test(e0.message)) throw e0; }
+        }
+        if (r.error) {
             var why = "";
             try { if (r.error.context && r.error.context.text) { var tx = await r.error.context.text(); try { var j = JSON.parse(tx); why = j.error || j.message || tx; } catch (x) { why = tx; } } } catch (x) {}
             throw new Error(why || r.error.message || "request failed");
