@@ -1510,7 +1510,7 @@ function drawDetail(){var p=curStamp,st=ST[key(p)],up=!!p.up;if(up){var rv=cur.v
  [].forEach.call(document.querySelectorAll('.tchip'),function(b){b.onclick=function(){var t=tr.filter(function(x){return x[2]===b.getAttribute('data-d')})[0];if(t){curStamp=t;seedState(t);drawDetail()}}});
  $('dstamp').innerHTML=up?'<div class="upph"><b>UPCOMING</b><span>'+esc(p[0])+'</span></div>':stamp(p,40+cur.places.indexOf(p));var dl=(p[1]==='United States of America'?'USA':p[1]);$('dtitle').textContent=(p[0]===dl||p[0]===p[1])?p[0]:p[0]+', '+dl;$('ddate').textContent=up?(p.range||'DATES TBD'):p[2];
  $('pcount').textContent=st.photosList.length+(st.photosList.length===1?' PHOTO':' PHOTOS');
- $('pgrid').innerHTML=st.photosList.map(function(ph){return '<div class="ptile" data-i="'+st.photosList.indexOf(ph)+'" style="'+(ph.src?'background-image:url('+ph.src+')':'background:linear-gradient(135deg,'+ph.grad[0]+','+ph.grad[1]+')')+'"><span>'+esc(ph.cap)+(ph.src?'':' · sample')+'</span>'+(ph.chk?'<i class="pchk">Checking\u2026</i>':'')+'</div>'}).join('')+'<button class="padd" id="padd"><b>+</b>Add photos</button><div class="pnote">Tap a photo to play your story and add captions.</div>';
+ $('pgrid').innerHTML=st.photosList.map(function(ph){return '<div class="ptile" data-i="'+st.photosList.indexOf(ph)+'" style="'+(ph.src?'background-image:url('+ph.src+')':'background:linear-gradient(135deg,'+ph.grad[0]+','+ph.grad[1]+')')+'"><span>'+esc(ph.cap)+(ph.src?'':' · sample')+'</span>'+(ph.chk?'<i class="pchk">Checking\u2026</i>':'')+'</div>'}).join('')+'<button class="padd" id="padd"><b>+</b>Add photos</button><div class="pnote">Photos here stay on your trip. Use Add to story for photos that disappear after 24 hours.</div>';
  $('padd').onclick=function(){$('pfile').click()};
  [].forEach.call(document.querySelectorAll('.ptile'),function(t){t.onclick=function(){openStory(+t.getAttribute('data-i'))}});
  $('itin').innerHTML=st.days.map(function(d,di){return '<div class="iday"><div class="dn">'+(d.label||'DAY '+(di+1))+'</div>'+d.stops.map(function(s){return '<div class="istop"><em>'+esc(s.t||'Stop')+'</em><span>'+esc(s.x)+'</span></div>'}).join('')+'<div data-d="'+di+'"><button class="iadd">+ Add a stop</button></div></div>'}).join('');
@@ -1537,11 +1537,12 @@ function drawPlay(){var st=ST[key(curStamp)],n=st.photosList.length,pc=$('playca
 $('playcard').addEventListener('click',function(){var st=ST[key(curStamp)];if(st.photosList.length)openStory(0);else $('pfile').click()});
 var svI=0,svOpen=false,svT=0,svTimer=null,SVMS=4500;
 var svSrc=null;document.body.appendChild($('sv'));
-function svDraw(){var rb=$('svrep');if(rb)rb.hidden=!svSrc;var L=svSrc?svSrc.L:ST[key(curStamp)].photosList,ph=L[svI];$('svcap').readOnly=!!svSrc;var lb=$('svloc');if(svSrc&&svSrc.loc){lb.hidden=false;lb.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="#c2566b"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>'+esc(svSrc.loc.city)+' &middot; See on globe'}else lb.hidden=true;
+function svDraw(){var rb=$('svrep');if(rb)rb.hidden=!svSrc||!!svSrc.own;var L=svSrc?svSrc.L:ST[key(curStamp)].photosList,ph=L[svI];$('svcap').readOnly=!!svSrc;var lb=$('svloc');if(svSrc&&svSrc.loc){lb.hidden=false;lb.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="#c2566b"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>'+esc(svSrc.loc.city)+' &middot; See on globe'}else lb.hidden=true;
  $('svbars').innerHTML=L.map(function(_,k){return '<i><b style="width:'+(k<svI?100:0)+'%"></b></i>'}).join('');
  var im=$('svimg');im.setAttribute('style',phStyle(ph));im.innerHTML=ph.src?'':'<b>'+esc(ph.cap)+'</b>';
  $('svtitle').textContent=svSrc?svSrc.title:curStamp[0]+' · '+curStamp[2];$('svcap').value=ph.cap||'';svT=0}
 function svTick(){if(!svOpen)return;if(document.activeElement===$('svcap'))return;svT+=60;var b=$('svbars').children[svI];if(b)b.firstChild.style.width=Math.min(100,svT/SVMS*100)+'%';if(svT>=SVMS)svNext()}
+function openStoryList(L,title,own){if(!L.length)return;svSrc={L:L,title:title,own:!!own};svI=0;svOpen=true;$('sv').hidden=false;svDraw();clearInterval(svTimer);svTimer=setInterval(svTick,60)}
 function openStory(i){var st=ST[key(curStamp)];if(!st.photosList.length)return;svI=Math.max(0,Math.min(i||0,st.photosList.length-1));svOpen=true;$('sv').hidden=false;svDraw();clearInterval(svTimer);svTimer=setInterval(svTick,60)}
 function closeStory(){var ext=!!svSrc,cb=svSrc&&svSrc.done;svSrc=null;$('svloc').hidden=true;svOpen=false;$('sv').hidden=true;clearInterval(svTimer);$('svcap').readOnly=false;if(!ext)drawDetail();if(cb)cb()}
 function svNext(){var n=svSrc?svSrc.L.length:ST[key(curStamp)].photosList.length;if(svI<n-1){svI++;svDraw()}else closeStory()}
@@ -1896,6 +1897,9 @@ applyMode();
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 /* V3 bridge: lets v3-data.js reach the app internals */
 window.MP={};
+Object.defineProperty(window.MP,'openStoryList',{get:function(){return openStoryList},set:function(v){openStoryList=v},enumerable:true});
+Object.defineProperty(window.MP,'drawPlay',{get:function(){return drawPlay},set:function(v){drawPlay=v},enumerable:true});
+Object.defineProperty(window.MP,'phStyle',{get:function(){return phStyle},set:function(v){phStyle=v},enumerable:true});
 Object.defineProperty(window.MP,'showView',{get:function(){return showView},enumerable:true});
 Object.defineProperty(window.MP,'curStamp',{get:function(){return curStamp},set:function(v){curStamp=v},enumerable:true});
 Object.defineProperty(window.MP,'drawDetail',{get:function(){return drawDetail},set:function(v){drawDetail=v},enumerable:true});

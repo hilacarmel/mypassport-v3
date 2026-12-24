@@ -146,7 +146,7 @@
         throw new Error("Photo could not be compressed enough.");
     }
 
-    async function uploadOne(file, tid, order) {
+    async function cloudUpload(file) {
         file = await shrink(file);
         var auth = await cloudAction({ action: "upload" });
         var form = new FormData();
@@ -156,6 +156,11 @@
         var res = await resp.json();
         if (!resp.ok) throw new Error((res.error && res.error.message) || "Upload failed");
         if (res.type !== "authenticated") throw new Error("Unexpected delivery type");
+        return res.public_id;
+    }
+    async function uploadOne(file, tid, order) {
+        var pid = await cloudUpload(file);
+        var res = { public_id: pid };
         var row = { user_id: ME.id, trip_id: tid, storage_provider: "cloudinary", cloudinary_public_id: res.public_id, storage_path: "cloudinary:" + res.public_id, sort_order: order };
         var ins = await db.from("photos").insert(row).select("*").single();
         if (ins.error || !ins.data) {
@@ -195,9 +200,83 @@
         }, 0);
     }, true);
 
+    /* ---------- temporary stories (24 hours) -> stories table ---------- */
+    function hoursLeft(rec) { return Math.max(1, Math.ceil((new Date(rec.expires_at) - Date.now()) / 3600000)); }
+    function storyOf(pl) { var st = ST[key(pl)]; if (st && !st.storyList) st.storyList = []; return st; }
+    async function loadStories(places) {
+        var r = await db.from("stories").select("*").eq("user_id", ME.id).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true });
+        if (r.error) { console.warn("stories", r.error); return; }
+        var rows = r.data || [];
+        var urls = await resolveUrls(rows);
+        places.forEach(function (pl) {
+            var st = storyOf(pl); if (!st) return;
+            st.storyList = rows.filter(function (x) { return pl.tid && x.trip_id === pl.tid; }).map(function (rec) {
+                return { src: urls[rec.id] || PLACEHOLDER, cap: rec.caption || "", rec: rec, grad: GRAD };
+            });
+        });
+        try { drawPlay(); } catch (e) {}
+    }
+    var _drawPlay = drawPlay;
+    drawPlay = function () {
+        if (!ME) return _drawPlay.apply(this, arguments);
+        var st = storyOf(curStamp), L = st.storyList, n = L.length;
+        if (n) {
+            $id("pcov").setAttribute("style", phStyle(L[0]));
+            $id("ptxt").innerHTML = "Play story<small>" + n + (n === 1 ? " PHOTO" : " PHOTOS") + " &middot; GONE IN " + hoursLeft(L[0].rec) + "H</small>";
+            $id("pplay").style.visibility = "visible";
+        } else {
+            $id("pcov").setAttribute("style", "background:linear-gradient(160deg,#cdd8cf,#a9bdb0)");
+            $id("ptxt").innerHTML = "No story yet<small>ADD PHOTOS FOR A 24-HOUR STORY</small>";
+            $id("pplay").style.visibility = "hidden";
+        }
+    };
+    // Add-to-story button and its own file picker, right under the card.
+    (function () {
+        var pc = $id("playcard"); if (!pc || $id("v3addstory")) return;
+        var b = document.createElement("button"); b.type = "button"; b.id = "v3addstory";
+        b.textContent = "+ Add to story (disappears in 24h)";
+        b.style.cssText = "display:block;margin:10px 0 0;padding:8px 14px;border:1px solid #d9cfb7;border-radius:999px;background:#fff;color:#6b5a2c;font:600 12.5px Inter,sans-serif;cursor:pointer";
+        var f = document.createElement("input"); f.type = "file"; f.id = "sfile"; f.accept = "image/*"; f.multiple = true; f.hidden = true;
+        pc.insertAdjacentElement("afterend", f); pc.insertAdjacentElement("afterend", b);
+    })();
+    addEventListener("click", function (e) {
+        var t = e.target; if (!t || !t.closest || !ME) return;
+        if (t.closest("#v3addstory")) { e.stopPropagation(); e.preventDefault(); $id("sfile").click(); return; }
+        if (t.closest("#playcard")) {
+            e.stopPropagation(); e.preventDefault();
+            var st = storyOf(curStamp);
+            if (st.storyList.length) openStoryList(st.storyList, curStamp[0] + " \u00b7 your story", true);
+            else $id("sfile").click();
+        }
+    }, true);
+    var sfile = $id("sfile");
+    if (sfile) sfile.addEventListener("change", function (e) {
+        var files = Array.prototype.slice.call(e.target.files || []); e.target.value = "";
+        if (!files.length) return;
+        var pl = curStamp, st = storyOf(pl);
+        toast("Adding to your story...");
+        files.forEach(function (file, i) {
+            uploadChain = uploadChain.then(async function () {
+                try {
+                    var tid = await ensureTrip(pl);
+                    var pid = await cloudUpload(file);
+                    var ins = await db.from("stories").insert({ user_id: ME.id, trip_id: tid, storage_provider: "cloudinary", cloudinary_public_id: pid, storage_path: "cloudinary:" + pid }).select("*").single();
+                    if (ins.error || !ins.data) { try { await cloudAction({ action: "delete", publicId: pid }); } catch (x) {} throw ins.error || new Error("Could not save the story photo."); }
+                    var urls = await resolveUrls([ins.data]);
+                    st.storyList.push({ src: urls[ins.data.id] || PLACEHOLDER, cap: "", rec: ins.data, grad: GRAD });
+                    try { drawPlay(); } catch (x) {}
+                    toast(files.length > 1 ? "Story photo " + (i + 1) + " of " + files.length + " added" : "Added to your story");
+                } catch (err) {
+                    var m = errText(err);
+                    toast(/could not be decoded|source image|Failed to execute/i.test(m) ? "That photo format is not supported yet. Try a JPG or PNG." : /trip_id/.test(m) ? "Story is not set up in the database yet." : "Could not add to story: " + m);
+                }
+            });
+        });
+    });
+
     window.V3S = {
         start: function (user) { ME = user; },
-        load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }); }
+        load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }).then(function () { return loadStories(places); }).catch(function (e) { console.warn("story load failed", e); }); }
     };
 
     } // with (MP)
