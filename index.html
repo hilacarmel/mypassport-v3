@@ -734,6 +734,7 @@ html[data-ob],html[data-ob] body{background:radial-gradient(ellipse at 50% 40%,v
 .sw{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;cursor:pointer}
 .sw .shr{position:absolute;right:10px;top:8px;width:20px;height:20px;border-radius:50%;background:#214a3a;display:none;align-items:center;justify-content:center}
 .sw.on .shr{display:flex}
+.sw .v3sx{position:absolute;left:10px;top:8px;width:22px;height:22px;border-radius:50%;border:1px solid #d9cfb7;background:rgba(250,248,241,.92);color:#8a7440;font:600 15px/18px Inter,sans-serif;padding:0;cursor:pointer;opacity:.55;z-index:3}
 .sw .shr svg{width:12px!important;height:12px!important;max-width:none;display:block}
 @media (max-width:640px){.dcard{grid-template-columns:1fr;overflow:auto}.dleft{border-right:0;border-bottom:1px solid #e6dfcc}.dright{max-height:none}}
 .tback{align-self:flex-start;margin:-6px 0 8px -6px;background:none;border:0;font:500 13px Inter,sans-serif;color:#6e5a22;cursor:pointer;padding:6px 8px;border-radius:999px}.tback:hover{background:#ece5d1;color:var(--green)}
@@ -1407,7 +1408,7 @@ function stamp(p,i){
 function key(p){return p[0]+'|'+p[1]+'|'+p[2]+(p.uk||'')}
 function cStamp(c){var n=c.trips.filter(function(t){return !isBare(t)}).length;return [c.name,n?(n+(n===1?' TRIP':' TRIPS')):'VISITED','SINCE '+c.since]}
 function anyShared(c){return c.trips.some(function(t){var st=ST[key(t)];return st&&st.all})}
-function wrap(c,i){return '<div class="sw'+(anyShared(c)?' on':'')+'" data-i="'+i+'">'+stamp(cStamp(c),i)+'<div class="shr" title="Shared with friends"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c2 .7 3.2 2.5 3.5 5"/></svg></div></div>'}
+function wrap(c,i){return '<div class="sw'+(anyShared(c)?' on':'')+'" data-i="'+i+'">'+stamp(cStamp(c),i)+'<button type="button" class="v3sx" title="Remove this stamp" aria-label="Remove this stamp">&times;</button><div class="shr" title="Shared with friends"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c2 .7 3.2 2.5 3.5 5"/></svg></div></div>'}
 function ph(n,add){var o='';for(var k=0;k<n;k++)o+=(add&&k===0)?'<div class="ph0 add"><b>+</b>Add a trip</div>':'<div class="ph0"></div>';return o}
 var sPage=0;
 function upItems(){return UPT.slice().sort(function(a,b){var x=(a.dates&&a.dates.length)?Math.min.apply(null,a.dates):9e15,y=(b.dates&&b.dates.length)?Math.min.apply(null,b.dates):9e15;return x-y})}
@@ -1782,7 +1783,7 @@ $('dglobe').addEventListener('click',function(){var p=curStamp;closeDetail();ste
 
 /* geometric hit-testing for stamps and feed (does not depend on the browser's 3D hit-testing) */
 function hitAt(e,sel){var els=document.querySelectorAll(sel);for(var i=0;i<els.length;i++){var r=els[i].getBoundingClientRect();if(r.width&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return els[i]}return null}
-addEventListener('click',function(e){if(detailOpen||!open||svOpen||expFull()||msgOn||!$('repm').hidden)return;
+addEventListener('click',function(e){if(window.__v3modal||detailOpen||!open||svOpen||expFull()||msgOn||!$('repm').hidden)return;
  var hn=hitAt(e,'.leaf'+step+' .hnav b');if(hn){var dt=+hn.getAttribute('data-t')-step;if(dt){go(dt)}e.stopPropagation();return}
  if(step===2){var zb=gcopen?null:hitAt(e,'#zin, #zout');if(zb&&globeApi){globeApi.zoom(zb.id==='zin'?1:-1);e.stopPropagation();return}if(gcopen){if(hitAt(e,'#gcback')){var bsrc=gcSrc;closeGC();if(bsrc==='explore')expShow();e.stopPropagation();return}
    if(gcform){var gi=hitAt(e,'.gci');if(gi){gi.focus();e.stopPropagation();return}if(hitAt(e,'#gcsave')){saveGPlan();e.stopPropagation();return}if(hitAt(e,'#gccancel')){gcform=false;renderGC(gcfeat);e.stopPropagation();return}}
@@ -1899,6 +1900,8 @@ applyMode();
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 /* V3 bridge: lets v3-data.js reach the app internals */
 window.MP={};
+Object.defineProperty(window.MP,'renderStamps',{get:function(){return renderStamps},set:function(v){renderStamps=v},enumerable:true});
+Object.defineProperty(window.MP,'countries',{get:function(){return countries},set:function(v){countries=v},enumerable:true});
 Object.defineProperty(window.MP,'closeDetail',{get:function(){return closeDetail},set:function(v){closeDetail=v},enumerable:true});
 Object.defineProperty(window.MP,'refreshStats',{get:function(){return refreshStats},set:function(v){refreshStats=v},enumerable:true});
 Object.defineProperty(window.MP,'UPT',{get:function(){return UPT},set:function(v){UPT=v},enumerable:true});
@@ -2008,16 +2011,16 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="v3-friends.js?v=20261224z"></script>
-<script src="v3-stamps.js?v=20261224z"></script>
-<script src="v3-ftrips.js?v=20261224z"></script>
-<script src="v3-msgs.js?v=20261224z"></script>
-<script src="v3-itin.js?v=20261224z"></script>
-<script src="v3-explore.js?v=20261224z"></script>
-<script src="v3-upcoming.js?v=20261224z"></script>
-<script src="v3-manage.js?v=20261224z"></script>
-<script src="v3-privacy.js?v=20261224z"></script>
-<script src="v3-session.js?v=20261224z"></script>
-<script src="v3-data.js?v=20261224z"></script>
+<script src="v3-friends.js?v=20261224zz"></script>
+<script src="v3-stamps.js?v=20261224zz"></script>
+<script src="v3-ftrips.js?v=20261224zz"></script>
+<script src="v3-msgs.js?v=20261224zz"></script>
+<script src="v3-itin.js?v=20261224zz"></script>
+<script src="v3-explore.js?v=20261224zz"></script>
+<script src="v3-upcoming.js?v=20261224zz"></script>
+<script src="v3-manage.js?v=20261224zz"></script>
+<script src="v3-privacy.js?v=20261224zz"></script>
+<script src="v3-session.js?v=20261224zz"></script>
+<script src="v3-data.js?v=20261224zz"></script>
 </body>
 </html>

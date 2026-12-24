@@ -103,6 +103,41 @@
         else if (t.closest("#v3dgo")) { e.stopPropagation(); e.preventDefault(); runDelete(t.closest("#v3dgo")); }
     }, true);
 
+    /* shared by "delete a trip" and "remove a stamp" */
+    async function purge(places) {
+        var me = await uid(); if (!me) throw new Error("Not signed in.");
+        var tids = places.map(function (x) { return x.tid; }).filter(Boolean);
+        if (tids.length) {
+            var pr = await db.from("photos").select("cloudinary_public_id").in("trip_id", tids).eq("user_id", me);
+            var sr = await db.from("stories").select("cloudinary_public_id").in("trip_id", tids).eq("user_id", me);
+            var ids = [].concat((pr.data || []), (sr.data || [])).map(function (x) { return x.cloudinary_public_id; }).filter(Boolean);
+            for (var k = 0; k < ids.length; k++) { try { await V3S.cloudDelete(ids[k]); } catch (e) { console.warn("cloud delete", e); } }
+            var d1 = await db.from("trips").delete().in("id", tids).eq("user_id", me).select("id");
+            if (d1.error) throw d1.error;
+        }
+        var dids = [], removedCountry = false;
+        places.forEach(function (x) {
+            if (!x.did || dids.indexOf(x.did) > -1) return;
+            var left = cur.places.filter(function (y) { return places.indexOf(y) < 0 && y.did === x.did; });
+            if (!left.length) dids.push(x.did);
+        });
+        if (dids.length) {
+            var d2 = await db.from("destinations").delete().in("id", dids).eq("user_id", me).select("id");
+            if (d2.error) throw d2.error;
+            dids.forEach(function (id) { if (window.V3D) V3D.forgetDest(id); });
+            removedCountry = true;
+        }
+        places.forEach(function (pl) {
+            var ix = cur.places.indexOf(pl); if (ix > -1) cur.places.splice(ix, 1);
+            try { delete ST[key(pl)]; } catch (e) {}
+        });
+        var labels = {}; places.forEach(function (pl) { labels[pl[1]] = 1; });
+        Object.keys(labels).forEach(function (lb) {
+            if (!cur.places.some(function (x) { return x[1] === lb; })) { var vi = cur.visited.indexOf(worldName(lb)); if (vi > -1) cur.visited.splice(vi, 1); }
+        });
+        return removedCountry;
+    }
+
     async function runDelete(btn) {
         var pl = curStamp; if (!pl) return;
         btn.disabled = true; btn.textContent = "Deleting...";
@@ -114,28 +149,7 @@
                 toast("Plan deleted.");
                 return;
             }
-            var me = await uid(); if (!me) throw new Error("Not signed in.");
-            if (pl.tid) {
-                /* stored images first, so none are left behind */
-                var pr = await db.from("photos").select("cloudinary_public_id").eq("trip_id", pl.tid).eq("user_id", me);
-                var sr = await db.from("stories").select("cloudinary_public_id").eq("trip_id", pl.tid).eq("user_id", me);
-                var ids = [].concat((pr.data || []), (sr.data || [])).map(function (x) { return x.cloudinary_public_id; }).filter(Boolean);
-                for (var k = 0; k < ids.length; k++) { try { await V3S.cloudDelete(ids[k]); } catch (e) { console.warn("cloud delete", e); } }
-                var d1 = await db.from("trips").delete().eq("id", pl.tid).eq("user_id", me).select("id");
-                if (d1.error) throw d1.error;
-            }
-            var others = cur.places.filter(function (x) { return x !== pl && x.did && x.did === pl.did; });
-            var removedCountry = false;
-            if (pl.did && !others.length) {
-                var d2 = await db.from("destinations").delete().eq("id", pl.did).eq("user_id", me).select("id");
-                if (d2.error) throw d2.error;
-                if (window.V3D) V3D.forgetDest(pl.did);
-                removedCountry = true;
-            }
-            var ix = cur.places.indexOf(pl); if (ix > -1) cur.places.splice(ix, 1);
-            try { delete ST[key(pl)]; } catch (e) {}
-            var wn = worldName(pl[1]);
-            if (!cur.places.some(function (x) { return x[1] === pl[1]; })) { var vi = cur.visited.indexOf(wn); if (vi > -1) cur.visited.splice(vi, 1); }
+            var removedCountry = await purge([pl]);
             armed = false;
             refreshStats(); closeDetail();
             toast(removedCountry ? pl[1] + " stamp removed." : "Trip deleted.");
@@ -144,6 +158,45 @@
             toast("Could not delete: " + errText(e));
         }
     }
+
+    /* ---------- the X on a stamp ---------- */
+    var cf = null;
+    function closeConfirm() { if (cf) { cf.remove(); cf = null; } window.__v3modal = false; }
+    function askRemove(c) {
+        closeConfirm();
+        var n = c.trips.length, photos = 0;
+        c.trips.forEach(function (t) { var s = ST[key(t)]; if (s) photos += s.photosList.length; });
+        cf = document.createElement("div");
+        cf.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(20,28,24,.55);display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif";
+        cf.innerHTML = '<div style="background:#faf8f1;border-radius:16px;padding:22px 24px;width:min(380px,90vw);box-shadow:0 20px 60px rgba(0,0,0,.35);color:#24402f">' +
+            '<div style="font:600 19px \'Source Serif 4\',Georgia,serif;margin-bottom:8px">Remove the ' + esc(c.name) + ' stamp?</div>' +
+            '<div style="font:400 14px/1.5 Inter,sans-serif;color:#4d3b1c;margin-bottom:16px">This permanently deletes ' + (n === 1 ? "your 1 trip" : "all " + n + " of your trips") + ' to ' + esc(c.name) + ', with ' + photos + (photos === 1 ? " photo" : " photos") + ', stories, itineraries and blogs. It can\u2019t be undone.</div>' +
+            '<div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" id="v3cfno" style="border:1px solid #d9cfb7;border-radius:999px;background:none;color:#6b5a2c;font:600 13px Inter,sans-serif;padding:9px 16px;cursor:pointer">Keep it</button>' +
+            '<button type="button" id="v3cfgo" style="border:0;border-radius:999px;background:#b3412f;color:#fff;font:600 13px Inter,sans-serif;padding:9px 16px;cursor:pointer">Remove stamp</button></div></div>';
+        document.body.appendChild(cf);
+        window.__v3modal = true;
+        cf.addEventListener("click", async function (e) {
+            e.stopPropagation();
+            var t = e.target;
+            if (t === cf || (t.id === "v3cfno")) { closeConfirm(); return; }
+            if (t.id === "v3cfgo") {
+                t.disabled = true; t.textContent = "Removing...";
+                try {
+                    await purge(c.trips.slice());
+                    closeConfirm(); refreshStats(); try { renderStamps(); } catch (x) {}
+                    toast(c.name + " stamp removed.");
+                } catch (err) { t.disabled = false; t.textContent = "Remove stamp"; toast("Could not remove the stamp: " + errText(err)); }
+            }
+        });
+    }
+    addEventListener("click", function (e) {
+        if (cf) return;
+        var x = hitAt(e, ".v3sx");
+        if (!x) return;
+        e.stopPropagation(); e.preventDefault();
+        var sw = x.closest(".sw"), c = countries[+sw.getAttribute("data-i")];
+        if (c) askRemove(c);
+    }, true);
 
     } // with
 })();
