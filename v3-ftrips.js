@@ -54,14 +54,17 @@
                 var lines = String(t.itinerary).split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
                 if (lines.length) days.push({ d: "ITINERARY", items: lines.map(function (x) { return ["", x]; }) });
             }
-            var shared = [];
+            var shared = [], pstatus = "";
             try {
                 var pr = await db.rpc("get_shared_trip_photos", { requested_trip_id: t.id });
-                if (pr.data && pr.data.status === "available") shared = (pr.data.photos || []).map(function (p) { return { id: p.id, cap: p.caption || "" }; });
-            } catch (e) { console.warn("shared photos", e); }
+                if (pr.error) pstatus = "error: " + (pr.error.message || "");
+                else if (pr.data && pr.data.status === "available") { shared = (pr.data.photos || []).map(function (p) { return { id: p.id, cap: p.caption || "" }; }); pstatus = shared.length ? "" : "none"; }
+                else pstatus = (pr.data && pr.data.status) || "unavailable";
+                console.info("[v3 friend photos]", t.id, pstatus, shared.length);
+            } catch (e) { console.warn("shared photos", e); pstatus = "error: " + (e && e.message); }
             var ps = paras(t.memories);
             return {
-                real: true, sharedPhotos: shared, id: t.id, city: city, country: ctryName, date: t.dates || "", sights: [],
+                real: true, sharedPhotos: shared, photoStatus: pstatus, id: t.id, city: city, country: ctryName, date: t.dates || "", sights: [],
                 photos: [], stories: stories[t.id] || [], hiddenStories: hidden[t.id] || 0, whyHidden: why,
                 share: { story: 1, itin: days.length > 0, blog: ps.length > 0 },
                 itin: days, blog: { title: t.title || city, paras: ps },
@@ -105,6 +108,12 @@
             if (n) h += '<div class="fplay" id="fplay" style="' + gStyle(["#2f5a49", "#17382b"]) + '"><div class="pb"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#214a3a"/></svg></div><div><b>Play story</b><small>' + n + (n === 1 ? " PHOTO" : " PHOTOS") + ' &middot; TAP TO WATCH</small></div></div>';
             else if (t.hiddenStories) h += '<div class="flock">' + esc2(pre) + " has " + t.hiddenStories + (t.hiddenStories === 1 ? " story photo" : " story photos") + " here, but the photo service would not show them to you yet. (" + esc2(t.whyHidden) + ")</div>";
             else h += '<div class="flock">' + esc2(pre) + " has no story right now. Stories last 24 hours.</div>";
+            if (!t.sharedPhotos.length) {
+                var why = t.photoStatus === "none" ? "No posted photos are shared for this trip."
+                    : /^error/.test(t.photoStatus) ? "Posted photos could not be loaded (" + t.photoStatus + ")."
+                    : "Posted photos are not shared with you (" + t.photoStatus + ").";
+                h += '<div class="fnote">' + esc2(why) + '</div>';
+            }
             if (t.sharedPhotos.length) {
                 h += '<div class="sec" style="margin-top:14px"><span>PHOTOS</span></div><div class="fpg">' + t.sharedPhotos.map(function (p, i) {
                     return '<div class="fph v3fph" data-i="' + i + '" data-id="' + esc2(p.id) + '" style="background:#d7dfd6"><span>' + esc2(p.cap) + '</span></div>';
