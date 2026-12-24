@@ -34,12 +34,12 @@
         try {
             var r = await db.from("messages").select("id,sender_id,recipient_id,body,created_at,read_at").order("created_at", { ascending: false }).limit(500);
             if (r.error) { console.warn("messages", r.error); return; }
-            var rows = (r.data || []).slice().reverse(), by = {}, unr = {};
+            var rows = (r.data || []).slice().reverse(), by = {}, unr = {}, last = {};
             rows.forEach(function (m) {
                 var mine = m.sender_id === ME.id, nm = nameFor(mine ? m.recipient_id : m.sender_id);
                 if (!nm) return;
                 (by[nm] = by[nm] || []).push({ me: mine ? 1 : 0, t: m.body, ts: ago(m.created_at), id: m.id });
-                if (!mine && !m.read_at) (unr[nm] = unr[nm] || []).push(m.id);
+                if (!mine && !m.read_at) { (unr[nm] = unr[nm] || []).push(m.id); last[nm] = m; }
             });
             var changedOpen = false;
             cur.friends.forEach(function (f) {
@@ -58,8 +58,17 @@
             if (msgOn && changedOpen) rerender();
             else if (msgOn) { var ml = $id("mlist"); if (ml) rerender(); }
             msgBadge();
+            pushNotes(last);
         } catch (e) { console.warn("messages", e); }
         finally { busyLoad = false; }
+    }
+    function pushNotes(last) {
+        if (last) pushNotes.last = last; else last = pushNotes.last || {};
+        var list = Object.keys(UNR).filter(function (n) { return UNR[n] && UNR[n].length && last[n]; }).map(function (n) {
+            var f = (FD[n] || {});
+            return { name: n, user: f.user || f.username || "", body: last[n].body, at: last[n].created_at, count: UNR[n].length };
+        }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+        if (window.V3F && V3F.setMsgNotes) V3F.setMsgNotes(list);
     }
     function rerender() {
         var inp = $id("mi"), v = inp ? inp.value : "", had = inp && document.activeElement === inp;
@@ -69,7 +78,7 @@
     async function markRead() {
         var n = msgSel, ids = n && UNR[n];
         if (!ids || !ids.length) return;
-        UNR[n] = [];
+        UNR[n] = []; pushNotes();
         var r = await db.from("messages").update({ read_at: new Date().toISOString() }).in("id", ids);
         if (r.error) { UNR[n] = ids; console.warn("mark read", r.error); }
     }

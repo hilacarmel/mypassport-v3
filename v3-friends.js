@@ -82,6 +82,7 @@
 
     /* ---------- hearts other people gave my photos (for the bell) ---------- */
     var HN = [];
+    var MN = [];  /* unread messages, one per friend */
     function hseenKey() { return "v3hseen:" + (ME && ME.id); }
     function hseen() { try { return localStorage.getItem(hseenKey()) || ""; } catch (e) { return ""; } }
     async function loadHearts() {
@@ -317,17 +318,20 @@
     function closePop(){ if(popEl){popEl.remove();popEl=null;} }
     function updateBell(){
         var b=$id("tbbell"); if(!b) return;
-        var d=b.querySelector(".v3dot"), sn=hseen(), n=FR.incoming.length+HN.filter(function(x){return !sn||x.at>sn;}).length;
+        var d=b.querySelector(".v3dot"), sn=hseen(), n=FR.incoming.length+MN.length+HN.filter(function(x){return !sn||x.at>sn;}).length;
         if(!n){ if(d) d.remove(); } else { if(!d){d=document.createElement("span");d.className="v3dot";b.appendChild(d);} d.textContent=n; }
         if(popEl) drawPop();
     }
     function drawPop(){
         var h="<h6>NOTIFICATIONS</h6>";
-        if(!FR.incoming.length&&!HN.length) h+='<div class="none">No new notifications</div>';
+        if(!FR.incoming.length&&!HN.length&&!MN.length) h+='<div class="none">No new notifications</div>';
         FR.incoming.forEach(function(x){
             var nm=x.display_name||x.username;
             h+='<div class="nr"><div class="av" style="background:'+colorFor(x.username)+'">'+esc(inis(nm))+'</div><div class="t"><b>'+esc(nm)+'</b><span>@'+esc(x.username)+' wants to swap passports</span></div>'+
                '<button type="button" class="go" data-a="acc" data-id="'+esc(x.connection_id)+'">Accept</button><button type="button" data-a="dec" data-id="'+esc(x.connection_id)+'">Decline</button></div>';
+        });
+        MN.forEach(function(x){
+            h+='<div class="nr" data-msg="'+esc(x.name)+'" style="cursor:pointer"><div class="av" style="background:'+colorFor(x.user||x.name)+'">'+esc(inis(x.name))+'</div><div class="t"><b>'+esc(x.name)+' <i style="font-style:normal;color:#b3412f;font-size:11px">NEW</i></b><span>&#9993; '+(x.count>1?x.count+' new messages':'&ldquo;'+esc(String(x.body||"").slice(0,60))+'&rdquo;')+' &middot; '+esc(ago(x.at))+'</span></div></div>';
         });
         HN.slice(0,15).forEach(function(x){
             var isNew=!seenAtOpen||x.at>seenAtOpen;
@@ -346,6 +350,8 @@
             return;
         }
         if(popEl&&e.target.closest&&popEl.contains(e.target)){
+            var mg=e.target.closest(".nr[data-msg]");
+            if(mg){ e.stopPropagation(); e.preventDefault(); var mn=mg.getAttribute("data-msg"); closePop(); try{ msgShow(mn); }catch(err){ console.warn(err); } return; }
             var sh=e.target.closest(".nr[data-share]");
             if(sh){ e.stopPropagation(); e.preventDefault(); var spid=sh.getAttribute("data-share"); closePop(); if(window.V3S&&V3S.openShared) V3S.openShared(spid); return; }
             var btn=e.target.closest("button[data-a]"); e.stopPropagation(); e.preventDefault();
@@ -360,6 +366,7 @@
 
     /* ---------- start / stop ---------- */
     window.V3F = {
+        setMsgNotes: function(list){ MN = list || []; updateBell(); },
         start: async function (user) {
             ME = user;
             paintQr();
