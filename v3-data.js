@@ -197,7 +197,9 @@
             applyReal(data);
             addSignOut();
             enterApp();
+            if (window.V3I) { V3I.start(ME); }
             if (window.V3S) { V3S.start(ME); V3S.load(data.places); }
+            if (window.V3I) { V3I.load(data.places); }
             if (window.V3M) V3M.start(ME);
             if (window.V3F) V3F.start(ME);
         } else {
@@ -307,6 +309,7 @@
             obFinish("new");
             ensureST();
             addSignOut();
+            if (window.V3I) V3I.start(ME);
             if (window.V3S) V3S.start(ME);
             if (window.V3M) V3M.start(ME);
             if (window.V3F) V3F.start(ME);
