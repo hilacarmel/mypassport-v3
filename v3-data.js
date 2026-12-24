@@ -138,9 +138,10 @@
             var d = byId[t.destination_id]; if (!d) return;
             var c = ctryOfRow(d); if (!c) return;
             hasTrip[d.id] = 1;
-            var city = String(t.cities || "").split(/[,;\/\n]/)[0].trim();
+            var city = String(t.cities || "").split(/[,;\/\n]/)[0].trim() || String(t.title || "").trim();
             var dt = toDate(t.dates) || toDate(d.visited_at);
             var pl = placeFor(c, city, dt ? fmtD(dt) : fmtD(new Date()));
+            if (ST[key(pl)]) pl.uk = "#" + t.id;  /* two trips with the same name and date stay separate */
             pl.tid = t.id; pl.did = d.id;
             places.push(pl);
             ST[key(pl)] = newST(t);
