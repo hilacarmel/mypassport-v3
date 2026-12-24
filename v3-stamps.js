@@ -329,10 +329,64 @@
         lbOpen(st.photosList.filter(function (x) { return x.src; }), st.photosList.filter(function (x) { return x.src; }).indexOf(ph));
     }, true);
 
+    /* ---------- sharing a trip with friends -> trips.sharing_override / is_public ---------- */
+    var ACCT_MODE = "selected";
+    (function () {
+        var st = document.createElement("style");
+        st.textContent = "#subs,#dlink{display:none!important}";
+        document.head.appendChild(st);
+    })();
+    function effShared(ov) { return ov === "shared" || (ov !== "private" && ACCT_MODE === "all"); }
+    function applyShare(pl, ov) {
+        pl.shr = ov || "inherit";
+        var s = ST[key(pl)]; if (!s) return;
+        s.all = effShared(pl.shr);
+        s.photos = s.itin = s.blogOn = s.all;
+    }
+    async function loadSharing(places) {
+        try {
+            var pr = await db.from("passport_privacy").select("trip_sharing_mode").eq("user_id", ME.id).maybeSingle();
+            if (pr && pr.data && pr.data.trip_sharing_mode) ACCT_MODE = pr.data.trip_sharing_mode;
+        } catch (e) {}
+        var r = await db.from("trips").select("id,sharing_override").eq("user_id", ME.id);
+        if (r.error) { console.warn("sharing", r.error); return; }
+        var by = {}; (r.data || []).forEach(function (t) { by[t.id] = t.sharing_override || "inherit"; });
+        places.forEach(function (pl) { applyShare(pl, pl.tid ? by[pl.tid] : "inherit"); });
+        try { sync(); } catch (e) {}
+    }
+    var _sync = sync;
+    sync = function () {
+        _sync.apply(this, arguments);
+        if (!ME || !curStamp) return;
+        var st = ST[key(curStamp)], n = $id("swnote"); if (!st || !n) return;
+        var ov = curStamp.shr || "inherit";
+        n.textContent = ov === "private" ? "Always private. Only you can see this trip."
+            : ov === "shared" ? "Friends you have swapped with can see this trip, as allowed by your passport privacy settings."
+            : st.all ? "Shared because your passport shares all trips."
+            : "Only you can see this trip.";
+    };
+    var tall = $id("t-all");
+    if (tall) tall.addEventListener("click", async function () {
+        if (!ME) return;
+        var pl = curStamp, st = ST[key(pl)];
+        var want = st.all ? "shared" : "private";   // the sample handler has already flipped the switch
+        var before = pl.shr || "inherit";
+        st.photos = st.itin = st.blogOn = st.all; pl.shr = want; sync();
+        try {
+            var tid = await ensureTrip(pl);
+            var r = await db.from("trips").update({ sharing_override: want, is_public: want === "shared" }).eq("id", tid).eq("user_id", ME.id).select("id,sharing_override").single();
+            if (r.error) throw r.error;
+            toast(want === "shared" ? "Trip shared with your friends" : "Trip is now private");
+        } catch (e) {
+            applyShare(pl, before); sync();
+            toast("Could not change sharing: " + errText(e));
+        }
+    });
+
     window.V3S = {
         resolve: resolveUrls, lastError: function () { return resolveUrls.lastError; },
         start: function (user) { ME = user; },
-        load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }).then(function () { return loadStories(places); }).catch(function (e) { console.warn("story load failed", e); }); }
+        load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }).then(function () { return loadSharing(places); }).then(function () { return loadStories(places); }).catch(function (e) { console.warn("story load failed", e); }); }
     };
 
     } // with (MP)
