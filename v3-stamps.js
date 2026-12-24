@@ -314,9 +314,50 @@
         var capEl = lbEl.querySelector("#v3lbcap");
         capEl.readOnly = lbRO; capEl.style.display = lbRO && !ph.cap ? "none" : "";
         capEl.value = ph.cap || "";
+        drawHearts(ph);
         lbEl.querySelector("#v3lbn").textContent = (lbI + 1) + " / " + lbList.length;
         lbEl.querySelector("#v3lbp").style.visibility = lbI > 0 ? "visible" : "hidden";
         lbEl.querySelector("#v3lbx").style.visibility = lbI < lbList.length - 1 ? "visible" : "hidden";
+    }
+    /* ---------- hearts on photos -> photo_hearts ---------- */
+    var HEARTS = {};  /* photoId -> [user_id,...] */
+    function pidOf(ph) { return ph && (ph.id || (ph.rec && ph.rec.id)); }
+    function nameOf(uid) {
+        if (ME && uid === ME.id) return "You";
+        var k = Object.keys(FD).filter(function (n) { return FD[n].fid === uid; })[0];
+        return k || "A traveler";
+    }
+    function drawHearts(ph) {
+        var pid = pidOf(ph), box = lbEl && lbEl.querySelector("#v3lbh");
+        if (!box) return;
+        if (!pid) { box.style.display = "none"; return; }
+        box.style.display = "flex";
+        var list = HEARTS[pid] || [], mine = ME && list.indexOf(ME.id) >= 0;
+        var b = lbEl.querySelector("#v3lbheart");
+        b.innerHTML = (mine ? "&#9829;" : "&#9825;") + ' <span id="v3lbhn">' + list.length + "</span>";
+        b.style.color = mine ? "#ff8a8a" : "#fff";
+        var names = list.slice().sort(function (a, c) { return (a === ME.id ? -1 : 0) - (c === ME.id ? -1 : 0); }).map(nameOf);
+        lbEl.querySelector("#v3lbwho").textContent = names.length ? "Hearted by " + names.slice(0, 4).join(", ") + (names.length > 4 ? " and " + (names.length - 4) + " more" : "") : "";
+        if (!ph.hLoaded) {
+            ph.hLoaded = 1;
+            db.from("photo_hearts").select("user_id").eq("photo_id", pid).then(function (r) {
+                if (r.error) { ph.hLoaded = 0; return; }
+                HEARTS[pid] = (r.data || []).map(function (x) { return x.user_id; });
+                if (lbEl && lbList[lbI] === ph) drawHearts(ph);
+            });
+        }
+    }
+    async function toggleHeart() {
+        var ph = lbList[lbI], pid = pidOf(ph); if (!pid || !ME) return;
+        var list = (HEARTS[pid] || []).slice(), had = list.indexOf(ME.id) >= 0;
+        HEARTS[pid] = had ? list.filter(function (u) { return u !== ME.id; }) : list.concat([ME.id]);
+        drawHearts(ph);
+        var r = had ? await db.from("photo_hearts").delete().eq("photo_id", pid).eq("user_id", ME.id)
+                    : await db.from("photo_hearts").insert({ photo_id: pid, user_id: ME.id });
+        if (r.error) {
+            HEARTS[pid] = list; if (lbEl && lbList[lbI] === ph) drawHearts(ph);
+            toast("Could not save the heart: " + errText(r.error));
+        }
     }
     var lbRO = false;
     function lbOpen(list, i, ro) {
@@ -329,11 +370,12 @@
             '<img alt="" style="max-width:min(92vw,1100px);max-height:76vh;object-fit:contain;border-radius:8px">' +
             '<button id="v3lbx" aria-label="Next photo" style="' + btn + ';right:22px">&#8250;</button>' +
             '<input id="v3lbcap" maxlength="80" placeholder="Add a caption" style="width:min(92vw,520px);padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:400 15px Inter,sans-serif;text-align:center">' +
+            '<div id="v3lbh" style="display:flex;align-items:center;gap:10px;color:#fff;font:500 14px Inter,sans-serif"><button id="v3lbheart" aria-label="Heart this photo" style="border:0;border-radius:999px;padding:8px 16px;background:rgba(255,255,255,.16);color:#fff;font:600 15px Inter,sans-serif;cursor:pointer">&#9825; <span id="v3lbhn">0</span></button><span id="v3lbwho" style="color:#cfd8d2;font-size:12.5px"></span></div>' +
             '<span id="v3lbn" style="color:#cfd8d2;font-size:12px"></span>';
         document.body.appendChild(lbEl);
         lbEl.addEventListener("click", function (e) {
             var id = e.target.id; e.stopPropagation();
-            if (id === "v3lbc" || e.target === lbEl) lbClose(); else if (id === "v3lbp") lbGo(-1); else if (id === "v3lbx") lbGo(1);
+            if (id === "v3lbc" || e.target === lbEl) lbClose(); else if (id === "v3lbp") lbGo(-1); else if (id === "v3lbx") lbGo(1); else if (e.target.closest && e.target.closest("#v3lbheart")) toggleHeart();
         });
         lbEl.querySelector("#v3lbcap").addEventListener("input", function () {
             var ph = lbList[lbI]; ph.cap = this.value;
