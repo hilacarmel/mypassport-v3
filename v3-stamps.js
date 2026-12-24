@@ -21,7 +21,16 @@
     /* ---------- cloud helpers (same calls as the current site) ---------- */
     async function cloudAction(body) {
         var r = await db.functions.invoke("cloudinary-photos", { body: body });
-        if (r.error || (r.data && r.data.error)) throw new Error((r.data && r.data.error) || (r.error && r.error.message) || "Photo service request failed");
+        if (r.error || (r.data && r.data.error)) {
+            var why = (r.data && r.data.error) || (r.error && r.error.message) || "Photo service request failed";
+            try {   // a failed call carries the function's own answer; read it so the real reason shows
+                if (r.error && r.error.context && r.error.context.json) {
+                    var j = await r.error.context.json();
+                    if (j && j.error) why = j.error + " (" + (r.error.context.status || "") + ")";
+                }
+            } catch (x) {}
+            throw new Error(why);
+        }
         return r.data;
     }
     async function resolveUrls(recs, opts) {
@@ -36,7 +45,11 @@
                 if (opts.story) {
                     // Stories use their own action so friends can see them; older setups fall back to the owner-only one.
                     try { res = await cloudAction({ action: "story_preview_batch", publicIds: ids, full: false }); }
-                    catch (e1) { res = await cloudAction({ action: "preview_batch", publicIds: ids, full: false }); }
+                    catch (e1) {
+                        console.warn("story_preview_batch failed:", errText(e1));
+                        try { res = await cloudAction({ action: "preview_batch", publicIds: ids, full: false }); }
+                        catch (e2) { throw new Error("story previews: " + errText(e1) + "; fallback: " + errText(e2)); }
+                    }
                 } else res = await cloudAction({ action: "preview_batch", publicIds: ids, full: false });
                 (res.previews || []).forEach(function (p) {
                     batch.forEach(function (r) { if (r.cloudinary_public_id === p.publicId) out[r.id] = p.url; });
