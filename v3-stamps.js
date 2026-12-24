@@ -367,14 +367,19 @@
         var btn = "position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:24px;cursor:pointer";
         lbEl.innerHTML = '<button id="v3lbc" aria-label="Close" style="position:absolute;top:18px;right:22px;border:0;background:none;color:#fff;font-size:34px;cursor:pointer">&times;</button>' +
             '<button id="v3lbp" aria-label="Previous photo" style="' + btn + ';left:22px">&#8249;</button>' +
-            '<div id="v3lbw" style="position:relative;display:inline-block;line-height:0;min-width:240px;min-height:60px"><img alt="" style="max-width:min(92vw,1100px);max-height:calc(100vh - 170px);object-fit:contain;border-radius:8px;display:block">' + '<div id="v3lbh" style="position:absolute;left:12px;bottom:12px;z-index:3;line-height:1.2;white-space:nowrap;display:flex;align-items:center;gap:10px;color:#fff;font:500 14px Inter,sans-serif;background:rgba(15,20,17,.66);padding:5px 12px 5px 5px;border-radius:999px"><button id="v3lbheart" aria-label="Heart this photo" style="white-space:nowrap;border:0;border-radius:999px;padding:8px 16px;background:rgba(255,255,255,.22);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer">&#9825; <span id="v3lbhn">0</span></button><span id="v3lbwho" style="color:#cfd8d2;font-size:12.5px"></span></div>' + '</div>' +
+            '<div id="v3lbw" style="position:relative;display:inline-block;line-height:0;min-width:120px"><img alt="" style="max-width:min(92vw,1100px);max-height:calc(100vh - 170px);object-fit:contain;border-radius:8px;display:block"></div>' +
             '<button id="v3lbx" aria-label="Next photo" style="' + btn + ';right:22px">&#8250;</button>' +
             '<input id="v3lbcap" maxlength="80" placeholder="Add a caption" style="width:min(92vw,520px);padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:400 15px Inter,sans-serif;text-align:center">' +
+            '<div id="v3lbh" style="display:flex;align-items:center;gap:8px;color:#fff;font:500 14px Inter,sans-serif;white-space:nowrap">' +
+            '<button id="v3lbheart" aria-label="Heart this photo" style="white-space:nowrap;border:0;border-radius:999px;padding:8px 16px;background:rgba(255,255,255,.16);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer">&#9825; <span id="v3lbhn">0</span></button>' +
+            '<button id="v3lbcom" aria-label="Comments" title="Comments are coming soon" style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font:600 15px Inter,sans-serif;cursor:pointer">&#128172;</button>' +
+            '<button id="v3lbshr" aria-label="Share" title="Sharing is coming soon" style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font:600 15px Inter,sans-serif;cursor:pointer">&#8599;</button>' +
+            '<span id="v3lbwho" style="color:#cfd8d2;font-size:12.5px;margin-left:6px"></span></div>' +
             '<span id="v3lbn" style="color:#cfd8d2;font-size:12px"></span>';
         document.body.appendChild(lbEl);
         lbEl.addEventListener("click", function (e) {
             var id = e.target.id; e.stopPropagation();
-            if (id === "v3lbc" || e.target === lbEl) lbClose(); else if (id === "v3lbp") lbGo(-1); else if (id === "v3lbx") lbGo(1); else if (e.target.closest && e.target.closest("#v3lbheart")) toggleHeart();
+            if (id === "v3lbc" || e.target === lbEl) lbClose(); else if (id === "v3lbp") lbGo(-1); else if (id === "v3lbx") lbGo(1); else if (e.target.closest && e.target.closest("#v3lbheart")) toggleHeart(); else if (e.target.closest && e.target.closest("#v3lbcom")) toast("Comments are coming soon."); else if (e.target.closest && e.target.closest("#v3lbshr")) toast("Sharing is coming soon.");
         });
         lbEl.querySelector("#v3lbcap").addEventListener("input", function () {
             var ph = lbList[lbI]; ph.cap = this.value;
