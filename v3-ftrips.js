@@ -153,6 +153,30 @@
         var w = $id("fvw");
         if (w) w.addEventListener("wheel", function (e) { e.stopPropagation(); }, { passive: true });
     })();
+    // The book is tilted in 3D, so the browser can aim a scroll at the wrong element. Decide by position instead.
+    addEventListener("wheel", function (e) {
+        var rpg = $id("rpg"); if (!rpg || !rpg.classList.contains("showf")) return;
+        var fb = document.querySelector("#fvw .fvbody"); if (!fb) return;
+        var r = fb.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+        e.preventDefault(); e.stopPropagation();
+        fb.scrollTop += e.deltaY;
+    }, { capture: true, passive: false });
+    // Touch screens: drag to scroll the same area.
+    (function () {
+        var y0 = null, s0 = 0;
+        addEventListener("touchstart", function (e) {
+            var rpg = $id("rpg"); if (!rpg || !rpg.classList.contains("showf")) { y0 = null; return; }
+            var fb = document.querySelector("#fvw .fvbody"); if (!fb || !e.touches[0]) { y0 = null; return; }
+            var r = fb.getBoundingClientRect(), t = e.touches[0];
+            if (t.clientX < r.left || t.clientX > r.right || t.clientY < r.top || t.clientY > r.bottom) { y0 = null; return; }
+            y0 = t.clientY; s0 = fb.scrollTop;
+        }, { capture: true, passive: true });
+        addEventListener("touchmove", function (e) {
+            if (y0 == null || !e.touches[0]) return;
+            var fb = document.querySelector("#fvw .fvbody"); if (fb) fb.scrollTop = s0 + (y0 - e.touches[0].clientY);
+        }, { capture: true, passive: true });
+    })();
 
     } // with (MP)
 })();
