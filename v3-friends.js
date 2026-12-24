@@ -65,6 +65,15 @@
             FD[nm] = { u: f.username, base: "", c: d.c, rec: [], fid: f.friend_id, cover: d.cover, priv: d.priv };
         });
         cur.friends = friends;
+        try {
+            var fids = FR.accepted.map(function (x) { return x.friend_id; }).filter(Boolean);
+            if (fids.length) {
+                var sr = await db.from("stories").select("*").in("user_id", fids).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true });
+                var by = {};
+                (sr.data || []).forEach(function (x) { (by[x.user_id] = by[x.user_id] || []).push(x); });
+                FR.accepted.forEach(function (fr) { var d = FD[fr._name]; if (d) d.stories = by[fr.friend_id] || []; });
+            }
+        } catch (e) { console.warn("friend stories", e); }
         SUGG.length = 0;
         paint();
     }
@@ -189,6 +198,41 @@
         }
         return _FCOV(n);
     };
+
+    // Live location is not connected to real data yet: ignore taps that would open it for a friend without one.
+    var _openLive = openLive;
+    openLive = function (n) { if (!FD[n] || !FD[n].now) return; return _openLive.apply(this, arguments); };
+
+    /* ---------- a ring around friends who have a story right now ---------- */
+    var _avEl = avEl;
+    avEl = function (n, col) {
+        var h = _avEl.apply(this, arguments), d = FD[n];
+        if (d && d.stories && d.stories.length) {
+            var seen = d.storySeen ? " seen" : "";
+            if (h.indexOf('<div class="ring') === 0) h = h.replace('<div class="ring', '<div data-v3n="' + esc(n) + '" class="ring v3st');
+            else h = '<div data-v3n="' + esc(n) + '" class="ring v3st' + seen + '">' + h + '</div>';
+        }
+        return h;
+    };
+    var storyBusy = false;
+    addEventListener("click", async function (e) {
+        var r = hitAt(e, ".ring.v3st");
+        if (!r) return;
+        e.stopPropagation(); e.preventDefault();
+        if (storyBusy) return;
+        var n = r.getAttribute("data-v3n"), d = FD[n];
+        if (!d || !d.stories || !d.stories.length) return;
+        storyBusy = true;
+        try {
+            var urls = await V3S.resolve(d.stories, { story: true });
+            var list = d.stories.filter(function (x) { return urls[x.id]; }).map(function (x) { return { src: urls[x.id], cap: x.caption || "", grad: ["#cdd8cf", "#a9bdb0"] }; });
+            if (!list.length) { toast("This story could not be loaded right now."); return; }
+            d.storySeen = true;
+            openStoryList(list, n + " \u00b7 story", false);
+            paint();
+        } catch (err) { toast("Could not open the story: " + ((err && err.message) || err)); }
+        finally { storyBusy = false; }
+    }, true);
 
     /* ---------- real QR code that links to this passport ---------- */
     function swapUrl() { return ME ? location.origin + location.pathname + "?swap=" + encodeURIComponent(MP.PROF.user || "") : ""; }

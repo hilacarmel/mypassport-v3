@@ -1036,7 +1036,7 @@ body.nofriends .actt{display:none}
    <div class="svimg" id="svimg"></div>
    <button class="svzone l" id="svprev" aria-label="Previous"></button><button class="svzone r" id="svnext" aria-label="Next"></button>
    <button class="svloc" id="svloc" hidden></button>
-   <div class="svcap"><input id="svcap" maxlength="80" placeholder="Add a caption" autocomplete="off"></div>
+   <div class="svcap"><input id="svcap" maxlength="80" placeholder="" autocomplete="off"></div>
   </div>
  </div>
  <div class="toast" id="toast" hidden></div>
@@ -1897,6 +1897,9 @@ applyMode();
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 /* V3 bridge: lets v3-data.js reach the app internals */
 window.MP={};
+Object.defineProperty(window.MP,'openLive',{get:function(){return openLive},set:function(v){openLive=v},enumerable:true});
+Object.defineProperty(window.MP,'avEl',{get:function(){return avEl},set:function(v){avEl=v},enumerable:true});
+Object.defineProperty(window.MP,'LSEEN',{get:function(){return LSEEN},set:function(v){LSEEN=v},enumerable:true});
 Object.defineProperty(window.MP,'sync',{get:function(){return sync},set:function(v){sync=v},enumerable:true});
 Object.defineProperty(window.MP,'openFTrip',{get:function(){return openFTrip},set:function(v){openFTrip=v},enumerable:true});
 Object.defineProperty(window.MP,'stamp',{get:function(){return stamp},set:function(v){stamp=v},enumerable:true});

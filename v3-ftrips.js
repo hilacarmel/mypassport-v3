@@ -113,7 +113,7 @@
     openFStory = function (i) {
         var t = ftrip;
         if (!t || !t.real) return _ofs.apply(this, arguments);
-        if (t.stories.length) openStoryList(t.stories, t.city + " \u00b7 " + (t.date || ""), false);
+        if (t.stories.length) openStoryList(t.stories, [t.city, t.date].filter(Boolean).join(" \u00b7 "), false);
     };
 
     /* ---------- show every stamp on a friend's passport ---------- */
