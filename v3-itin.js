@@ -38,7 +38,7 @@
             var empty = !d.stops.length && days.length === 1;
             if (empty) return;
             out.push("DAY " + (i + 1) + (d.city ? " \u00b7 " + d.city : ""));
-            d.stops.forEach(function (s) { out.push((s.t ? s.t + " " : "") + String(s.x || "").replace(/\s*\n\s*/g, " ")); });
+            d.stops.forEach(function (s) { out.push((/^\d{1,2}:\d{2}$/.test(s.t || "") ? s.t + " " : "") + String(s.x || "").replace(/\s*\n\s*/g, " ")); });
         });
         return out.join("\n");
     }
@@ -117,7 +117,7 @@
     }
     addEventListener("pagehide", function () { if (titlePl) flushTitle(); });
 
-    window.V3I = { start: function (u) { ME = u; }, load: function (p) { return load(p).catch(function (e) { console.warn("itinerary load failed", e); }); } };
+    window.V3I = { serialize: serialize, start: function (u) { ME = u; }, load: function (p) { return load(p).catch(function (e) { console.warn("itinerary load failed", e); }); } };
 
     } // with
 })();

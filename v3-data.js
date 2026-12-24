@@ -200,6 +200,7 @@
             if (window.V3I) { V3I.start(ME); }
             if (window.V3S) { V3S.start(ME); V3S.load(data.places); }
             if (window.V3I) { V3I.load(data.places); }
+            if (window.V3U) { V3U.start(ME); }
             if (window.V3M) V3M.start(ME);
             if (window.V3E) V3E.start(ME);
             if (window.V3F) V3F.start(ME);
@@ -311,6 +312,7 @@
             ensureST();
             addSignOut();
             if (window.V3I) V3I.start(ME);
+            if (window.V3U) V3U.start(ME);
             if (window.V3S) V3S.start(ME);
             if (window.V3M) V3M.start(ME);
             if (window.V3E) V3E.start(ME);
@@ -414,6 +416,7 @@
     function syncNewPlaces() { setTimeout(function () { cur.places.forEach(function (p) { if (!p.did) persistPlace(p); }); }, 0); }
 
     var asave = $id("asave"); if (asave) asave.addEventListener("click", syncNewPlaces);
+    var dwent = $id("dwent"); if (dwent) dwent.addEventListener("click", syncNewPlaces);
     var _saveAdd = saveAdd; saveAdd = function () { _saveAdd.apply(this, arguments); syncNewPlaces(); };   // Enter key path
 
     var psave = $id("psave");

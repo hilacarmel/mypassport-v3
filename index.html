@@ -1268,7 +1268,7 @@ function toggleGoing(key){var cn=key.split('|')[0],t=key.slice(cn.length+1),usr=
  else{var ev=(EV[cn]||[]).filter(function(e){return e[0]===t})[0];if(!ev)return;if(GOING[key]){delete GOING[key];showToast('Removed from your plans')}else{GOING[key]=1;var fr=fnames(ev),fn=fr.map(function(x){return x.split(' ')[0]});showToast(fr.length?fn.join(' and ')+(fr.length===1?' is':' are')+' going too':'Added to your plans')}}
  if(gcfeat)renderGC(gcfeat);renderFeed()}
 function overlaps(){var out=[],cs=Object.keys(EV).concat(Object.keys(USEREV).filter(function(k){return !EV[k]}));cs.forEach(function(cn){(USEREV[cn]||[]).concat(EV[cn]||[]).forEach(function(e){var you=e[5]||GOING[cn+'|'+e[0]],fr=fnames(e);if(you&&fr.length)out.push({t:e[0],city:e[1],when:e[2],names:fr.map(function(x){return x.split(' ')[0]})})})});return out}
-function saveGPlan(){var t=$('gc-t').value.trim();if(!t){$('gc-t').focus();return}var cn=gcopen,disp=cn==='United States of America'?'United States':cn;var city=$('gc-c').value.trim()||disp,when=$('gc-d').value.trim().toUpperCase(),ref=addUpPlan(cn,city,when,t);(USEREV[cn]=USEREV[cn]||[]).unshift([t,city,when||'DATE TBD','Plan',[],true,ref]);gcform=false;syncUpLegend();renderGC(gcfeat);showToast('Added to your '+city+' trip. Friends can see it.')}
+function saveGPlan(){var t=$('gc-t').value.trim();if(!t){$('gc-t').focus();return}var cn=gcopen,disp=cn==='United States of America'?'United States':cn;var city=$('gc-c').value.trim()||disp,when=$('gc-d').value.trim().toUpperCase(),ref=addUpPlan(cn,city,when,t);(USEREV[cn]=USEREV[cn]||[]).unshift([t,city,when||'DATE TBD','Plan',[],true,ref]);gcform=false;syncUpLegend();renderGC(gcfeat);showToast('Added to your '+city+' trip.')}
 var EV={};
 var EV0={'France':[['Winter Market','Strasbourg','Until 24 DEC','Market',['Priya S.']],['New Year Fireworks on the Seine','Paris','31 DEC','Festival',[]]],
 'Italy':[['Christmas Concert Series','Rome','19-23 DEC','Music',[]],['Epiphany Parade','Rome','6 JAN','Festival',['Priya S.']],['Duomo Christmas Market','Milan','Until 23 DEC','Market',[]],['Uffizi Late Opening','Florence','Fridays','Art',[]]],
@@ -1899,6 +1899,13 @@ applyMode();
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 /* V3 bridge: lets v3-data.js reach the app internals */
 window.MP={};
+Object.defineProperty(window.MP,'UPT',{get:function(){return UPT},set:function(v){UPT=v},enumerable:true});
+Object.defineProperty(window.MP,'USEREV',{get:function(){return USEREV},set:function(v){USEREV=v},enumerable:true});
+Object.defineProperty(window.MP,'upState',{get:function(){return upState},set:function(v){upState=v},enumerable:true});
+Object.defineProperty(window.MP,'syncUpLegend',{get:function(){return syncUpLegend},set:function(v){syncUpLegend=v},enumerable:true});
+Object.defineProperty(window.MP,'labelOf',{get:function(){return labelOf},set:function(v){labelOf=v},enumerable:true});
+Object.defineProperty(window.MP,'fmtDay',{get:function(){return fmtDay},set:function(v){fmtDay=v},enumerable:true});
+Object.defineProperty(window.MP,'parseWhen',{get:function(){return parseWhen},set:function(v){parseWhen=v},enumerable:true});
 Object.defineProperty(window.MP,'expTravelers',{get:function(){return expTravelers},set:function(v){expTravelers=v},enumerable:true});
 Object.defineProperty(window.MP,'expCard',{get:function(){return expCard},set:function(v){expCard=v},enumerable:true});
 Object.defineProperty(window.MP,'renderGC',{get:function(){return renderGC},set:function(v){renderGC=v},enumerable:true});
@@ -1999,14 +2006,15 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="v3-friends.js?v=20261224x"></script>
-<script src="v3-stamps.js?v=20261224x"></script>
-<script src="v3-ftrips.js?v=20261224x"></script>
-<script src="v3-msgs.js?v=20261224x"></script>
-<script src="v3-itin.js?v=20261224x"></script>
-<script src="v3-explore.js?v=20261224x"></script>
-<script src="v3-privacy.js?v=20261224x"></script>
-<script src="v3-session.js?v=20261224x"></script>
-<script src="v3-data.js?v=20261224x"></script>
+<script src="v3-friends.js?v=20261224y"></script>
+<script src="v3-stamps.js?v=20261224y"></script>
+<script src="v3-ftrips.js?v=20261224y"></script>
+<script src="v3-msgs.js?v=20261224y"></script>
+<script src="v3-itin.js?v=20261224y"></script>
+<script src="v3-explore.js?v=20261224y"></script>
+<script src="v3-upcoming.js?v=20261224y"></script>
+<script src="v3-privacy.js?v=20261224y"></script>
+<script src="v3-session.js?v=20261224y"></script>
+<script src="v3-data.js?v=20261224y"></script>
 </body>
 </html>
