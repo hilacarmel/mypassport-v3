@@ -6,7 +6,8 @@
     if (!MP) { document.body.classList.remove("v3wait"); return; }
     with (MP) {
 
-    var db = window.passportDB;
+    // supabase-config.js declares `const passportDB`, which is global by name but not a window property.
+    var db = (typeof passportDB !== "undefined") ? passportDB : window.passportDB;
     var body = document.body;
 
     function showFatal(msg) {
