@@ -35,6 +35,7 @@
         CLIST = []; CLBL = null;      // rebuild the country list so the new ones are included
     })();
 
+    try { var sw = new URLSearchParams(location.search).get("swap"); if (sw) sessionStorage.setItem("v3swap", sw); } catch (e) {}
     var ME = null;            // signed-in auth user
     var PR = null;            // profiles row
     var DEST = {};            // country_code -> destinations row
@@ -195,6 +196,7 @@
             applyReal(data);
             addSignOut();
             enterApp();
+            if (window.V3F) V3F.start(ME);
         } else {
             // Account exists but setup was not finished: run the "make it yours" steps.
             PR = row;
@@ -302,6 +304,7 @@
             obFinish("new");
             ensureST();
             addSignOut();
+            if (window.V3F) V3F.start(ME);
         };
     }
 

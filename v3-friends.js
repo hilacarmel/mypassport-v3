@@ -1,0 +1,238 @@
+/* MyPassport V3: real friends and passport swapping.
+   Uses the same database functions as the current site:
+   list_passport_connections, lookup_passport, request_passport_exchange,
+   accept_passport_connection, get_shared_passport, and deletes from passport_connections. */
+(function () {
+    var MP = window.MP;
+    if (!MP) return;
+    with (MP) {
+
+    var db = (typeof passportDB !== "undefined") ? passportDB : window.passportDB;
+    if (!db || !db.rpc) return;
+
+    var COLORS = ["#5f8a74", "#8a7440", "#4f6f8a", "#8a5f5f", "#6d6a8f", "#b0735a", "#4d7a82", "#7a5a82"];
+    var FR = { incoming: [], outgoing: [], accepted: [] };
+    var ME = null, pollT = null, searchT = null, searchV = 0, started = false, busyAct = false;
+
+    function $id(i) { return document.getElementById(i); }
+    function toast(t) { try { showToast(t); } catch (e) { console.log(t); } }
+    function colorFor(u) { return COLORS[hsh(String(u || "x")) % COLORS.length]; }
+    var NAME_BY_CODE = null;
+    function nameByCode(code) {
+        if (!NAME_BY_CODE) { NAME_BY_CODE = {}; Object.keys(CISO).forEach(function (n) { NAME_BY_CODE[CISO[n]] = n; }); }
+        return NAME_BY_CODE[String(code || "").toUpperCase()] || null;
+    }
+
+    /* ---------- load connections and each friend's passport ---------- */
+    async function loadOne(f) {
+        var out = { c: [], priv: true, cover: null };
+        try {
+            var r = await db.rpc("get_shared_passport", { requested_username: f.username });
+            var d = r && r.data;
+            if (d && d.status === "available") {
+                out.cover = d.cover_color || null;
+                if (d.sharing && d.sharing.stamps) {
+                    out.priv = false;
+                    (d.stamps || []).forEach(function (s) {
+                        var n = nameByCode(s.country_code);
+                        if (n && out.c.indexOf(n) < 0) out.c.push(n);
+                    });
+                }
+            }
+        } catch (e) { console.warn("friend passport unavailable", e); }
+        return out;
+    }
+
+    async function refresh() {
+        if (!ME) return;
+        var r = await db.rpc("list_passport_connections");
+        if (r.error) { console.warn("connections", r.error); return; }
+        var rows = r.data || [];
+        FR.accepted = rows.filter(function (x) { return x.status === "accepted"; });
+        FR.incoming = rows.filter(function (x) { return x.status === "pending" && x.direction === "incoming"; });
+        FR.outgoing = rows.filter(function (x) { return x.status === "pending" && x.direction === "outgoing"; });
+        var det = await Promise.all(FR.accepted.map(loadOne));
+
+        Object.keys(FD).forEach(function (k) { delete FD[k]; });
+        var used = {}, friends = [];
+        FR.accepted.forEach(function (f, i) {
+            var nm = f.display_name || f.username;
+            if (used[nm]) nm = nm + " (@" + f.username + ")";
+            used[nm] = 1;
+            f._name = nm;
+            var d = det[i];
+            friends.push([nm, d.c.length, colorFor(f.username)]);
+            FD[nm] = { u: f.username, base: "", c: d.c, rec: [], fid: f.friend_id, cover: d.cover, priv: d.priv };
+        });
+        cur.friends = friends;
+        SUGG.length = 0;
+        paint();
+    }
+
+    function paint() {
+        try {
+            var n = cur.friends.length;
+            var fc = $id("fcount"); if (fc) fc.textContent = n + (n === 1 ? " FRIEND" : " FRIENDS");
+            document.body.classList.toggle("nofriends", !n);
+            renderFBody(); renderIdFriends(); renderFeed(); syncLive(); renderLive();
+        } catch (e) { console.warn("paint failed", e); }
+    }
+
+    /* ---------- requests section on top of the friends list ---------- */
+    function decorate() {
+        var box = $id("fbody"), qEl = $id("fsearch");
+        if (!box) return;
+        var old = box.querySelector(".v3req"); if (old) old.remove();
+        if (qEl && qEl.value.trim()) { injectResult(); return; }
+        lastRes = null;
+        if (!FR.incoming.length) return;
+        var h = '<div class="sec"><span>FRIEND REQUESTS &middot; ' + FR.incoming.length + '</span></div>' +
+            FR.incoming.map(function (x) {
+                var nm = x.display_name || x.username;
+                return '<div class="srow v3r" data-id="' + esc(x.connection_id) + '"><div class="av" style="background:' + colorFor(x.username) + '">' + esc(inis(nm)) + '</div>' +
+                    '<div class="t"><b>' + esc(nm) + '</b><span>@' + esc(x.username) + ' wants to swap passports</span></div>' +
+                    '<button type="button" class="addb v3acc" data-id="' + esc(x.connection_id) + '" tabindex="-1">Accept</button>' +
+                    '<button type="button" class="reqd v3dec" data-id="' + esc(x.connection_id) + '" tabindex="-1" style="background:none;cursor:pointer">Decline</button></div>';
+            }).join("");
+        var wrap = document.createElement("div");
+        wrap.className = "v3req"; wrap.innerHTML = h;
+        box.insertBefore(wrap, box.firstChild);
+    }
+    var _rfb = renderFBody;
+    renderFBody = function () { _rfb.apply(this, arguments); decorate(); };
+
+    /* ---------- search for a traveler by username ---------- */
+    var lastRes = null;
+    function showResult(html) {
+        lastRes = html; injectResult();
+    }
+    function injectResult() {
+        var html = lastRes, box = $id("fbody"); if (!box || !html) return;
+        var old = box.querySelector(".v3res"); if (old) old.remove();
+        var d = document.createElement("div"); d.className = "v3res"; d.innerHTML = html;
+        var none = box.querySelector(".fnone"); if (none) box.insertBefore(d, none); else box.appendChild(d);
+        if (none && /No one found/.test(none.textContent)) none.remove();
+        Array.prototype.forEach.call(box.querySelectorAll(".sec,.sect,h4,h5"), function (x) { if (/NO MATCHES/i.test(x.textContent) && !x.closest(".v3res")) x.remove(); });
+    }
+
+    async function runSearch(q, v) {
+        var r = await db.rpc("lookup_passport", { requested_username: q });
+        if (v !== searchV) return;
+        var f = r && r.data;
+        if (r.error || !f) return;
+        if (f.status === "not_found") { showResult('<div class="fnone">No passport found with that username.</div>'); return; }
+        if (f.is_owner) { showResult('<div class="fnone">This is your own passport.</div>'); return; }
+        if (f.status === "private") { showResult('<div class="fnone">This passport is private.</div>'); return; }
+        if (["available", "exchange_required"].indexOf(f.status) < 0) { showResult('<div class="fnone">This passport is unavailable.</div>'); return; }
+        var nm = f.display_name || f.username, act;
+        if (f.connection_status === "accepted") act = '<span class="opnl">Friends &#10003;</span>';
+        else if (f.connection_status === "pending") act = '<span class="reqd">Requested &#10003;</span>';
+        else act = '<button type="button" class="addb v3add" data-u="' + esc(f.username) + '" data-n="' + esc(nm) + '" tabindex="-1">Swap</button>';
+        showResult('<div class="sec"><span>1 TRAVELER</span></div><div class="srow"><div class="av" style="background:' + colorFor(f.username) + '">' + esc(inis(nm)) + '</div>' +
+            '<div class="t"><b>' + esc(nm) + '</b><span>@' + esc(f.username) + '</span></div>' + act + '</div>');
+    }
+
+    function onSearchInput() {
+        clearTimeout(searchT);
+        searchV++; lastRes = null;
+        var v = searchV, q = ($id("fsearch").value || "").trim().replace(/^@/, "");
+        if (!/^[A-Za-z0-9_.]{3,20}$/.test(q)) return;
+        searchT = setTimeout(function () { runSearch(q, v).catch(function (e) { console.warn(e); }); }, 350);
+    }
+    var fs = $id("fsearch"); if (fs) fs.addEventListener("input", onSearchInput);
+
+    /* ---------- buttons: Swap, Accept, Decline ---------- */
+    async function requestSwap(u, nm) {
+        var r = await db.rpc("request_passport_exchange", { requested_username: u });
+        if (r.error) throw r.error;
+        var s = r.data && r.data.status;
+        if (s === "request_pending") toast("Swap request sent to " + nm + ".");
+        else if (s === "incoming_request") toast(nm + " already asked to swap with you. Accept it below.");
+        else if (s === "already_connected") toast("You are already connected with " + nm + ".");
+        else throw new Error("Passport unavailable for exchange.");
+        await refresh();
+        var f = $id("fsearch"); if (f && f.value.trim()) { searchV++; runSearch(f.value.trim().replace(/^@/, ""), searchV).catch(function () {}); }
+    }
+    async function acceptReq(id) {
+        var r = await db.rpc("accept_passport_connection", { connection_id: id });
+        if (r.error || !r.data) throw r.error || new Error("Unable to accept.");
+        toast("Passports swapped. You are now connected.");
+        await refresh();
+    }
+    async function declineReq(id) {
+        var r = await db.from("passport_connections").delete().eq("id", id).select("id");
+        if (r.error || !(r.data && r.data.length)) throw r.error || new Error("Unable to decline.");
+        await refresh();
+    }
+
+    // Clicks are handled by position (like the rest of the book), and before the sample handler sees them.
+    addEventListener("click", function (e) {
+        var t = hitAt(e, "#fbody .v3add, #fbody .v3acc, #fbody .v3dec");
+        if (!t) return;
+        e.stopPropagation(); e.preventDefault();
+        if (busyAct) return;
+        busyAct = true;
+        var p;
+        if (t.classList.contains("v3add")) p = requestSwap(t.getAttribute("data-u"), t.getAttribute("data-n"));
+        else if (t.classList.contains("v3acc")) p = acceptReq(t.getAttribute("data-id"));
+        else p = declineReq(t.getAttribute("data-id"));
+        p.catch(function (err) { toast((err && err.message) || "Something went wrong."); })
+         .then(function () { busyAct = false; });
+    }, true);
+
+    /* ---------- friends' passports use their real cover colour ---------- */
+    var _FCOV = FCOV;
+    FCOV = function (n) {
+        var d = FD[n];
+        if (d && d.cover && /^#?[0-9a-f]{6}$/i.test(d.cover)) {
+            try { var c = covShades(d.cover.charAt(0) === "#" ? d.cover : "#" + d.cover); if (c) return c; } catch (e) {}
+        }
+        return _FCOV(n);
+    };
+
+    /* ---------- real QR code that links to this passport ---------- */
+    function swapUrl() { return ME ? location.origin + location.pathname + "?swap=" + encodeURIComponent(MP.PROF.user || "") : ""; }
+    var _qrSvg = qrSvg;
+    qrSvg = function (px) {
+        try {
+            if (window.qrcode && ME && MP.PROF.user) {
+                var q = window.qrcode(0, "M"); q.addData(swapUrl()); q.make();
+                var svg = q.createSvgTag({ scalable: true, margin: 0 });
+                return svg.replace("<svg ", '<svg width="' + px + '" height="' + px + '" role="img" aria-label="QR code to swap passports" ');
+            }
+        } catch (e) { console.warn("qr failed", e); }
+        return _qrSvg.apply(this, arguments);
+    };
+    function paintQr() { var q = $id("qr"); if (q) q.innerHTML = qrSvg(58); }
+
+    /* ---------- open a swap link (?swap=username) ---------- */
+    function handleSwapParam() {
+        var u = null;
+        try { u = sessionStorage.getItem("v3swap"); } catch (e) {}
+        if (!u) return;
+        try { sessionStorage.removeItem("v3swap"); } catch (e) {}
+        var f = $id("fsearch"); if (!f) return;
+        setTimeout(function () {
+            f.value = "@" + u;
+            f.dispatchEvent(new Event("input", { bubbles: true }));
+            toast("Looking up @" + u + "...");
+        }, 1200);
+    }
+
+    /* ---------- start / stop ---------- */
+    window.V3F = {
+        start: async function (user) {
+            ME = user;
+            paintQr();
+            try { await refresh(); } catch (e) { console.warn(e); }
+            handleSwapParam();
+            if (!started) {
+                started = true;
+                pollT = setInterval(function () { if (!document.hidden) refresh().catch(function () {}); }, 45000);
+                document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh().catch(function () {}); });
+            }
+        }
+    };
+
+    } // with (MP)
+})();

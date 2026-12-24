@@ -1895,6 +1895,26 @@ applyMode();
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 /* V3 bridge: lets v3-data.js reach the app internals */
 window.MP={};
+Object.defineProperty(window.MP,'openFriend',{get:function(){return openFriend},set:function(v){openFriend=v},enumerable:true});
+Object.defineProperty(window.MP,'closeFriend',{get:function(){return closeFriend},set:function(v){closeFriend=v},enumerable:true});
+Object.defineProperty(window.MP,'FD',{get:function(){return FD},set:function(v){FD=v},enumerable:true});
+Object.defineProperty(window.MP,'SUGG',{get:function(){return SUGG},set:function(v){SUGG=v},enumerable:true});
+Object.defineProperty(window.MP,'PPL',{get:function(){return PPL},set:function(v){PPL=v},enumerable:true});
+Object.defineProperty(window.MP,'TRV',{get:function(){return TRV},set:function(v){TRV=v},enumerable:true});
+Object.defineProperty(window.MP,'REQ',{get:function(){return REQ},set:function(v){REQ=v},enumerable:true});
+Object.defineProperty(window.MP,'SWREQ',{get:function(){return SWREQ},set:function(v){SWREQ=v},enumerable:true});
+Object.defineProperty(window.MP,'renderFBody',{get:function(){return renderFBody},set:function(v){renderFBody=v},enumerable:true});
+Object.defineProperty(window.MP,'renderIdFriends',{get:function(){return renderIdFriends},set:function(v){renderIdFriends=v},enumerable:true});
+Object.defineProperty(window.MP,'renderFeed',{get:function(){return renderFeed},set:function(v){renderFeed=v},enumerable:true});
+Object.defineProperty(window.MP,'renderLive',{get:function(){return renderLive},set:function(v){renderLive=v},enumerable:true});
+Object.defineProperty(window.MP,'syncLive',{get:function(){return syncLive},set:function(v){syncLive=v},enumerable:true});
+Object.defineProperty(window.MP,'esc',{get:function(){return esc},set:function(v){esc=v},enumerable:true});
+Object.defineProperty(window.MP,'inis',{get:function(){return inis},set:function(v){inis=v},enumerable:true});
+Object.defineProperty(window.MP,'hsh',{get:function(){return hsh},set:function(v){hsh=v},enumerable:true});
+Object.defineProperty(window.MP,'hitAt',{get:function(){return hitAt},set:function(v){hitAt=v},enumerable:true});
+Object.defineProperty(window.MP,'covShades',{get:function(){return covShades},set:function(v){covShades=v},enumerable:true});
+Object.defineProperty(window.MP,'FCOV',{get:function(){return FCOV},set:function(v){FCOV=v},enumerable:true});
+Object.defineProperty(window.MP,'qrSvg',{get:function(){return qrSvg},set:function(v){qrSvg=v},enumerable:true});
 Object.defineProperty(window.MP,'CLBL',{get:function(){return CLBL},set:function(v){CLBL=v},enumerable:true});
 Object.defineProperty(window.MP,'CLIST',{get:function(){return CLIST},set:function(v){CLIST=v},enumerable:true});
 Object.defineProperty(window.MP,'obRender',{get:function(){return obRender},set:function(v){obRender=v},enumerable:true});
@@ -1928,6 +1948,8 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="v3-friends.js"></script>
 <script src="v3-data.js"></script>
 </body>
 </html>
