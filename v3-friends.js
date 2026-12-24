@@ -91,10 +91,15 @@
             var hr = await db.from("photo_hearts").select("photo_id,user_id,created_at").in("photo_id", ids).neq("user_id", ME.id).order("created_at", { ascending: false }).limit(30);
             if (hr.error) { console.warn("hearts", hr.error); return; }
             var by = {}; FR.accepted.forEach(function (f) { by[f.friend_id] = f; });
-            HN = (hr.data || []).map(function (x) {
-                var f = by[x.user_id];
-                return { uid: x.user_id, name: f ? (f.display_name || f.username) : "A traveler", user: f ? f.username : "", at: x.created_at };
-            });
+            var cr = await db.from("photo_comments").select("photo_id,user_id,body,created_at").in("photo_id", ids).neq("user_id", ME.id).order("created_at", { ascending: false }).limit(30);
+            HN = (hr.data || []).map(function (x) { return { k: "heart", uid: x.user_id, at: x.created_at }; })
+                .concat((cr.data || []).map(function (x) { return { k: "comment", uid: x.user_id, at: x.created_at, body: x.body }; }))
+                .sort(function (a, b) { return a.at < b.at ? 1 : -1; })
+                .map(function (x) {
+                    var f = by[x.uid];
+                    x.name = f ? (f.display_name || f.username) : "A traveler"; x.user = f ? f.username : "";
+                    return x;
+                });
         } catch (e) { console.warn("hearts", e); }
     }
     function ago(iso) {
@@ -323,7 +328,7 @@
         });
         HN.slice(0,15).forEach(function(x){
             var isNew=!seenAtOpen||x.at>seenAtOpen;
-            h+='<div class="nr"><div class="av" style="background:'+colorFor(x.user||x.name)+'">'+esc(inis(x.name))+'</div><div class="t"><b>'+esc(x.name)+(isNew?' <i style="font-style:normal;color:#b3412f;font-size:11px">NEW</i>':'')+'</b><span>&#9829; hearted your photo &middot; '+esc(ago(x.at))+'</span></div></div>';
+            h+='<div class="nr"><div class="av" style="background:'+colorFor(x.user||x.name)+'">'+esc(inis(x.name))+'</div><div class="t"><b>'+esc(x.name)+(isNew?' <i style="font-style:normal;color:#b3412f;font-size:11px">NEW</i>':'')+'</b><span>'+(x.k==="comment"?"&#128172; commented: &ldquo;"+esc(String(x.body||"").slice(0,80))+"&rdquo;":"&#9829; hearted your photo")+' &middot; '+esc(ago(x.at))+'</span></div></div>';
         });
         popEl.innerHTML=h;
     }

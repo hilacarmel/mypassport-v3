@@ -299,7 +299,7 @@
     function lbClose() { if (lbEl) { lbEl.remove(); lbEl = null; } document.removeEventListener("keydown", lbKey, true); }
     function lbKey(e) {
         if (!lbEl) return;
-        if (e.target && e.target.id === "v3lbcap") { if (e.key === "Escape") lbClose(); return; }
+        if (e.target && (e.target.id === "v3lbcap" || e.target.id === "v3lbcin")) { if (e.key === "Escape") lbClose(); else if (e.key === "Enter" && e.target.id === "v3lbcin") { e.preventDefault(); postComment(); } return; }
         if (e.key === "Escape") lbClose(); else if (e.key === "ArrowRight") lbGo(1); else if (e.key === "ArrowLeft") lbGo(-1);
     }
     function lbGo(d) { var n = lbI + d; if (n < 0 || n >= lbList.length) return; lbI = n; lbDraw(); }
@@ -314,7 +314,7 @@
         var capEl = lbEl.querySelector("#v3lbcap");
         capEl.readOnly = lbRO; capEl.style.display = lbRO && !ph.cap ? "none" : "";
         capEl.value = ph.cap || "";
-        drawHearts(ph);
+        drawHearts(ph); drawComments(ph);
         lbEl.querySelector("#v3lbn").textContent = (lbI + 1) + " / " + lbList.length;
         lbEl.querySelector("#v3lbp").style.visibility = lbI > 0 ? "visible" : "hidden";
         lbEl.querySelector("#v3lbx").style.visibility = lbI < lbList.length - 1 ? "visible" : "hidden";
@@ -359,6 +359,60 @@
             toast("Could not save the heart: " + errText(r.error));
         }
     }
+    /* ---------- comments on photos -> photo_comments ---------- */
+    var COMMENTS = {}, cpOpen = false;
+    function isOwnerOf(ph) { return !!(ph && ph.rec && ME && ph.rec.user_id === ME.id); }
+    function ago2(iso) {
+        var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+        if (s < 90) return "just now"; if (s < 5400) return Math.round(s / 60) + " min ago";
+        if (s < 129600) return Math.round(s / 3600) + " h ago"; return Math.round(s / 86400) + " days ago";
+    }
+    function drawComments(ph) {
+        if (!lbEl || !ph) return;
+        var pid = pidOf(ph), panel = lbEl.querySelector("#v3lbpanel"), cn = lbEl.querySelector("#v3lbcn");
+        var list = (pid && COMMENTS[pid]) || [];
+        if (pid && !ph.cLoaded) { ph.cLoaded = 1; loadComments(ph); }
+        if (cn) cn.textContent = list.length ? list.length : "";
+        var cb = lbEl.querySelector("#v3lbcom");
+        if (cb) { cb.style.color = list.length || cpOpen ? "#fff" : "rgba(255,255,255,.75)"; cb.style.background = cpOpen ? "rgba(255,255,255,.22)" : "rgba(255,255,255,.12)"; }
+        if (!panel) return;
+        panel.style.display = cpOpen && pid ? "flex" : "none";
+        var nx = lbEl.querySelector("#v3lbx"); if (nx) nx.style.right = cpOpen && pid ? "min(362px,92vw)" : "22px";
+        if (!cpOpen || !pid) return;
+        var box = panel.querySelector("#v3lbclist"), own = isOwnerOf(ph);
+        box.innerHTML = list.length ? list.map(function (c) {
+            var mine = ME && c.user_id === ME.id;
+            return '<div style="padding:8px 0;border-top:1px solid #eee5cf"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13.5px">' + esc(nameOf(c.user_id)) + '</b><span style="font-size:11.5px;color:#8a8f86">' + esc(ago2(c.created_at)) +
+                ((mine || own) ? ' <button class="v3cdel" data-id="' + esc(c.id) + '" title="Delete" style="border:0;background:none;color:#b3412f;cursor:pointer;font-size:14px;padding:0 0 0 4px">&times;</button>' : "") +
+                '</span></div><div style="font-size:14px;color:#2f4a3c;white-space:pre-wrap;word-break:break-word">' + esc(c.body) + '</div></div>';
+        }).join("") : '<div style="font-size:13.5px;color:#6b7a6f;padding:6px 0">No comments yet. Say something nice.</div>';
+        box.scrollTop = box.scrollHeight;
+    }
+    function loadComments(ph) {
+        var pid = pidOf(ph); if (!pid) return;
+        db.from("photo_comments").select("id,user_id,body,created_at").eq("photo_id", pid).order("created_at", { ascending: true }).then(function (r) {
+            if (r.error) { ph.cLoaded = 0; return; }
+            COMMENTS[pid] = r.data || [];
+            if (lbEl && lbList[lbI] === ph) drawComments(ph);
+        });
+    }
+    async function postComment() {
+        var ph = lbList[lbI], pid = pidOf(ph), inp = lbEl && lbEl.querySelector("#v3lbcin");
+        if (!pid || !ME || !inp) return;
+        var body = inp.value.trim(); if (!body) return;
+        inp.value = ""; inp.focus();
+        var r = await db.from("photo_comments").insert({ photo_id: pid, user_id: ME.id, body: body }).select("id,user_id,body,created_at").single();
+        if (r.error) { inp.value = body; toast("Could not post the comment: " + errText(r.error)); return; }
+        (COMMENTS[pid] = COMMENTS[pid] || []).push(r.data);
+        if (lbEl && lbList[lbI] === ph) drawComments(ph);
+    }
+    async function delComment(id) {
+        var ph = lbList[lbI], pid = pidOf(ph); if (!pid || !id) return;
+        var r = await db.from("photo_comments").delete().eq("id", id).select("id");
+        if (r.error || !(r.data && r.data.length)) { toast("Could not delete the comment" + (r.error ? ": " + errText(r.error) : ".")); return; }
+        COMMENTS[pid] = (COMMENTS[pid] || []).filter(function (c) { return c.id !== id; });
+        if (lbEl && lbList[lbI] === ph) drawComments(ph);
+    }
     var lbRO = false;
     function lbOpen(list, i, ro) {
         lbClose(); lbList = list; lbI = i; lbRO = !!ro;
@@ -372,14 +426,22 @@
             '<input id="v3lbcap" maxlength="80" placeholder="Add a caption" style="width:min(92vw,520px);padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:400 15px Inter,sans-serif;text-align:center">' +
             '<div id="v3lbh" style="display:flex;align-items:center;gap:8px;color:#fff;font:500 14px Inter,sans-serif;white-space:nowrap">' +
             '<button id="v3lbheart" aria-label="Heart this photo" style="white-space:nowrap;border:0;border-radius:999px;padding:8px 16px;background:rgba(255,255,255,.16);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer">&#9825; <span id="v3lbhn">0</span></button>' +
-            '<button id="v3lbcom" aria-label="Comments" title="Comments are coming soon" style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font:600 15px Inter,sans-serif;cursor:pointer">&#128172;</button>' +
+            '<button id="v3lbcom" aria-label="Comments" title="Comments" style="white-space:nowrap;border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font:600 15px Inter,sans-serif;cursor:pointer">&#128172; <span id="v3lbcn"></span></button>' +
             '<button id="v3lbshr" aria-label="Share" title="Sharing is coming soon" style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font:600 15px Inter,sans-serif;cursor:pointer">&#8599;</button>' +
             '<span id="v3lbwho" style="color:#cfd8d2;font-size:12.5px;margin-left:6px"></span></div>' +
             '<span id="v3lbn" style="color:#cfd8d2;font-size:12px"></span>';
+        var cp = document.createElement("div");
+        cp.id = "v3lbpanel";
+        cp.style.cssText = "position:absolute;top:64px;right:0;bottom:0;width:min(340px,86vw);border-radius:14px 0 0 0;background:rgba(250,248,241,.97);color:#24402f;display:none;flex-direction:column;padding:16px 16px 14px;box-shadow:-10px 0 30px rgba(0,0,0,.3);z-index:4;font-family:Inter,system-ui,sans-serif;line-height:1.35";
+        cp.innerHTML = '<div style="font:600 11px Inter,sans-serif;letter-spacing:.16em;color:#8a7440;margin:4px 0 10px">COMMENTS</div>' +
+            '<div id="v3lbclist" style="flex:1;overflow-y:auto;min-height:0"></div>' +
+            '<div style="display:flex;gap:8px;margin-top:10px"><input id="v3lbcin" maxlength="500" placeholder="Add a comment" style="flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid #d9cfb7;background:#fff;font:400 14px Inter,sans-serif;color:#24402f"><button id="v3lbcpost" style="border:0;border-radius:10px;background:#214a3a;color:#fff;padding:0 14px;font:600 13px Inter,sans-serif;cursor:pointer">Post</button></div>';
+        lbEl.appendChild(cp);
+        cpOpen = false;
         document.body.appendChild(lbEl);
         lbEl.addEventListener("click", function (e) {
             var id = e.target.id; e.stopPropagation();
-            if (id === "v3lbc" || e.target === lbEl) lbClose(); else if (id === "v3lbp") lbGo(-1); else if (id === "v3lbx") lbGo(1); else if (e.target.closest && e.target.closest("#v3lbheart")) toggleHeart(); else if (e.target.closest && e.target.closest("#v3lbcom")) toast("Comments are coming soon."); else if (e.target.closest && e.target.closest("#v3lbshr")) toast("Sharing is coming soon.");
+            if (id === "v3lbc" || e.target === lbEl) lbClose(); else if (id === "v3lbp") lbGo(-1); else if (id === "v3lbx") lbGo(1); else if (e.target.closest && e.target.closest("#v3lbheart")) toggleHeart(); else if (e.target.closest && e.target.closest("#v3lbcom")) { cpOpen = !cpOpen; drawComments(lbList[lbI]); } else if (e.target.closest && e.target.closest("#v3lbcpost")) postComment(); else if (e.target.closest && e.target.closest(".v3cdel")) delComment(e.target.closest(".v3cdel").getAttribute("data-id")); else if (e.target.closest && e.target.closest("#v3lbshr")) toast("Sharing is coming soon.");
         });
         lbEl.querySelector("#v3lbcap").addEventListener("input", function () {
             var ph = lbList[lbI]; ph.cap = this.value;
