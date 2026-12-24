@@ -74,7 +74,7 @@
             var n = cur.friends.length;
             var fc = $id("fcount"); if (fc) fc.textContent = n + (n === 1 ? " FRIEND" : " FRIENDS");
             document.body.classList.toggle("nofriends", !n);
-            renderFBody(); renderIdFriends(); renderFeed(); syncLive(); renderLive();
+            updateBell(); renderFBody(); renderIdFriends(); renderFeed(); syncLive(); renderLive();
         } catch (e) { console.warn("paint failed", e); }
     }
 
@@ -218,6 +218,58 @@
             toast("Looking up @" + u + "...");
         }, 1200);
     }
+
+
+    /* ---------- notification bell: friend requests ---------- */
+    (function(){
+        var st=document.createElement("style");
+        st.textContent=".tbbell{position:relative}.v3dot{position:absolute;top:1px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#b3412f;color:#fff;font:700 10.5px/17px Inter,system-ui,sans-serif;text-align:center;box-sizing:border-box}"+
+        "#v3pop{position:fixed;z-index:9999;width:330px;max-width:92vw;background:#faf8f1;border:1px solid #e3d9bf;border-radius:14px;box-shadow:0 14px 40px rgba(40,50,40,.25);padding:12px 14px;font-family:'Source Serif 4',Georgia,serif;color:#24402f}"+
+        "#v3pop h6{margin:0 0 8px;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.16em;color:#8a7440}"+
+        "#v3pop .nr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee5cf}#v3pop .nr:first-of-type{border-top:0}"+
+        "#v3pop .nr .av{width:34px;height:34px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font:600 12px Inter,system-ui,sans-serif;flex:none}"+
+        "#v3pop .nr .t{flex:1;min-width:0}#v3pop .nr b{display:block;font-size:14.5px}#v3pop .nr span{font-size:12px;color:#6b7a6f}"+
+        "#v3pop button{border:1px solid #d9cfb7;background:none;border-radius:16px;padding:5px 11px;font:600 12px Inter,system-ui,sans-serif;color:#6b5a2c;cursor:pointer}#v3pop button.go{background:#214a3a;border-color:#214a3a;color:#fff}"+
+        "#v3pop .none{font-size:13.5px;color:#6b7a6f;padding:6px 0}";
+        document.head.appendChild(st);
+    })();
+    var popEl=null;
+    function closePop(){ if(popEl){popEl.remove();popEl=null;} }
+    function updateBell(){
+        var b=$id("tbbell"); if(!b) return;
+        var d=b.querySelector(".v3dot"), n=FR.incoming.length;
+        if(!n){ if(d) d.remove(); } else { if(!d){d=document.createElement("span");d.className="v3dot";b.appendChild(d);} d.textContent=n; }
+        if(popEl) drawPop();
+    }
+    function drawPop(){
+        var h="<h6>NOTIFICATIONS</h6>";
+        if(!FR.incoming.length) h+='<div class="none">No new notifications</div>';
+        FR.incoming.forEach(function(x){
+            var nm=x.display_name||x.username;
+            h+='<div class="nr"><div class="av" style="background:'+colorFor(x.username)+'">'+esc(inis(nm))+'</div><div class="t"><b>'+esc(nm)+'</b><span>@'+esc(x.username)+' wants to swap passports</span></div>'+
+               '<button type="button" class="go" data-a="acc" data-id="'+esc(x.connection_id)+'">Accept</button><button type="button" data-a="dec" data-id="'+esc(x.connection_id)+'">Decline</button></div>';
+        });
+        popEl.innerHTML=h;
+    }
+    addEventListener("click",function(e){
+        var bell=e.target.closest&&e.target.closest("#tbbell");
+        if(bell){
+            e.stopPropagation(); e.preventDefault();
+            if(popEl){closePop();return;}
+            popEl=document.createElement("div"); popEl.id="v3pop"; document.body.appendChild(popEl); drawPop();
+            var r=bell.getBoundingClientRect(); popEl.style.top=(r.bottom+8)+"px"; popEl.style.right=Math.max(8,innerWidth-r.right-4)+"px";
+            return;
+        }
+        if(popEl&&e.target.closest&&popEl.contains(e.target)){
+            var btn=e.target.closest("button[data-a]"); e.stopPropagation(); e.preventDefault();
+            if(!btn||busyAct) return;
+            busyAct=true;
+            (btn.getAttribute("data-a")==="acc"?acceptReq(btn.getAttribute("data-id")):declineReq(btn.getAttribute("data-id")))
+              .catch(function(err){toast((err&&err.message)||"Something went wrong.");}).then(function(){busyAct=false;});
+            return;
+        }
+        if(popEl) closePop();
+    },true);
 
     /* ---------- start / stop ---------- */
     window.V3F = {
