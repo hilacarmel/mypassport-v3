@@ -1895,6 +1895,10 @@ applyMode();
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 /* V3 bridge: lets v3-data.js reach the app internals */
 window.MP={};
+Object.defineProperty(window.MP,'showView',{get:function(){return showView},enumerable:true});
+Object.defineProperty(window.MP,'curStamp',{get:function(){return curStamp},set:function(v){curStamp=v},enumerable:true});
+Object.defineProperty(window.MP,'drawDetail',{get:function(){return drawDetail},set:function(v){drawDetail=v},enumerable:true});
+Object.defineProperty(window.MP,'svI',{get:function(){return svI},set:function(v){svI=v},enumerable:true});
 Object.defineProperty(window.MP,'openFriend',{get:function(){return openFriend},set:function(v){openFriend=v},enumerable:true});
 Object.defineProperty(window.MP,'closeFriend',{get:function(){return closeFriend},set:function(v){closeFriend=v},enumerable:true});
 Object.defineProperty(window.MP,'FD',{get:function(){return FD},set:function(v){FD=v},enumerable:true});
@@ -1950,6 +1954,7 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="v3-friends.js"></script>
+<script src="v3-stamps.js"></script>
 <script src="v3-data.js"></script>
 </body>
 </html>

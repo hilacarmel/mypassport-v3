@@ -1,0 +1,204 @@
+/* MyPassport V3: stamp stories and photos on real data.
+   Matches the current site: photos upload to Cloudinary through the "cloudinary-photos"
+   function (signed, authenticated delivery) and are recorded in the photos table.
+   Older photos stored in the "travel-photos" bucket still display. */
+(function () {
+    var MP = window.MP;
+    if (!MP) return;
+    with (MP) {
+
+    var db = (typeof passportDB !== "undefined") ? passportDB : window.passportDB;
+    if (!db) return;
+    var ME = null;
+    var PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="#d7dfd6"/></svg>');
+    var GRAD = ["#cdd8cf", "#a9bdb0"];
+
+    function $id(i) { return document.getElementById(i); }
+    function toast(t) { try { showToast(t); } catch (e) { console.log(t); } }
+    function errText(e) { return (e && (e.message || e.error_description || e.details)) || String(e); }
+    function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+    /* ---------- cloud helpers (same calls as the current site) ---------- */
+    async function cloudAction(body) {
+        var r = await db.functions.invoke("cloudinary-photos", { body: body });
+        if (r.error || (r.data && r.data.error)) throw new Error((r.data && r.data.error) || (r.error && r.error.message) || "Photo service request failed");
+        return r.data;
+    }
+    async function resolveUrls(recs) {
+        var out = {}, cloud = recs.filter(function (r) { return r.storage_provider === "cloudinary" && r.cloudinary_public_id; });
+        var other = recs.filter(function (r) { return cloud.indexOf(r) < 0 && r.storage_path; });
+        for (var i = 0; i < cloud.length; i += 25) {
+            var batch = cloud.slice(i, i + 25);
+            try {
+                var res = await cloudAction({ action: "preview_batch", publicIds: batch.map(function (r) { return r.cloudinary_public_id; }), full: false });
+                (res.previews || []).forEach(function (p) {
+                    batch.forEach(function (r) { if (r.cloudinary_public_id === p.publicId) out[r.id] = p.url; });
+                });
+            } catch (e) { console.warn("previews failed", e); }
+        }
+        for (var j = 0; j < other.length; j++) {
+            try {
+                var s = await db.storage.from("travel-photos").createSignedUrl(other[j].storage_path, 3600 * 24);
+                if (s.data && s.data.signedUrl) out[other[j].id] = s.data.signedUrl;
+            } catch (e) { console.warn("signed url failed", e); }
+        }
+        return out;
+    }
+    function redraw() { try { if (!$id("detail").hidden) drawDetail(); } catch (e) {} }
+
+    /* ---------- load existing photos for every trip ---------- */
+    async function load(places) {
+        if (!ME) return;
+        var r = await db.from("photos").select("*").eq("user_id", ME.id);
+        if (r.error) { console.warn("photos", r.error); return; }
+        var rows = (r.data || []).slice().sort(function (a, b) {
+            var x = a.sort_order == null ? 1e9 : a.sort_order, y = b.sort_order == null ? 1e9 : b.sort_order;
+            return x - y || String(a.created_at).localeCompare(String(b.created_at));
+        });
+        var byTrip = {};
+        rows.forEach(function (p) { (byTrip[p.trip_id] = byTrip[p.trip_id] || []).push(p); });
+        var all = [];
+        places.forEach(function (pl) {
+            if (!pl.tid || !byTrip[pl.tid]) return;
+            var st = ST[key(pl)]; if (!st) return;
+            st.photosList = byTrip[pl.tid].map(function (rec) {
+                all.push(rec);
+                return { src: PLACEHOLDER, cap: rec.caption || "", rec: rec, grad: GRAD };
+            });
+        });
+        if (!all.length) return;
+        var urls = await resolveUrls(all);
+        places.forEach(function (pl) {
+            var st = ST[key(pl)]; if (!st) return;
+            st.photosList.forEach(function (ph) { if (ph.rec && urls[ph.rec.id]) ph.src = urls[ph.rec.id]; });
+        });
+        redraw();
+    }
+
+    /* ---------- make sure a place has a trip row to attach things to ---------- */
+    async function ensureTrip(pl) {
+        for (var i = 0; i < 40 && !pl.tid && (pl._saving || !pl.did); i++) await sleep(250);
+        if (pl.tid) return pl.tid;
+        if (pl._mk) return pl._mk;
+        if (!pl.did) throw new Error("This stamp is not saved yet.");
+        pl._mk = (async function () {
+            var city = pl[0] === pl[1] ? "" : pl[0];
+            var r = await db.from("trips").insert({ user_id: ME.id, destination_id: pl.did, title: pl[0], dates: pl[2], cities: city }).select("id").maybeSingle();
+            if (r.error || !r.data) throw r.error || new Error("Could not create the trip.");
+            pl.tid = r.data.id; return pl.tid;
+        })();
+        try { return await pl._mk; } finally { pl._mk = null; }
+    }
+
+    /* ---------- story text -> trips.memories ---------- */
+    var storyT = null, storyPl = null;
+    async function flushStory() {
+        clearTimeout(storyT); storyT = null;
+        var pl = storyPl; if (!pl || !ME) return; storyPl = null;
+        var st = ST[key(pl)]; if (!st) return;
+        try {
+            var tid = await ensureTrip(pl);
+            var r = await db.from("trips").update({ memories: st.story || "" }).eq("id", tid).eq("user_id", ME.id).select("id");
+            if (r.error) throw r.error;
+        } catch (e) { toast("Could not save your story: " + errText(e)); }
+    }
+    var story = $id("story");
+    if (story) {
+        story.addEventListener("input", function () {
+            storyPl = curStamp; clearTimeout(storyT); storyT = setTimeout(flushStory, 900);
+        });
+        story.addEventListener("blur", function () { if (storyPl) flushStory(); });
+    }
+    addEventListener("pagehide", function () { if (storyPl) flushStory(); });
+
+    /* ---------- photo captions -> photos.caption ---------- */
+    var capT = null;
+    var cap = $id("svcap");
+    if (cap) cap.addEventListener("input", function () {
+        var pl = curStamp, i = svI;
+        clearTimeout(capT);
+        capT = setTimeout(async function () {
+            var st = pl && ST[key(pl)], ph = st && st.photosList[i];
+            if (!ph || !ph.rec) return;
+            var r = await db.from("photos").update({ caption: ph.cap || null }).eq("id", ph.rec.id).eq("user_id", ME.id).select("id");
+            if (r.error) toast("Could not save the caption: " + errText(r.error));
+        }, 800);
+    });
+
+    /* ---------- adding photos ---------- */
+    async function shrink(file) {
+        var limit = 10 * 1024 * 1024;
+        var bmp = await createImageBitmap(file);   // fails for formats the browser cannot read
+        if (file.size <= limit) { bmp.close(); return file; }
+        var cv = document.createElement("canvas"), scale = Math.min(1, 4096 / Math.max(bmp.width, bmp.height));
+        try {
+            for (var a = 0; a < 6; a++) {
+                cv.width = Math.max(1, Math.round(bmp.width * scale)); cv.height = Math.max(1, Math.round(bmp.height * scale));
+                var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+                var qs = [0.92, 0.85, 0.75];
+                for (var q = 0; q < qs.length; q++) {
+                    var blob = await new Promise(function (res) { cv.toBlob(res, "image/jpeg", qs[q]); });
+                    if (blob && blob.size <= 9.5 * 1024 * 1024) return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+                }
+                scale *= 0.8;
+            }
+        } finally { bmp.close(); }
+        throw new Error("Photo could not be compressed enough.");
+    }
+
+    async function uploadOne(file, tid, order) {
+        file = await shrink(file);
+        var auth = await cloudAction({ action: "upload" });
+        var form = new FormData();
+        form.append("file", file); form.append("api_key", auth.apiKey); form.append("signature", auth.signature);
+        Object.keys(auth.params || {}).forEach(function (k) { form.append(k, auth.params[k]); });
+        var resp = await fetch("https://api.cloudinary.com/v1_1/" + auth.cloudName + "/image/upload", { method: "POST", body: form });
+        var res = await resp.json();
+        if (!resp.ok) throw new Error((res.error && res.error.message) || "Upload failed");
+        if (res.type !== "authenticated") throw new Error("Unexpected delivery type");
+        var row = { user_id: ME.id, trip_id: tid, storage_provider: "cloudinary", cloudinary_public_id: res.public_id, storage_path: "cloudinary:" + res.public_id, sort_order: order };
+        var ins = await db.from("photos").insert(row).select("*").single();
+        if (ins.error || !ins.data) {
+            try { await cloudAction({ action: "delete", publicId: res.public_id }); } catch (e) {}
+            throw ins.error || new Error("Could not save the photo.");
+        }
+        return ins.data;
+    }
+
+    var uploadChain = Promise.resolve();
+    // Runs before the sample handler, which empties the file input.
+    addEventListener("change", function (e) {
+        if (!e.target || e.target.id !== "pfile") return;
+        var files = Array.prototype.slice.call(e.target.files || []);
+        if (!files.length) return;
+        var pl = curStamp, st = ST[key(pl)], start = st.photosList.length;
+        setTimeout(function () {
+            var tiles = st.photosList.slice(start);
+            tiles.forEach(function (ph, i) {
+                uploadChain = uploadChain.then(async function () {
+                    try {
+                        ph.chk = 1; redraw();
+                        var tid = await ensureTrip(pl);
+                        var order = st.photosList.indexOf(ph);
+                        var rec = await uploadOne(files[i], tid, order < 0 ? start + i : order);
+                        ph.rec = rec;
+                        delete ph.chk; redraw();
+                        toast(files.length > 1 ? "Photo " + (i + 1) + " of " + files.length + " saved" : "Photo saved");
+                    } catch (err) {
+                        var k = st.photosList.indexOf(ph); if (k >= 0) st.photosList.splice(k, 1);
+                        redraw();
+                        var m = errText(err);
+                        toast(/could not be decoded|source image|Failed to execute/i.test(m) ? "That photo format is not supported yet. Try a JPG or PNG." : "Could not upload " + (files[i].name || "photo") + ": " + m);
+                    }
+                });
+            });
+        }, 0);
+    }, true);
+
+    window.V3S = {
+        start: function (user) { ME = user; },
+        load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }); }
+    };
+
+    } // with (MP)
+})();
