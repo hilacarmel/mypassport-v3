@@ -1,0 +1,388 @@
+/* MyPassport V3: connects the new interface to your real Supabase data.
+   Uses the same project, tables and storage as your current site (window.passportDB comes from supabase-config.js).
+   Milestone 1: sign in / create account, profile, visited countries and trips (stamps). */
+(function () {
+    var MP = window.MP;
+    if (!MP) { document.body.classList.remove("v3wait"); return; }
+    with (MP) {
+
+    var db = window.passportDB;
+    var body = document.body;
+
+    function showFatal(msg) {
+        body.classList.remove("v3wait");
+        var d = document.createElement("div");
+        d.id = "v3err"; d.textContent = msg;
+        document.body.appendChild(d);
+    }
+    if (!db || !db.auth || !db.from) {
+        showFatal("Could not find your Supabase connection. Copy supabase-config.js from your MyPassport folder into this folder, then reload.");
+        return;
+    }
+
+    var ME = null;            // signed-in auth user
+    var PR = null;            // profiles row
+    var DEST = {};            // country_code -> destinations row
+    var BUCKET = "profile-photos";
+
+    /* ---------- small helpers ---------- */
+    function $id(i) { return document.getElementById(i); }
+    function msg(t) { try { showToast(t); } catch (e) { console.log(t); } }
+    function errText(e) { return (e && (e.message || e.error_description || e.details)) || "Something went wrong."; }
+    function codeOfName(n) { return (window.CISO && CISO[n]) || ""; }
+    var NAME_BY_CODE = null;
+    function nameByCode(code) {
+        if (!NAME_BY_CODE) { NAME_BY_CODE = {}; Object.keys(CISO).forEach(function (n) { NAME_BY_CODE[CISO[n]] = n; }); }
+        return NAME_BY_CODE[String(code || "").toUpperCase()] || null;
+    }
+    function ctryOfRow(d) {
+        var n = nameByCode(d.country_code);
+        if (!n && d.country_name) {              // fall back to the saved name
+            var low = String(d.country_name).toLowerCase();
+            var all = ctryList();
+            for (var i = 0; i < all.length; i++) {
+                if (all[i].n.toLowerCase() === low || all[i].disp.toLowerCase() === low || all[i].label.toLowerCase() === low) { n = all[i].n; break; }
+            }
+        }
+        return n ? ctryByName(n) : null;
+    }
+    function ctryByLabel(label) {
+        var all = ctryList();
+        for (var i = 0; i < all.length; i++) if (all[i].label === label) return all[i];
+        return null;
+    }
+    function toDate(txt) {
+        if (!txt) return null;
+        txt = String(txt).trim();
+        var m = txt.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+        var m2 = txt.match(/^(\d{1,2}) ([A-Za-z]{3}) (\d{4})$/);     // "14 SEP 2024" (the app's own format)
+        if (m2) { var mi = MONS.indexOf(m2[2].toUpperCase()); if (mi > -1) return new Date(+m2[3], mi, +m2[1]); }
+        var seg = txt.split(/\s+(?:-|\u2013|\u2014|to)\s+/)[0];
+        var t = Date.parse(seg);
+        if (!isNaN(t)) return new Date(t);
+        var y = txt.match(/(19|20)\d{2}/);
+        return y ? new Date(+y[0], 0, 1) : null;
+    }
+    function isoDay(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+    function placeTime(p) { var d = toDate(p[2]); return d ? d.getTime() : 0; }
+    function newST(t) {
+        return { btitle: (t && t.title) || "", story: (t && t.memories) || "", blogOn: false, all: false, photos: false, itin: false, photosList: [], days: [{ stops: [] }] };
+    }
+    function ensureST() { cur.places.forEach(function (p) { if (!ST[key(p)]) ST[key(p)] = newST(); }); }
+
+    /* ---------- cover colour <-> profiles.cover_color ---------- */
+    function coverHex() {
+        if (PROF.cover === "c" && PROF.coverCol) return PROF.coverCol;
+        var c = COVERS[PROF.cover | 0] || COVERS[0];
+        return c[2];
+    }
+    function applyCoverFromRow(hex) {
+        PROF.cover = 0; PROF.coverCol = "";
+        if (hex && /^#?[0-9a-f]{6}$/i.test(hex)) {
+            hex = hex.charAt(0) === "#" ? hex : "#" + hex;
+            var found = -1;
+            COVERS.forEach(function (c, i) { if (String(c[2]).toLowerCase() === hex.toLowerCase()) found = i; });
+            if (found > -1) PROF.cover = found; else { PROF.cover = "c"; PROF.coverCol = hex; }
+        }
+        try { applyCover(); } catch (e) {}
+    }
+
+    /* ---------- loading ---------- */
+    async function signedPhoto(path) {
+        if (!path) return "";
+        if (/^https?:|^blob:|^data:/.test(path)) return path;
+        try {
+            var r = await db.storage.from(BUCKET).createSignedUrl(path, 3600);
+            return (r && r.data && r.data.signedUrl) || "";
+        } catch (e) { return ""; }
+    }
+
+    async function getProfile() {
+        var r = await db.from("profiles").select("*").eq("id", ME.id).maybeSingle();
+        if (r.error) throw r.error;
+        if (r.data) return r.data;
+        var ins = await db.from("profiles").insert({ id: ME.id, onboarding_completed: false }).select().maybeSingle();
+        return (ins && ins.data) || { id: ME.id, onboarding_completed: false };
+    }
+
+    async function loadPlaces() {
+        var uid = ME.id;
+        var rs = await Promise.all([
+            db.from("destinations").select("*").eq("user_id", uid).order("created_at", { ascending: true }),
+            db.from("trips").select("id,destination_id,title,dates,cities,memories,created_at").eq("user_id", uid).order("created_at", { ascending: false })
+        ]);
+        if (rs[0].error) throw rs[0].error;
+        if (rs[1].error) throw rs[1].error;
+        var dests = rs[0].data || [], trips = rs[1].data || [];
+        DEST = {};
+        var byId = {}, places = [], visited = [], hasTrip = {};
+        dests.forEach(function (d) { byId[d.id] = d; if (d.country_code) DEST[String(d.country_code).toUpperCase()] = d; });
+        trips.forEach(function (t) {
+            var d = byId[t.destination_id]; if (!d) return;
+            var c = ctryOfRow(d); if (!c) return;
+            hasTrip[d.id] = 1;
+            var city = String(t.cities || "").split(/[,;\/\n]/)[0].trim();
+            var dt = toDate(t.dates) || toDate(d.visited_at);
+            var pl = placeFor(c, city, dt ? fmtD(dt) : fmtD(new Date()));
+            pl.tid = t.id; pl.did = d.id;
+            places.push(pl);
+            ST[key(pl)] = newST(t);
+        });
+        dests.forEach(function (d) {
+            var c = ctryOfRow(d); if (!c) return;
+            if (visited.indexOf(c.n) < 0) visited.push(c.n);
+            if (!hasTrip[d.id]) {
+                var dt = toDate(d.visited_at) || toDate(d.created_at);
+                var pl = placeFor(c, "", dt ? fmtD(dt) : fmtD(new Date()));
+                pl.did = d.id;
+                places.push(pl);
+                ST[key(pl)] = newST();
+            }
+        });
+        places.sort(function (a, b) { return placeTime(b) - placeTime(a); });
+        return { places: places, visited: visited };
+    }
+
+    async function applyProfile(row) {
+        PR = row;
+        PROF.name = row.display_name || "My account";
+        PROF.user = row.username || "";
+        PROF.nat = row.nationality || "";
+        PROF.base = row.based_in || "";
+        PROF.about = row.bio || "";
+        PROF.pub = !!row.is_public;
+        PROF.fav = ""; PROF.style = []; PROF.live = false;   // not stored in the database yet
+        PROF.photo = await signedPhoto(row.avatar_url);
+        applyCoverFromRow(row.cover_color);
+    }
+
+    function applyReal(data) {
+        EMPTY.places = data.places; EMPTY.visited = data.visited; EMPTY.friends = []; EMPTY.feed = [];
+        empty = true;
+        var chk = $id("empty"); if (chk) chk.checked = true;
+        applyMode();
+        ensureST();
+        try { var mt = $id("modetag"); if (mt) mt.textContent = ""; } catch (e) {}
+        renderId();
+    }
+
+    function enterApp() {
+        obEl.classList.add("out");
+        setTimeout(function () { obShow(false); obEl.innerHTML = ""; obEl.classList.remove("out"); body.classList.remove("v3wait"); setOpen(true); }, 500);
+    }
+
+    async function afterAuth() {
+        var row = await getProfile();
+        if (row.onboarding_completed === true) {
+            await applyProfile(row);
+            var data = await loadPlaces();
+            applyReal(data);
+            addSignOut();
+            enterApp();
+        } else {
+            // Account exists but setup was not finished: run the "make it yours" steps.
+            PR = row;
+            OB.real = true; OB.email = ME.email || OB.email; OB.step = 2;
+            if (row.display_name) OB.name = OB.name || row.display_name;
+            if (row.username) OB.user = OB.user || row.username;
+            body.classList.remove("v3wait");
+            obRender();
+        }
+    }
+
+    /* ---------- sign out ---------- */
+    function addSignOut() {
+        if ($id("v3out")) return;
+        var b = document.createElement("button");
+        b.id = "v3out"; b.type = "button"; b.textContent = "Sign out";
+        b.addEventListener("click", async function () {
+            try { await db.auth.signOut(); } catch (e) {}
+            location.reload();
+        });
+        document.body.appendChild(b);
+    }
+
+    /* ---------- onboarding hooks ---------- */
+    function setErr(text, id) {
+        var e = $id("o-err"); if (e) e.textContent = text || "";
+        [].forEach.call(obEl.querySelectorAll("input"), function (i) { i.classList.remove("bad"); });
+        if (id && $id(id)) { $id(id).classList.add("bad"); $id(id).focus(); }
+    }
+    function busy(btn, on, label) { if (!btn) return; btn.disabled = !!on; if (label) btn.textContent = label; }
+
+    function hookSignIn() {
+        var n = $id("ob-n"); if (!n) return;
+        n.onclick = async function () {
+            var em = $id("o-email").value.trim(), pw = $id("o-pw").value;
+            OB.email = em;
+            if (!/^\S+@\S+\.\S+$/.test(em)) return setErr("Enter the email you signed up with.", "o-email");
+            if (!pw) return setErr("Enter your password.", "o-pw");
+            busy(n, true, "Signing in...");
+            try {
+                var r = await db.auth.signInWithPassword({ email: em, password: pw });
+                if (r.error) { busy(n, false, "Sign in"); return setErr(/confirm/i.test(r.error.message) ? "Please confirm your email first. Check your inbox." : "That email and password do not match.", "o-pw"); }
+                ME = r.data.user;
+                await afterAuth();
+            } catch (e) { busy(n, false, "Sign in"); setErr(errText(e)); }
+        };
+    }
+
+    function hookSignUp() {
+        var n = $id("ob-n"); if (!n) return;
+        n.onclick = async function () {
+            var em = $id("o-email").value.trim(), pw = $id("o-pw").value;
+            OB.email = em; OB.pw = pw;
+            if (!/^\S+@\S+\.\S+$/.test(em)) return setErr("That email does not look right.", "o-email");
+            if (pw.length < 8) return setErr("Use at least 8 characters.", "o-pw");
+            busy(n, true, "Creating...");
+            try {
+                var r = await db.auth.signUp({ email: em, password: pw });
+                if (r.error) { busy(n, false, "Continue"); return setErr(errText(r.error), "o-email"); }
+                if (r.data && r.data.user && r.data.user.identities && r.data.user.identities.length === 0) {
+                    busy(n, false, "Continue"); return setErr("That email already has an account. Go back and sign in.", "o-email");
+                }
+                if (r.data && r.data.session) { ME = r.data.user; await afterAuth(); }
+                else {
+                    // Email confirmation is on: send them to sign in after they confirm.
+                    OB.step = "in"; obRender();
+                    var e = $id("o-err");
+                    if (e) { e.style.color = "#214a3a"; e.textContent = "Check your email and confirm your address, then sign in here."; }
+                }
+            } catch (e) { busy(n, false, "Continue"); setErr(errText(e)); }
+        };
+    }
+
+    function hookProfileStep() {
+        var n = $id("ob-n"), orig = n && n.onclick; if (!n || !orig) return;
+        var back = $id("ob-b");   // the account already exists, so "Back" means sign out and start over
+        if (back) back.onclick = async function () { try { await db.auth.signOut(); } catch (e) {} location.reload(); };
+        n.onclick = async function () {
+            var us = ($id("o-user").value || "").trim().replace(/^@/, "");
+            if (/^[A-Za-z0-9_.]{3,20}$/.test(us)) {
+                busy(n, true);
+                try {
+                    var r = await db.from("profiles").select("id").ilike("username", us).neq("id", ME.id).limit(1);
+                    if (r.data && r.data.length) { busy(n, false); return setErr("That username is taken. Try another.", "o-user"); }
+                } catch (e) { /* if the check is blocked, the save will report a clash */ }
+                busy(n, false);
+            }
+            orig.call(n);
+        };
+        var f = $id("o-file");
+        if (f) { var o = f.onchange; f.onchange = function (e) { OB.file = e.target.files && e.target.files[0]; if (o) o.call(f, e); }; }
+    }
+
+    function hookFinish() {
+        var n = $id("ob-n"); if (!n) return;
+        n.onclick = async function () {
+            busy(n, true, "Saving...");
+            try { await saveNew(); }
+            catch (e) { busy(n, false, "Open my passport"); var er = $id("o-err"); if (er) er.textContent = errText(e); return; }
+            obFinish("new");
+            ensureST();
+            addSignOut();
+        };
+    }
+
+    async function uploadAvatar(file) {
+        var ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+        var path = ME.id + "/avatar-" + Date.now() + "." + ext;
+        var r = await db.storage.from(BUCKET).upload(path, file, { upsert: true, contentType: file.type || undefined });
+        if (r.error) throw r.error;
+        return path;
+    }
+
+    async function saveNew() {
+        var row = {
+            id: ME.id,
+            display_name: OB.name,
+            username: OB.user,
+            nationality: OB.nat || null,
+            based_in: OB.base || null,
+            cover_color: COVERS[0][2],
+            onboarding_completed: true
+        };
+        if (OB.file) { try { row.avatar_url = await uploadAvatar(OB.file); } catch (e) { console.warn("photo upload failed", e); } }
+        var r = await db.from("profiles").upsert(row).select().maybeSingle();
+        if (r.error) {
+            if (r.error.code === "23505" || /duplicate|unique/i.test(r.error.message || "")) throw new Error("That username is taken. Go back and choose another.");
+            throw r.error;
+        }
+        PR = r.data || row;
+        var list = OB.list || [];
+        if (list.length) {
+            var today = isoDay(new Date());
+            var rows = [];
+            list.forEach(function (x) {
+                var c = ctryByName(x.n); if (!c) return;
+                rows.push({ user_id: ME.id, country_name: c.disp, country_code: CISO[c.n], visited_at: x.date || today });
+            });
+            if (rows.length) {
+                var d = await db.from("destinations").insert(rows).select();
+                if (d.error) throw d.error;
+                (d.data || []).forEach(function (x) { DEST[String(x.country_code).toUpperCase()] = x; });
+            }
+        }
+    }
+
+    /* ---------- hook the existing screens ---------- */
+    var _obRender = obRender;
+    obRender = function () {
+        _obRender.apply(this, arguments);
+        var st = OB.step;
+        if (st === "in") hookSignIn();
+        else if (st === 1) hookSignUp();
+        else if (st === 2 && OB.real) hookProfileStep();
+        else if (st === 4 && OB.real) hookFinish();
+    };
+
+    /* ---------- saving things the user does after sign-in ---------- */
+    async function persistPlace(pl) {
+        if (!ME || pl.did || pl._saving) return;
+        pl._saving = true;
+        try {
+            var c = ctryByLabel(pl[1]); if (!c) throw new Error("Unknown country " + pl[1]);
+            var code = CISO[c.n], dt = toDate(pl[2]) || new Date();
+            var dest = DEST[code];
+            if (!dest) {
+                var dr = await db.from("destinations").insert({ user_id: ME.id, country_name: c.disp, country_code: code, visited_at: isoDay(dt) }).select().maybeSingle();
+                if (dr.error) throw dr.error;
+                dest = dr.data; DEST[code] = dest;
+            }
+            var city = pl[0] === pl[1] ? "" : pl[0];
+            var tr = await db.from("trips").insert({ user_id: ME.id, destination_id: dest.id, title: pl[0], dates: pl[2], cities: city }).select().maybeSingle();
+            if (tr.error) throw tr.error;
+            pl.did = dest.id; pl.tid = tr.data && tr.data.id;
+        } catch (e) {
+            msg("Could not save to your account: " + errText(e));
+        } finally { pl._saving = false; }
+    }
+    function syncNewPlaces() { setTimeout(function () { cur.places.forEach(function (p) { if (!p.did) persistPlace(p); }); }, 0); }
+
+    var asave = $id("asave"); if (asave) asave.addEventListener("click", syncNewPlaces);
+    var _saveAdd = saveAdd; saveAdd = function () { _saveAdd.apply(this, arguments); syncNewPlaces(); };   // Enter key path
+
+    var psave = $id("psave");
+    if (psave) psave.addEventListener("click", async function () {
+        if (!ME || !PR) return;
+        try {
+            var r = await db.from("profiles").update({
+                display_name: PROF.name, username: PROF.user, nationality: PROF.nat || null,
+                based_in: PROF.base || null, bio: PROF.about || null, cover_color: coverHex()
+            }).eq("id", ME.id);
+            if (r.error) throw r.error;
+        } catch (e) { msg("Could not save your profile: " + (/duplicate|unique/i.test(errText(e)) ? "that username is taken." : errText(e))); }
+    });
+
+    /* ---------- start: returning visitor with a saved session? ---------- */
+    (async function start() {
+        try {
+            var s = await db.auth.getSession();
+            var sess = s && s.data && s.data.session;
+            if (sess && sess.user) { ME = sess.user; await afterAuth(); return; }
+        } catch (e) { console.warn("session check failed", e); }
+        body.classList.remove("v3wait");
+    })();
+    }
+})();
