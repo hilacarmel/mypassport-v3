@@ -366,6 +366,8 @@
 
     /* ---------- start / stop ---------- */
     window.V3F = {
+        requestSwap: function (u, nm) { return requestSwap(u, nm); },
+        pendingTo: function (u) { return FR.outgoing.some(function (x) { return x.username === u; }); },
         setMsgNotes: function(list){ MN = list || []; updateBell(); },
         start: async function (user) {
             ME = user;

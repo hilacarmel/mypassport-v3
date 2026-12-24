@@ -1115,10 +1115,10 @@ function expEvents(sel){var out=[];Object.keys(EV).forEach(function(k){if(k===se
 var TRV={},fstr=null;
 function expCard(q){TRV[q.n]=q;var c=q.nat?ctryByName(q.nat):null;var tags=(q.fr?'':'<span>'+(c?c.flag+' '+esc(c.disp):'')+'</span>')+q.style.map(function(t){return '<em>'+esc(t)+'</em>'}).join('');
  return '<div class="xt"><span class="xav" style="background:'+q.col+'">'+esc(inis(q.n))+'</span><div class="xm"><b>'+esc(q.n)+'</b><i>@'+esc(q.u)+'</i>'+(q.fr?'<span class="xpill">Friend</span>':'')+'<div class="xs">'+(q.when?'Stamped here \u00b7 '+esc(q.when):'Been here')+'</div>'+(tags?'<div class="xtags">'+tags+'</div>':'')+'<div class="xc">'+q.com+(q.com===1?' country':' countries')+' in common</div></div>'+'<div class="xbtns"><button type="button" class="xsee" data-n="'+esc(q.n)+'">See passport</button>'+(q.fr?'<span class="xswd">Swapped \u2713</span>':(SWREQ[q.n]?'<button type="button" class="xreq done" disabled>Requested \u2713</button>':'<button type="button" class="xreq" data-n="'+esc(q.n)+'">Request swap</button>'))+'</div></div>'}
-function expPubText(){return PROF.pub?'You appear to travelers who have been to the places you have stamped. City level, past visits only.':'You are hidden. Turn on to appear to travelers who share your places.'}
+function expPubText(){return PROF.pub?'Travelers who have been to your places can see your name, @username, how many countries you have stamped and when you were there. Nothing else.':'You are hidden. Turn on to appear to travelers who share your places.'}
 function pubCard(){return '<label class="xpub"><span class="xsw2"><input type="checkbox" id="xpubcb"'+(PROF.pub?' checked':'')+'><i></i></span><span><b>Show me to other travelers</b><em>'+expPubText()+'</em></span></label>'}
 function renderExp(){var ch=UPT.map(function(t){return t[0]}).slice(0,6),mx=0;TREND.forEach(function(t){if(t[1]>mx)mx=t[1]});
- var R='<div class="hd"><span class="lbl">EXPLORE</span><span class="sample">SAMPLE DATA</span></div><h2 class="xh">Where to next?</h2><div class="xsearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a7440" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="xq" autocomplete="off" placeholder="Search a city or country"><div class="xpanel" id="xpanel" hidden></div></div>'+(ch.length?'<div class="xchips">'+ch.map(function(c){return '<button type="button" class="xch" data-city="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>':'')+'<div class="xl3">Trending this week</div><div class="xtlist">'+TREND.slice(0,3).map(function(t,i){var q=selFor(t[0]);return '<button type="button" class="xtr" data-city="'+esc(t[0])+'"><div class="xtt"><span class="xrk">'+(i+1)+'</span><span class="xfl">'+(q?q.flag:'')+'</span><div class="xn"><b>'+esc(t[0])+'</b><i>'+(q?esc(q.disp):'')+'</i></div><div class="xnm">'+t[1]+' stamps<em>'+t[2]+'</em></div></div><div class="xbar"><u style="width:'+Math.round(t[1]/mx*100)+'%"></u></div></button>'}).join('')+'</div>'+pubCard();
+ var R='<div class="hd"><span class="lbl">EXPLORE</span></div><h2 class="xh">Where to next?</h2><div class="xsearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a7440" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="xq" autocomplete="off" placeholder="Search a city or country"><div class="xpanel" id="xpanel" hidden></div></div>'+(ch.length?'<div class="xchips">'+ch.map(function(c){return '<button type="button" class="xch" data-city="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>':'')+pubCard();
  $('xL').innerHTML='';$('xR').innerHTML=R}
 function expFull(){return false}
 function placeExp(){var P=document.querySelector('.leaf3 .face.front .pg'),el=$('exp');if(!P)return;var a=P.getBoundingClientRect(),f=a.height/H;el.style.left=a.left+'px';el.style.top=a.top+'px';el.style.transform='scale('+f+')'}
@@ -1269,7 +1269,8 @@ function toggleGoing(key){var cn=key.split('|')[0],t=key.slice(cn.length+1),usr=
  if(gcfeat)renderGC(gcfeat);renderFeed()}
 function overlaps(){var out=[],cs=Object.keys(EV).concat(Object.keys(USEREV).filter(function(k){return !EV[k]}));cs.forEach(function(cn){(USEREV[cn]||[]).concat(EV[cn]||[]).forEach(function(e){var you=e[5]||GOING[cn+'|'+e[0]],fr=fnames(e);if(you&&fr.length)out.push({t:e[0],city:e[1],when:e[2],names:fr.map(function(x){return x.split(' ')[0]})})})});return out}
 function saveGPlan(){var t=$('gc-t').value.trim();if(!t){$('gc-t').focus();return}var cn=gcopen,disp=cn==='United States of America'?'United States':cn;var city=$('gc-c').value.trim()||disp,when=$('gc-d').value.trim().toUpperCase(),ref=addUpPlan(cn,city,when,t);(USEREV[cn]=USEREV[cn]||[]).unshift([t,city,when||'DATE TBD','Plan',[],true,ref]);gcform=false;syncUpLegend();renderGC(gcfeat);showToast('Added to your '+city+' trip. Friends can see it.')}
-var EV={'France':[['Winter Market','Strasbourg','Until 24 DEC','Market',['Priya S.']],['New Year Fireworks on the Seine','Paris','31 DEC','Festival',[]]],
+var EV={};
+var EV0={'France':[['Winter Market','Strasbourg','Until 24 DEC','Market',['Priya S.']],['New Year Fireworks on the Seine','Paris','31 DEC','Festival',[]]],
 'Italy':[['Christmas Concert Series','Rome','19-23 DEC','Music',[]],['Epiphany Parade','Rome','6 JAN','Festival',['Priya S.']],['Duomo Christmas Market','Milan','Until 23 DEC','Market',[]],['Uffizi Late Opening','Florence','Fridays','Art',[]]],
 'Japan':[['Winter Illumination','Kyoto','Until 25 DEC','Lights',['Priya S.','Aiko T.']],['Hatsumode New Year Visit','Tokyo','1-3 JAN','Tradition',['Aiko T.']],['Midosuji Illumination','Osaka','Until 30 DEC','Lights',[]]],
 'Portugal':[['Lisbon Light Festival','Lisbon','Until 31 DEC','Lights',['Maya R.']],['Fado Night in Alfama','Lisbon','Fri 18 DEC','Music',[]],['Ribeira New Year Fireworks','Porto','31 DEC','Festival',[]],['Sintra Winter Lights','Sintra','Until 3 JAN','Lights',[]]],
@@ -1332,8 +1333,8 @@ function renderGC(c){var name=c.n,disp=name==='United States of America'?'United
  svg+='</svg>';
  var seg='<div class="xseg"><button type="button" data-t="map" class="'+(gcTab==='map'?'on':'')+'">Map</button><button type="button" data-t="trav" class="'+(gcTab==='trav'?'on':'')+'">Travelers</button></div>',hR='<div class="hd"><span class="lbl">'+esc(disp.toUpperCase())+'</span>'+seg+'</div>';
  if(gcTab==='map'){hR+='<div class="csmap">'+svg+'</div><div class="csleg"><span><i class="g"></i>Your trips</span><span><i class="e"></i>Events</span><span><i class="f"></i>Friends live</span></div>'}
- else{var qsel=gcPlace?{kind:'city',city:gcPlace,n:name,disp:disp}:{kind:'country',n:name,disp:disp},trv=expTravelers(qsel),tfr=trv.filter(function(q){return q.fr}).length,ttot=40+hsh(gcPlace||disp)%760;
-  hR+='<div class="xl3" style="margin-top:14px">'+ttot+' travelers have been to '+esc(gcPlace||disp)+(tfr?' \u00b7 '+tfr+(tfr===1?' friend':' friends'):'')+(gcPlace?' <button type="button" class="xall">Show all of '+esc(disp)+'</button>':'')+'</div><div class="xtlist">'+trv.map(expCard).join('')+'<div class="xnote">'+(PROF.pub?'You are visible to travelers here. ':'You are hidden from Explore, turn it on in Explore. ')+'Only travelers who chose to appear are listed, with past visits at city level. Sample people for the preview.</div></div>'}
+ else{var qsel=gcPlace?{kind:'city',city:gcPlace,n:name,disp:disp}:{kind:'country',n:name,disp:disp},trv=expTravelers(qsel),tfr=trv.filter(function(q){return q.fr}).length,ttot=trv.length;
+  hR+='<div class="xl3" style="margin-top:14px">'+ttot+' travelers have been to '+esc(gcPlace||disp)+(tfr?' \u00b7 '+tfr+(tfr===1?' friend':' friends'):'')+(gcPlace?' <button type="button" class="xall">Show all of '+esc(disp)+'</button>':'')+'</div><div class="xtlist">'+trv.map(expCard).join('')+'<div class="xnote">'+(PROF.pub?'You are visible to travelers here. ':'You are hidden from Explore, turn it on in Explore. ')+'Only travelers who chose to appear are listed, with past visits at city level.</div>'+(trv.length?'':'<div class="xnote">No one is listed here yet.</div>')+'</div>'}
  $('csL').innerHTML=h;$('csR').innerHTML=hR}
 var fcountry=null,ftrip=null,ftab='story';
 function fnav(){if(ftrip){ftrip=null}else if(fcountry){fcountry=null}else{closeFriend();return}renderFV()}
@@ -1898,6 +1899,13 @@ applyMode();
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 /* V3 bridge: lets v3-data.js reach the app internals */
 window.MP={};
+Object.defineProperty(window.MP,'expTravelers',{get:function(){return expTravelers},set:function(v){expTravelers=v},enumerable:true});
+Object.defineProperty(window.MP,'expCard',{get:function(){return expCard},set:function(v){expCard=v},enumerable:true});
+Object.defineProperty(window.MP,'renderGC',{get:function(){return renderGC},set:function(v){renderGC=v},enumerable:true});
+Object.defineProperty(window.MP,'gcfeat',{get:function(){return gcfeat},set:function(v){gcfeat=v},enumerable:true});
+Object.defineProperty(window.MP,'gcPlace',{get:function(){return gcPlace},set:function(v){gcPlace=v},enumerable:true});
+Object.defineProperty(window.MP,'gcopen',{get:function(){return gcopen},set:function(v){gcopen=v},enumerable:true});
+Object.defineProperty(window.MP,'renderExp',{get:function(){return renderExp},set:function(v){renderExp=v},enumerable:true});
 Object.defineProperty(window.MP,'MSEED',{get:function(){return MSEED},set:function(v){MSEED=v},enumerable:true});
 Object.defineProperty(window.MP,'MSGS',{get:function(){return MSGS},set:function(v){MSGS=v},enumerable:true});
 Object.defineProperty(window.MP,'MUN',{get:function(){return MUN},set:function(v){MUN=v},enumerable:true});
@@ -1991,13 +1999,14 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="v3-friends.js?v=20261224v"></script>
-<script src="v3-stamps.js?v=20261224v"></script>
-<script src="v3-ftrips.js?v=20261224v"></script>
-<script src="v3-msgs.js?v=20261224v"></script>
-<script src="v3-itin.js?v=20261224v"></script>
-<script src="v3-privacy.js?v=20261224v"></script>
-<script src="v3-session.js?v=20261224v"></script>
-<script src="v3-data.js?v=20261224v"></script>
+<script src="v3-friends.js?v=20261224w"></script>
+<script src="v3-stamps.js?v=20261224w"></script>
+<script src="v3-ftrips.js?v=20261224w"></script>
+<script src="v3-msgs.js?v=20261224w"></script>
+<script src="v3-itin.js?v=20261224w"></script>
+<script src="v3-explore.js?v=20261224w"></script>
+<script src="v3-privacy.js?v=20261224w"></script>
+<script src="v3-session.js?v=20261224w"></script>
+<script src="v3-data.js?v=20261224w"></script>
 </body>
 </html>
