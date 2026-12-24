@@ -1895,6 +1895,8 @@ applyMode();
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 /* V3 bridge: lets v3-data.js reach the app internals */
 window.MP={};
+Object.defineProperty(window.MP,'CLBL',{get:function(){return CLBL},set:function(v){CLBL=v},enumerable:true});
+Object.defineProperty(window.MP,'CLIST',{get:function(){return CLIST},set:function(v){CLIST=v},enumerable:true});
 Object.defineProperty(window.MP,'obRender',{get:function(){return obRender},set:function(v){obRender=v},enumerable:true});
 Object.defineProperty(window.MP,'obFinish',{get:function(){return obFinish},set:function(v){obFinish=v},enumerable:true});
 Object.defineProperty(window.MP,'obShow',{get:function(){return obShow},set:function(v){obShow=v},enumerable:true});

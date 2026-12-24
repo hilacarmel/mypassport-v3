@@ -21,6 +21,20 @@
         return;
     }
 
+    /* Small island countries that your data uses but the world map is too coarse to draw.
+       Added as tiny squares so they count as visited and can be picked. */
+    (function addMicroStates() {
+        var extra = [["Barbados", "BB", -59.54, 13.19], ["Curaçao", "CW", -68.99, 12.17],
+                     ["Saint Kitts and Nevis", "KN", -62.78, 17.36], ["Sint Maarten", "SX", -63.07, 18.04]];
+        extra.forEach(function (x) {
+            if (CISO[x[0]]) return;
+            var lon = x[2], lat = x[3], d = 0.3;
+            WORLD.push({ n: x[0], g: { type: "Polygon", coordinates: [[[lon - d, lat - d], [lon - d, lat + d], [lon + d, lat + d], [lon + d, lat - d], [lon - d, lat - d]]] } });
+            CISO[x[0]] = x[1];
+        });
+        CLIST = []; CLBL = null;      // rebuild the country list so the new ones are included
+    })();
+
     var ME = null;            // signed-in auth user
     var PR = null;            // profiles row
     var DEST = {};            // country_code -> destinations row
