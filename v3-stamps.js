@@ -25,6 +25,7 @@
         return r.data;
     }
     async function resolveUrls(recs) {
+        resolveUrls.lastError = null;
         var out = {}, cloud = recs.filter(function (r) { return r.storage_provider === "cloudinary" && r.cloudinary_public_id; });
         var other = recs.filter(function (r) { return cloud.indexOf(r) < 0 && r.storage_path; });
         for (var i = 0; i < cloud.length; i += 25) {
@@ -34,7 +35,7 @@
                 (res.previews || []).forEach(function (p) {
                     batch.forEach(function (r) { if (r.cloudinary_public_id === p.publicId) out[r.id] = p.url; });
                 });
-            } catch (e) { console.warn("previews failed", e); }
+            } catch (e) { console.warn("previews failed", e); resolveUrls.lastError = errText(e); }
         }
         for (var j = 0; j < other.length; j++) {
             try {
@@ -329,7 +330,7 @@
     }, true);
 
     window.V3S = {
-        resolve: resolveUrls,
+        resolve: resolveUrls, lastError: function () { return resolveUrls.lastError; },
         start: function (user) { ME = user; },
         load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }).then(function () { return loadStories(places); }).catch(function (e) { console.warn("story load failed", e); }); }
     };

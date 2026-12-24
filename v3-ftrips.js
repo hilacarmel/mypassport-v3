@@ -24,13 +24,19 @@
         var ids = trips.map(function (t) { return t.id; });
 
         // stories that have not expired yet (database rules only let accepted friends read them)
-        var stories = {};
+        var stories = {}, hidden = {}, why = "";
         if (ids.length) {
             try {
                 var sr = await db.from("stories").select("*").in("trip_id", ids).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true });
                 var rows = (sr.data || []);
                 var urls = rows.length ? await V3S.resolve(rows) : {};
-                rows.forEach(function (x) { if (urls[x.id]) (stories[x.trip_id] = stories[x.trip_id] || []).push({ src: urls[x.id], cap: x.caption || "", grad: ["#cdd8cf", "#a9bdb0"] }); });
+                rows.forEach(function (x) {
+                    if (urls[x.id]) (stories[x.trip_id] = stories[x.trip_id] || []).push({ src: urls[x.id], cap: x.caption || "", grad: ["#cdd8cf", "#a9bdb0"] });
+                    else hidden[x.trip_id] = (hidden[x.trip_id] || 0) + 1;
+                });
+                if (sr.error) why = sr.error.message || "";
+                else if (rows.length && !Object.keys(urls).length) why = V3S.lastError() || "photo service refused";
+                console.info("[v3 friend stories]", { rows: rows.length, loaded: Object.keys(urls).length, error: sr.error && sr.error.message, photoError: V3S.lastError() });
             } catch (e) { console.warn("friend stories", e); }
         }
 
@@ -50,7 +56,7 @@
             var ps = paras(t.memories);
             return {
                 real: true, id: t.id, city: city, country: ctryName, date: t.dates || "", sights: [],
-                photos: [], stories: stories[t.id] || [],
+                photos: [], stories: stories[t.id] || [], hiddenStories: hidden[t.id] || 0, whyHidden: why,
                 share: { story: 1, itin: days.length > 0, blog: ps.length > 0 },
                 itin: days, blog: { title: t.title || city, paras: ps },
                 extras: { restaurants: t.restaurants, hotels: t.hotels, attractions: t.attractions }
@@ -91,6 +97,7 @@
         if (ftab === "story") {
             var n = t.stories.length;
             if (n) h += '<div class="fplay" id="fplay" style="' + gStyle(["#2f5a49", "#17382b"]) + '"><div class="pb"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#214a3a"/></svg></div><div><b>Play story</b><small>' + n + (n === 1 ? " PHOTO" : " PHOTOS") + ' &middot; TAP TO WATCH</small></div></div>';
+            else if (t.hiddenStories) h += '<div class="flock">' + esc2(pre) + " has " + t.hiddenStories + (t.hiddenStories === 1 ? " story photo" : " story photos") + " here, but the photo service would not show them to you yet. (" + esc2(t.whyHidden) + ")</div>";
             else h += '<div class="flock">' + esc2(pre) + " has no story right now. Stories last 24 hours.</div>";
             h += '<div class="fnote">Posted photos are not shown here yet</div>';
         } else if (ftab === "itin") {
