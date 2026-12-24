@@ -78,6 +78,21 @@
         return r;
     };
 
+    /* A stop that was typed but not confirmed with Enter is kept when you click elsewhere. */
+    document.addEventListener("keydown", function (e) {
+        var i = e.target; if (!i || !i.classList || !i.classList.contains("iinp")) return;
+        if (e.key === "Enter") i._done = 1; else if (e.key === "Escape") i._esc = 1;
+    }, true);
+    document.addEventListener("focusout", function (e) {
+        var i = e.target; if (!i || !i.classList || !i.classList.contains("iinp") || i._done || i._esc) return;
+        var v = i.value.trim(); if (!v || !curStamp) return;
+        var box = i.parentNode, di = box ? +box.getAttribute("data-d") : -1, st = ST[key(curStamp)];
+        if (!st || !st.days[di]) return;
+        i._done = 1;
+        st.days[di].stops.push({ t: "", x: v });
+        drawDetail();
+    }, true);
+
     /* ---------- blog title -> trips.title ---------- */
     var titleT = null, titlePl = null;
     async function flushTitle() {
