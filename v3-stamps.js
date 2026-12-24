@@ -329,6 +329,7 @@
     }, true);
 
     window.V3S = {
+        resolve: resolveUrls,
         start: function (user) { ME = user; },
         load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }).then(function () { return loadStories(places); }).catch(function (e) { console.warn("story load failed", e); }); }
     };

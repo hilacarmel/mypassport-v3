@@ -1897,6 +1897,21 @@ applyMode();
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 /* V3 bridge: lets v3-data.js reach the app internals */
 window.MP={};
+Object.defineProperty(window.MP,'openFTrip',{get:function(){return openFTrip},set:function(v){openFTrip=v},enumerable:true});
+Object.defineProperty(window.MP,'stamp',{get:function(){return stamp},set:function(v){stamp=v},enumerable:true});
+Object.defineProperty(window.MP,'fcountry',{get:function(){return fcountry},set:function(v){fcountry=v},enumerable:true});
+Object.defineProperty(window.MP,'FTC',{get:function(){return FTC},set:function(v){FTC=v},enumerable:true});
+Object.defineProperty(window.MP,'ftrips',{get:function(){return ftrips},set:function(v){ftrips=v},enumerable:true});
+Object.defineProperty(window.MP,'openFCountry',{get:function(){return openFCountry},set:function(v){openFCountry=v},enumerable:true});
+Object.defineProperty(window.MP,'fTripHtml',{get:function(){return fTripHtml},set:function(v){fTripHtml=v},enumerable:true});
+Object.defineProperty(window.MP,'fCountryHtml',{get:function(){return fCountryHtml},set:function(v){fCountryHtml=v},enumerable:true});
+Object.defineProperty(window.MP,'openFStory',{get:function(){return openFStory},set:function(v){openFStory=v},enumerable:true});
+Object.defineProperty(window.MP,'fopen',{get:function(){return fopen},set:function(v){fopen=v},enumerable:true});
+Object.defineProperty(window.MP,'ftrip',{get:function(){return ftrip},set:function(v){ftrip=v},enumerable:true});
+Object.defineProperty(window.MP,'ftab',{get:function(){return ftab},set:function(v){ftab=v},enumerable:true});
+Object.defineProperty(window.MP,'renderFV',{get:function(){return renderFV},set:function(v){renderFV=v},enumerable:true});
+Object.defineProperty(window.MP,'shortC',{get:function(){return shortC},set:function(v){shortC=v},enumerable:true});
+Object.defineProperty(window.MP,'gStyle',{get:function(){return gStyle},set:function(v){gStyle=v},enumerable:true});
 Object.defineProperty(window.MP,'openStoryList',{get:function(){return openStoryList},set:function(v){openStoryList=v},enumerable:true});
 Object.defineProperty(window.MP,'drawPlay',{get:function(){return drawPlay},set:function(v){drawPlay=v},enumerable:true});
 Object.defineProperty(window.MP,'phStyle',{get:function(){return phStyle},set:function(v){phStyle=v},enumerable:true});
@@ -1960,6 +1975,7 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="v3-friends.js"></script>
 <script src="v3-stamps.js"></script>
+<script src="v3-ftrips.js"></script>
 <script src="v3-data.js"></script>
 </body>
 </html>
