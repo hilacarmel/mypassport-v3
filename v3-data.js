@@ -126,7 +126,7 @@
         var uid = ME.id;
         var rs = await Promise.all([
             db.from("destinations").select("*").eq("user_id", uid).order("created_at", { ascending: true }),
-            db.from("trips").select("id,destination_id,title,dates,cities,memories,created_at").eq("user_id", uid).order("created_at", { ascending: false })
+            db.from("trips").select("id,destination_id,title,dates,cities,memories,itinerary,created_at").eq("user_id", uid).order("created_at", { ascending: false })
         ]);
         if (rs[0].error) throw rs[0].error;
         if (rs[1].error) throw rs[1].error;
@@ -142,7 +142,7 @@
             var dt = toDate(t.dates) || toDate(d.visited_at);
             var pl = placeFor(c, city, dt ? fmtD(dt) : fmtD(new Date()));
             if (ST[key(pl)]) pl.uk = "#" + t.id;  /* two trips with the same name and date stay separate */
-            pl.tid = t.id; pl.did = d.id;
+            pl.tid = t.id; pl.did = d.id; pl.itin = t.itinerary || "";
             places.push(pl);
             ST[key(pl)] = newST(t);
         });

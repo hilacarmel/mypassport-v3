@@ -14,64 +14,58 @@
     function errText(e) { return (e && (e.message || e.details)) || String(e); }
     function hhmm(t) { return t ? String(t).slice(0, 5) : ""; }
 
-    /* ---------- load ---------- */
-    async function load(places) {
-        if (!ME) return;
-        var ids = places.map(function (p) { return p.tid; }).filter(Boolean);
-        if (!ids.length) return;
-        var dr = await db.from("itinerary_days").select("id,trip_id,day_number,city").in("trip_id", ids).order("day_number", { ascending: true });
-        if (dr.error) { console.warn("itinerary days", dr.error); return; }
-        var days = dr.data || [];
-        if (!days.length) return;
-        var ar = await db.from("itinerary_activities").select("id,day_id,title,activity_time,location,sort_order").in("day_id", days.map(function (d) { return d.id; })).order("sort_order", { ascending: true });
-        if (ar.error) { console.warn("itinerary activities", ar.error); return; }
-        var acts = {};
-        (ar.data || []).forEach(function (a) { (acts[a.day_id] = acts[a.day_id] || []).push(a); });
-        places.forEach(function (pl) {
-            if (!pl.tid) return;
-            var mine = days.filter(function (d) { return d.trip_id === pl.tid; });
-            if (!mine.length) return;
-            var st = ST[key(pl)]; if (!st) return;
-            st.days = mine.map(function (d, i) {
-                var city = String(d.city || "").trim();
-                return {
-                    id: d.id, label: "DAY " + (d.day_number || i + 1) + (city ? " \u00b7 " + city.toUpperCase() : ""),
-                    stops: (acts[d.id] || []).map(function (a) {
-                        var loc = String(a.location || "").trim();
-                        return { id: a.id, t: hhmm(a.activity_time), x: String(a.title || "") + (loc ? " \u00b7 " + loc : "") };
-                    })
-                };
-            });
+    /* The itinerary is kept as plain text in trips.itinerary:
+         DAY 1 - CITY
+         09:30 Beach
+         Pier 39
+       (the planner tables belong to upcoming trips, not finished ones). */
+    function parse(text) {
+        var days = [];
+        String(text || "").split(/\r?\n/).forEach(function (raw) {
+            var line = raw.trim(); if (!line) return;
+            var m = line.match(/^DAY\s*\d+\s*(?:[\u00b7\-:]\s*(.*))?$/i);
+            if (m) { days.push({ city: (m[1] || "").trim(), stops: [] }); return; }
+            if (!days.length) days.push({ city: "", stops: [] });
+            var t = line.match(/^(\d{1,2}:\d{2})\s+(.+)$/);
+            days[days.length - 1].stops.push(t ? { t: t[1], x: t[2] } : { t: "", x: line });
         });
-        try { if (!$id("detail").hidden) drawDetail(); } catch (e) {}
+        days.forEach(function (d, i) { d.label = "DAY " + (i + 1) + (d.city ? " \u00b7 " + d.city.toUpperCase() : ""); });
+        return days.length ? days : [{ stops: [] }];
+    }
+    function serialize(days) {
+        var out = [];
+        (days || []).forEach(function (d, i) {
+            var empty = !d.stops.length && days.length === 1;
+            if (empty) return;
+            out.push("DAY " + (i + 1) + (d.city ? " \u00b7 " + d.city : ""));
+            d.stops.forEach(function (s) { out.push((s.t ? s.t + " " : "") + String(s.x || "").replace(/\s*\n\s*/g, " ")); });
+        });
+        return out.join("\n");
     }
 
-    /* ---------- save (days and stops that have no id yet) ---------- */
+    /* ---------- load ---------- */
+    function load(places) {
+        if (!ME) return Promise.resolve();
+        places.forEach(function (pl) {
+            var st = ST[key(pl)]; if (!st) return;
+            var txt = pl.itin || "";
+            if (txt.trim()) st.days = parse(txt);
+            st._itinSaved = serialize(st.days);
+        });
+        try { if (!$id("detail").hidden) drawDetail(); } catch (e) {}
+        return Promise.resolve();
+    }
+
+    /* ---------- save ---------- */
     async function saveItin(pl) {
         var st = ST[key(pl)];
         if (!st || !ME || pl.up || !pl.did) return;
-        var days = st.days || [];
-        var need = days.some(function (d, i) { return (!d.id && (d.stops.length || i > 0 || days.length > 1)) || d.stops.some(function (s) { return !s.id; }); });
-        if (!need) return;
+        var txt = serialize(st.days);
+        if (txt === (st._itinSaved || "")) return;
         var tid = await V3S.ensureTrip(pl);
-        for (var i = 0; i < days.length; i++) {
-            var d = days[i];
-            if (!d.id) {
-                if (!(d.stops.length || i > 0 || days.length > 1)) continue;
-                var r = await db.from("itinerary_days").insert({ trip_id: tid, day_number: i + 1, city: "" }).select("id").single();
-                if (r.error) throw r.error;
-                d.id = r.data.id;
-            }
-            for (var j = 0; j < d.stops.length; j++) {
-                var s = d.stops[j];
-                if (s.id) continue;
-                var row = { day_id: d.id, title: s.x, sort_order: j };
-                if (/^\d{1,2}:\d{2}$/.test(s.t || "")) row.activity_time = s.t;
-                var a = await db.from("itinerary_activities").insert(row).select("id").single();
-                if (a.error) throw a.error;
-                s.id = a.data.id;
-            }
-        }
+        var r = await db.from("trips").update({ itinerary: txt }).eq("id", tid).eq("user_id", ME.id).select("id");
+        if (r.error) throw r.error;
+        st._itinSaved = txt;
     }
     function queueItin(pl) {
         chain = chain.then(function () { return saveItin(pl); }).catch(function (e) { toast("Could not save your itinerary: " + errText(e)); });

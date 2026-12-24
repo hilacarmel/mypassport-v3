@@ -44,15 +44,15 @@
         FTC[k] = await Promise.all(trips.map(async function (t) {
             var city = String(t.cities || "").split(/[,;\/\n]/)[0].trim() || t.title || dbName;
             var days = [];
-            try {
-                var ir = await db.rpc("get_shared_trip_itinerary", { requested_trip_id: t.id });
-                (ir.data || []).forEach(function (dy) {
-                    days.push({ d: "DAY " + dy.day_number + (dy.city ? " \u00b7 " + String(dy.city).toUpperCase() : ""), items: (dy.activities || []).map(function (a) { return [a.activity_time || "", a.title + (a.location ? " \u00b7 " + a.location : "")]; }) });
+            if (t.itinerary) {
+                String(t.itinerary).split(/\r?\n/).forEach(function (raw) {
+                    var line = raw.trim(); if (!line) return;
+                    var m = line.match(/^DAY\s*(\d+)\s*(?:[\u00b7\-:]\s*(.*))?$/i);
+                    if (m) { days.push({ d: "DAY " + m[1] + (m[2] ? " \u00b7 " + m[2].trim().toUpperCase() : ""), items: [] }); return; }
+                    if (!days.length) days.push({ d: "ITINERARY", items: [] });
+                    var tm = line.match(/^(\d{1,2}:\d{2})\s+(.+)$/);
+                    days[days.length - 1].items.push(tm ? [tm[1], tm[2]] : ["", line]);
                 });
-            } catch (e) {}
-            if (!days.length && t.itinerary) {
-                var lines = String(t.itinerary).split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
-                if (lines.length) days.push({ d: "ITINERARY", items: lines.map(function (x) { return ["", x]; }) });
             }
             var shared = [], pstatus = "";
             try {
