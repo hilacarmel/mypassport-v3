@@ -87,12 +87,14 @@
         try {
             var pr = await db.from("photos").select("id,caption").eq("user_id", ME.id);
             var ids = (pr.data || []).map(function (x) { return x.id; });
-            if (!ids.length) { HN = []; return; }
+            if (!ids.length) ids = ["00000000-0000-0000-0000-000000000000"];
             var hr = await db.from("photo_hearts").select("photo_id,user_id,created_at").in("photo_id", ids).neq("user_id", ME.id).order("created_at", { ascending: false }).limit(30);
             if (hr.error) { console.warn("hearts", hr.error); return; }
             var by = {}; FR.accepted.forEach(function (f) { by[f.friend_id] = f; });
             var cr = await db.from("photo_comments").select("photo_id,user_id,body,created_at").in("photo_id", ids).neq("user_id", ME.id).order("created_at", { ascending: false }).limit(30);
+            var sr2 = await db.from("photo_shares").select("photo_id,from_user,created_at").eq("to_user", ME.id).order("created_at", { ascending: false }).limit(20);
             HN = (hr.data || []).map(function (x) { return { k: "heart", uid: x.user_id, at: x.created_at }; })
+                .concat((sr2.data || []).map(function (x) { return { k: "share", uid: x.from_user, at: x.created_at, pid: x.photo_id }; }))
                 .concat((cr.data || []).map(function (x) { return { k: "comment", uid: x.user_id, at: x.created_at, body: x.body }; }))
                 .sort(function (a, b) { return a.at < b.at ? 1 : -1; })
                 .map(function (x) {
@@ -328,7 +330,7 @@
         });
         HN.slice(0,15).forEach(function(x){
             var isNew=!seenAtOpen||x.at>seenAtOpen;
-            h+='<div class="nr"><div class="av" style="background:'+colorFor(x.user||x.name)+'">'+esc(inis(x.name))+'</div><div class="t"><b>'+esc(x.name)+(isNew?' <i style="font-style:normal;color:#b3412f;font-size:11px">NEW</i>':'')+'</b><span>'+(x.k==="comment"?"&#128172; commented: &ldquo;"+esc(String(x.body||"").slice(0,80))+"&rdquo;":"&#9829; hearted your photo")+' &middot; '+esc(ago(x.at))+'</span></div></div>';
+            h+='<div class="nr"'+(x.k==="share"?' data-share="'+esc(x.pid)+'" style="cursor:pointer"':'')+'><div class="av" style="background:'+colorFor(x.user||x.name)+'">'+esc(inis(x.name))+'</div><div class="t"><b>'+esc(x.name)+(isNew?' <i style="font-style:normal;color:#b3412f;font-size:11px">NEW</i>':'')+'</b><span>'+(x.k==="comment"?"&#128172; commented: &ldquo;"+esc(String(x.body||"").slice(0,80))+"&rdquo;":x.k==="share"?"&#8599; shared a photo with you":"&#9829; hearted your photo")+' &middot; '+esc(ago(x.at))+'</span></div></div>';
         });
         popEl.innerHTML=h;
     }
@@ -343,6 +345,8 @@
             return;
         }
         if(popEl&&e.target.closest&&popEl.contains(e.target)){
+            var sh=e.target.closest(".nr[data-share]");
+            if(sh){ e.stopPropagation(); e.preventDefault(); var spid=sh.getAttribute("data-share"); closePop(); if(window.V3S&&V3S.openShared) V3S.openShared(spid); return; }
             var btn=e.target.closest("button[data-a]"); e.stopPropagation(); e.preventDefault();
             if(!btn||busyAct) return;
             busyAct=true;

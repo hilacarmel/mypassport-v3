@@ -170,7 +170,7 @@
         if (!el || !ftrip || !ftrip.real) return;
         e.stopPropagation(); e.preventDefault();
         var list = ftrip.sharedPhotos.map(function (p) {
-            return { id: p.id, cap: p.cap, src: BLOBS[p.id] || "", load: function () { return fetchPhoto(p.id, true); } };
+            return { id: p.id, owner: (FD[fopen] || {}).fid, cap: p.cap, src: BLOBS[p.id] || "", load: function () { return fetchPhoto(p.id, true); } };
         });
         V3S.lightbox(list, +el.getAttribute("data-i"), true);
     }, true);

@@ -314,7 +314,7 @@
         var capEl = lbEl.querySelector("#v3lbcap");
         capEl.readOnly = lbRO; capEl.style.display = lbRO && !ph.cap ? "none" : "";
         capEl.value = ph.cap || "";
-        drawHearts(ph); drawComments(ph);
+        drawHearts(ph); drawComments(ph); if (shOpen) { shOpen = false; drawShare(); }
         lbEl.querySelector("#v3lbn").textContent = (lbI + 1) + " / " + lbList.length;
         lbEl.querySelector("#v3lbp").style.visibility = lbI > 0 ? "visible" : "hidden";
         lbEl.querySelector("#v3lbx").style.visibility = lbI < lbList.length - 1 ? "visible" : "hidden";
@@ -413,6 +413,45 @@
         COMMENTS[pid] = (COMMENTS[pid] || []).filter(function (c) { return c.id !== id; });
         if (lbEl && lbList[lbI] === ph) drawComments(ph);
     }
+    /* ---------- share a photo with a friend -> photo_shares ---------- */
+    var shOpen = false;
+    function toggleShare() { shOpen = !shOpen; drawShare(); }
+    function drawShare() {
+        var sp = lbEl && lbEl.querySelector("#v3lbshare"); if (!sp) return;
+        sp.style.display = shOpen ? "block" : "none";
+        if (!shOpen) return;
+        var ph = lbList[lbI], pid = pidOf(ph);
+        var names = Object.keys(FD).filter(function (n) { return FD[n].fid && FD[n].fid !== ph.owner; });
+        sp.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font:600 11px Inter,sans-serif;letter-spacing:.16em;color:#8a7440">SHARE WITH A FRIEND</b><button id="v3lbshx" style="border:0;background:none;font-size:20px;cursor:pointer;color:#6b5a2c" onclick="this.parentNode.parentNode.style.display=\'none\'">&times;</button></div>' +
+            (names.length && pid ? names.map(function (n) {
+                return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee5cf"><span style="flex:1;font:500 14.5px Inter,sans-serif">' + esc(n) + '</span><button class="v3sbtn" data-fid="' + esc(FD[n].fid) + '" data-n="' + esc(n) + '" style="border:0;border-radius:16px;background:#214a3a;color:#fff;padding:6px 14px;font:600 12.5px Inter,sans-serif;cursor:pointer">Send</button></div>';
+            }).join("") : '<div style="font-size:13.5px;color:#6b7a6f;padding:6px 0">You have no friends to share with yet.</div>');
+    }
+    async function sendShare(btn) {
+        var ph = lbList[lbI], pid = pidOf(ph); if (!pid || !ME || btn.disabled) return;
+        btn.disabled = true; var was = btn.textContent; btn.textContent = "Sending";
+        var r = await db.from("photo_shares").insert({ photo_id: pid, from_user: ME.id, to_user: btn.getAttribute("data-fid") });
+        var nm = btn.getAttribute("data-n");
+        if (r.error) {
+            btn.disabled = false; btn.textContent = was;
+            toast(/duplicate|23505/i.test(errText(r.error)) ? "You already shared this photo with " + nm + "." : "Could not share: " + errText(r.error));
+            return;
+        }
+        btn.textContent = "Sent"; btn.style.background = "#8a9a8f";
+        toast("Shared with " + nm + ".");
+    }
+    async function fetchShared(id) {
+        var r = await db.functions.invoke("cloudinary-photos", { body: { action: "shared_preview", photoId: id, full: true } });
+        if (r.error) throw r.error;
+        var d = r.data;
+        if (d instanceof Blob) return URL.createObjectURL(d);
+        if (d instanceof ArrayBuffer) return URL.createObjectURL(new Blob([d], { type: "image/jpeg" }));
+        throw new Error("Unexpected photo response");
+    }
+    async function openShared(pid) {
+        try { var u = await fetchShared(pid); lbOpen([{ id: pid, cap: "", src: u }], 0, true); }
+        catch (e) { toast("That photo is not available to you."); }
+    }
     var lbRO = false;
     function lbOpen(list, i, ro) {
         lbClose(); lbList = list; lbI = i; lbRO = !!ro;
@@ -427,7 +466,7 @@
             '<div id="v3lbh" style="display:flex;align-items:center;gap:8px;color:#fff;font:500 14px Inter,sans-serif;white-space:nowrap">' +
             '<button id="v3lbheart" aria-label="Heart this photo" style="white-space:nowrap;border:0;border-radius:999px;padding:8px 16px;background:rgba(255,255,255,.16);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer">&#9825; <span id="v3lbhn">0</span></button>' +
             '<button id="v3lbcom" aria-label="Comments" title="Comments" style="white-space:nowrap;border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font:600 15px Inter,sans-serif;cursor:pointer">&#128172; <span id="v3lbcn"></span></button>' +
-            '<button id="v3lbshr" aria-label="Share" title="Sharing is coming soon" style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font:600 15px Inter,sans-serif;cursor:pointer">&#8599;</button>' +
+            '<button id="v3lbshr" aria-label="Share" title="Share with a friend" style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);font:600 15px Inter,sans-serif;cursor:pointer">&#8599;</button>' +
             '<span id="v3lbwho" style="color:#cfd8d2;font-size:12.5px;margin-left:6px"></span></div>' +
             '<span id="v3lbn" style="color:#cfd8d2;font-size:12px"></span>';
         var cp = document.createElement("div");
@@ -437,11 +476,16 @@
             '<div id="v3lbclist" style="flex:1;overflow-y:auto;min-height:0"></div>' +
             '<div style="display:flex;gap:8px;margin-top:10px"><input id="v3lbcin" maxlength="500" placeholder="Add a comment" style="flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid #d9cfb7;background:#fff;font:400 14px Inter,sans-serif;color:#24402f"><button id="v3lbcpost" style="border:0;border-radius:10px;background:#214a3a;color:#fff;padding:0 14px;font:600 13px Inter,sans-serif;cursor:pointer">Post</button></div>';
         lbEl.appendChild(cp);
+        var sp = document.createElement("div");
+        sp.id = "v3lbshare";
+        sp.style.cssText = "position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);max-height:70vh;overflow-y:auto;background:rgba(250,248,241,.98);color:#24402f;border-radius:14px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.45);z-index:6;display:none;font-family:Inter,system-ui,sans-serif";
+        lbEl.appendChild(sp);
+        shOpen = false;
         cpOpen = false;
         document.body.appendChild(lbEl);
         lbEl.addEventListener("click", function (e) {
             var id = e.target.id; e.stopPropagation();
-            if (id === "v3lbc" || e.target === lbEl) lbClose(); else if (id === "v3lbp") lbGo(-1); else if (id === "v3lbx") lbGo(1); else if (e.target.closest && e.target.closest("#v3lbheart")) toggleHeart(); else if (e.target.closest && e.target.closest("#v3lbcom")) { cpOpen = !cpOpen; drawComments(lbList[lbI]); } else if (e.target.closest && e.target.closest("#v3lbcpost")) postComment(); else if (e.target.closest && e.target.closest(".v3cdel")) delComment(e.target.closest(".v3cdel").getAttribute("data-id")); else if (e.target.closest && e.target.closest("#v3lbshr")) toast("Sharing is coming soon.");
+            if (id === "v3lbc" || e.target === lbEl) lbClose(); else if (id === "v3lbp") lbGo(-1); else if (id === "v3lbx") lbGo(1); else if (e.target.closest && e.target.closest("#v3lbheart")) toggleHeart(); else if (e.target.closest && e.target.closest("#v3lbcom")) { cpOpen = !cpOpen; drawComments(lbList[lbI]); } else if (e.target.closest && e.target.closest("#v3lbcpost")) postComment(); else if (e.target.closest && e.target.closest(".v3cdel")) delComment(e.target.closest(".v3cdel").getAttribute("data-id")); else if (e.target.closest && e.target.closest("#v3lbshr")) toggleShare(); else if (e.target.closest && e.target.closest(".v3sbtn")) sendShare(e.target.closest(".v3sbtn"));
         });
         lbEl.querySelector("#v3lbcap").addEventListener("input", function () {
             var ph = lbList[lbI]; ph.cap = this.value;
@@ -520,6 +564,7 @@
 
     window.V3S = {
         lightbox: function (list, i, ro) { lbOpen(list, i, ro); },
+        openShared: function (pid) { return openShared(pid); },
         resolve: resolveUrls, lastError: function () { return resolveUrls.lastError; },
         start: function (user) { ME = user; },
         load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }).then(function () { return loadSharing(places); }).then(function () { return loadStories(places); }).catch(function (e) { console.warn("story load failed", e); }); }
