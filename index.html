@@ -1334,7 +1334,7 @@ function renderGC(c){var name=c.n,disp=name==='United States of America'?'United
  var seg='<div class="xseg"><button type="button" data-t="map" class="'+(gcTab==='map'?'on':'')+'">Map</button><button type="button" data-t="trav" class="'+(gcTab==='trav'?'on':'')+'">Travelers</button></div>',hR='<div class="hd"><span class="lbl">'+esc(disp.toUpperCase())+'</span>'+seg+'</div>';
  if(gcTab==='map'){hR+='<div class="csmap">'+svg+'</div><div class="csleg"><span><i class="g"></i>Your trips</span><span><i class="e"></i>Events</span><span><i class="f"></i>Friends live</span></div>'}
  else{var qsel=gcPlace?{kind:'city',city:gcPlace,n:name,disp:disp}:{kind:'country',n:name,disp:disp},trv=expTravelers(qsel),tfr=trv.filter(function(q){return q.fr}).length,ttot=trv.length;
-  hR+='<div class="xl3" style="margin-top:14px">'+ttot+' travelers have been to '+esc(gcPlace||disp)+(tfr?' \u00b7 '+tfr+(tfr===1?' friend':' friends'):'')+(gcPlace?' <button type="button" class="xall">Show all of '+esc(disp)+'</button>':'')+'</div><div class="xtlist">'+trv.map(expCard).join('')+'<div class="xnote">'+(PROF.pub?'You are visible to travelers here. ':'You are hidden from Explore, turn it on in Explore. ')+'Only travelers who chose to appear are listed, with past visits at city level.</div>'+(trv.length?'':'<div class="xnote">No one is listed here yet.</div>')+'</div>'}
+  hR+='<div class="xl3" style="margin-top:14px">'+ttot+(ttot===1?' traveler has been to ':' travelers have been to ')+esc(gcPlace||disp)+(tfr?' \u00b7 '+tfr+(tfr===1?' friend':' friends'):'')+(gcPlace?' <button type="button" class="xall">Show all of '+esc(disp)+'</button>':'')+'</div><div class="xtlist">'+trv.map(expCard).join('')+'<div class="xnote">'+(PROF.pub?'You are visible to travelers here. ':'You are hidden from Explore, turn it on in Explore. ')+'Only travelers who chose to appear are listed, with past visits at city level.</div>'+(trv.length?'':'<div class="xnote">No one is listed here yet.</div>')+'</div>'}
  $('csL').innerHTML=h;$('csR').innerHTML=hR}
 var fcountry=null,ftrip=null,ftab='story';
 function fnav(){if(ftrip){ftrip=null}else if(fcountry){fcountry=null}else{closeFriend();return}renderFV()}
@@ -1999,14 +1999,14 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="v3-friends.js?v=20261224w"></script>
-<script src="v3-stamps.js?v=20261224w"></script>
-<script src="v3-ftrips.js?v=20261224w"></script>
-<script src="v3-msgs.js?v=20261224w"></script>
-<script src="v3-itin.js?v=20261224w"></script>
-<script src="v3-explore.js?v=20261224w"></script>
-<script src="v3-privacy.js?v=20261224w"></script>
-<script src="v3-session.js?v=20261224w"></script>
-<script src="v3-data.js?v=20261224w"></script>
+<script src="v3-friends.js?v=20261224x"></script>
+<script src="v3-stamps.js?v=20261224x"></script>
+<script src="v3-ftrips.js?v=20261224x"></script>
+<script src="v3-msgs.js?v=20261224x"></script>
+<script src="v3-itin.js?v=20261224x"></script>
+<script src="v3-explore.js?v=20261224x"></script>
+<script src="v3-privacy.js?v=20261224x"></script>
+<script src="v3-session.js?v=20261224x"></script>
+<script src="v3-data.js?v=20261224x"></script>
 </body>
 </html>

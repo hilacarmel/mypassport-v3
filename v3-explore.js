@@ -25,11 +25,17 @@
     }
 
     var _ec = expCard;
-    expCard = function (q) { return q.fr ? _ec(q) : strangerCard(q); };
+    expCard = function (q) {
+        if (!q.fr) return strangerCard(q);
+        var html = _ec(q);
+        /* friends are known by country only, so do not claim they were in the searched city */
+        return q.cityMode ? html.replace(">Been here<", ">Stamped in " + esc(q.cdisp) + "<") : html;
+    };
 
     var _et = expTravelers;
     expTravelers = function (sel) {
         var friends = _et(sel).filter(function (q) { return q.fr; });
+        friends.forEach(function (q) { q.cityMode = sel.kind === "city"; q.cdisp = sel.disp; });
         var k = xkey(sel);
         if (!(k in XC) && !XL[k] && ME) fetchTravelers(sel, k);
         return friends.concat(XC[k] || []);
