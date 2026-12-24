@@ -101,7 +101,7 @@
         var t = ftrip;
         if (!t || !t.real) return _fth.apply(this, arguments);
         var pre = fopen.split(" ")[0], h = "";
-        h += '<div class="fttl"><b>' + esc2(t.city) + ', ' + esc2(shortC(t.country)) + '</b><span>' + esc2(t.date) + ' &middot; ' + esc2(pre.toUpperCase()) + "'S TRIP</span></div>";
+        h += '<div class="fttl"><b>' + esc2(t.city) + (shortC(t.country) === t.city || t.country === t.city ? '' : ', ' + esc2(shortC(t.country))) + '</b><span>' + esc2(t.date) + ' &middot; ' + esc2(pre.toUpperCase()) + "'S TRIP</span></div>";
         h += '<div class="fttabs"><div class="ftt' + (ftab === "story" ? " on" : "") + '" data-t="story">Story</div><div class="ftt' + (ftab === "itin" ? " on" : "") + '" data-t="itin">Itinerary</div><div class="ftt' + (ftab === "blog" ? " on" : "") + '" data-t="blog">Blog</div></div>';
         if (ftab === "story") {
             var n = t.stories.length;

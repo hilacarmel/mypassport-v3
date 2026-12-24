@@ -1346,7 +1346,7 @@ function fCountryHtml(){var pre=fopen.split(' ')[0],tr=ftrips(fopen,fcountry),h=
  h+=tr.map(function(t,i){return '<div class="ftrow" data-i="'+i+'"><div class="t"><b>'+esc(t.city)+'</b><span>'+esc(t.date)+'</span><div class="fchips"><i>STORY</i><i'+(t.share.itin?'':' class="off"')+'>ITINERARY</i><i'+(t.share.blog?'':' class="off"')+'>BLOG</i></div></div><span class="go">&#8250;</span></div>'}).join('');
  h+='<div class="fnote">Only what '+esc(pre)+' chose to share is visible</div>';return h}
 function fTripHtml(){var t=ftrip,pre=fopen.split(' ')[0],h='';
- h+='<div class="fttl"><b>'+esc(t.city)+', '+esc(shortC(t.country))+'</b><span>'+esc(t.date)+' &middot; '+esc(pre.toUpperCase())+"'S TRIP</span></div>";
+ h+='<div class="fttl"><b>'+esc(t.city)+(shortC(t.country)===t.city||t.country===t.city?'':', '+esc(shortC(t.country)))+'</b><span>'+esc(t.date)+' &middot; '+esc(pre.toUpperCase())+"'S TRIP</span></div>";
  h+='<div class="fttabs"><div class="ftt'+(ftab==='story'?' on':'')+'" data-t="story">Story</div><div class="ftt'+(ftab==='itin'?' on':'')+'" data-t="itin">Itinerary</div><div class="ftt'+(ftab==='blog'?' on':'')+'" data-t="blog">Blog</div></div>';
  if(ftab==='story'){h+='<div class="fplay" id="fplay" style="'+gStyle(t.photos[0].grad)+'"><div class="pb"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#214a3a"/></svg></div><div><b>Play story</b><small>'+t.photos.length+' PHOTOS &middot; TAP TO WATCH</small></div></div>'+
    '<div class="fpg">'+t.photos.map(function(p,i){return '<div class="fph" data-i="'+i+'" style="'+gStyle(p.grad)+'"><span>'+esc(p.cap)+'</span></div>'}).join('')+'</div><div class="fnote">Sample photos</div>'}
@@ -1991,13 +1991,13 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="v3-friends.js?v=20261224u"></script>
-<script src="v3-stamps.js?v=20261224u"></script>
-<script src="v3-ftrips.js?v=20261224u"></script>
-<script src="v3-msgs.js?v=20261224u"></script>
-<script src="v3-itin.js?v=20261224u"></script>
-<script src="v3-privacy.js?v=20261224u"></script>
-<script src="v3-session.js?v=20261224u"></script>
-<script src="v3-data.js?v=20261224u"></script>
+<script src="v3-friends.js?v=20261224v"></script>
+<script src="v3-stamps.js?v=20261224v"></script>
+<script src="v3-ftrips.js?v=20261224v"></script>
+<script src="v3-msgs.js?v=20261224v"></script>
+<script src="v3-itin.js?v=20261224v"></script>
+<script src="v3-privacy.js?v=20261224v"></script>
+<script src="v3-session.js?v=20261224v"></script>
+<script src="v3-data.js?v=20261224v"></script>
 </body>
 </html>
