@@ -39,6 +39,7 @@
     var ME = null;            // signed-in auth user
     var PR = null;            // profiles row
     var DEST = {};            // country_code -> destinations row
+    window.V3D = { forgetDest: function (id) { Object.keys(DEST).forEach(function (k) { if (DEST[k] && DEST[k].id === id) delete DEST[k]; }); } };
     var BUCKET = "profile-photos";
 
     /* ---------- small helpers ---------- */

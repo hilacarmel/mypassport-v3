@@ -315,6 +315,8 @@
         var capEl = lbEl.querySelector("#v3lbcap");
         capEl.readOnly = lbRO; capEl.style.display = lbRO && !ph.cap ? "none" : "";
         capEl.value = ph.cap || "";
+        var db0 = lbEl.querySelector("#v3lbdel");
+        if (db0) { db0.style.display = !lbRO && ph.rec ? "" : "none"; db0.textContent = "Delete"; db0.style.background = "rgba(255,255,255,.12)"; db0.dataset.arm = ""; }
         drawHearts(ph); drawComments(ph); if (shOpen) { shOpen = false; drawShare(); }
         lbEl.querySelector("#v3lbn").textContent = (lbI + 1) + " / " + lbList.length;
         lbEl.querySelector("#v3lbp").style.visibility = lbI > 0 ? "visible" : "hidden";
@@ -473,6 +475,29 @@
         try { var u = await fetchShared(pid); lbOpen([{ id: pid, cap: "", src: u }], 0, true); }
         catch (e) { console.warn("shared photo", pid, e); toast("That photo is not available to you. (" + ((e && e.message) || "unknown") + ")"); }
     }
+    /* ---------- delete a photo (two taps) ---------- */
+    async function delPhoto() {
+        var b = lbEl && lbEl.querySelector("#v3lbdel"), ph = lbList[lbI];
+        if (!b || !ph || !ph.rec || lbRO) return;
+        if (b.dataset.arm !== "1") {
+            b.dataset.arm = "1"; b.textContent = "Tap again to delete for good"; b.style.background = "#b3412f"; b.style.color = "#fff";
+            setTimeout(function () { if (b && b.dataset.arm === "1") { b.dataset.arm = ""; b.textContent = "Delete"; b.style.background = "rgba(255,255,255,.12)"; } }, 4000);
+            return;
+        }
+        b.disabled = true; b.textContent = "Deleting...";
+        try {
+            var pid = ph.rec.cloudinary_public_id;
+            if (pid) { try { await cloudAction({ action: "delete", publicId: pid }); } catch (e) { console.warn("cloud delete", e); } }
+            var r = await db.from("photos").delete().eq("id", ph.rec.id).eq("user_id", ME.id).select("id");
+            if (r.error) throw r.error;
+            var st = ST[key(curStamp)];
+            if (st) st.photosList = st.photosList.filter(function (x) { return x !== ph; });
+            var ix = lbList.indexOf(ph); if (ix > -1 && lbList !== (st && st.photosList)) lbList.splice(ix, 1);
+            toast("Photo deleted.");
+            if (!lbList.length) { lbClose(); redraw(); return; }
+            lbI = Math.min(lbI, lbList.length - 1); b.disabled = false; lbDraw(); redraw();
+        } catch (e) { b.disabled = false; b.dataset.arm = ""; b.textContent = "Delete"; b.style.background = "rgba(255,255,255,.12)"; toast("Could not delete the photo: " + errText(e)); }
+    }
     var lbRO = false;
     function lbOpen(list, i, ro) {
         lbClose(); lbList = list; lbI = i; lbRO = !!ro;
@@ -488,6 +513,7 @@
             '<button id="v3lbheart" aria-label="Heart this photo" style="white-space:nowrap;border:0;border-radius:999px;padding:8px 16px;background:rgba(255,255,255,.16);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer">&#9825; <span id="v3lbhn">0</span></button>' +
             '<button id="v3lbcom" aria-label="Comments" title="Comments" style="white-space:nowrap;border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.45);font:600 15px Inter,sans-serif;cursor:pointer">&#128172; <span id="v3lbcn"></span></button>' +
             '<button id="v3lbshr" aria-label="Share" title="Share with a friend" style="border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);font:600 15px Inter,sans-serif;cursor:pointer">&#8599;</button>' +
+            '<button id="v3lbdel" aria-label="Delete photo" title="Delete this photo" style="display:none;border:0;border-radius:999px;padding:8px 14px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);font:600 13px Inter,sans-serif;cursor:pointer">Delete</button>' +
             '<span id="v3lbwho" style="color:#cfd8d2;font-size:12.5px;margin-left:6px"></span></div>' +
             '<span id="v3lbn" style="color:#cfd8d2;font-size:12px"></span>';
         var cp = document.createElement("div");
@@ -506,7 +532,7 @@
         document.body.appendChild(lbEl);
         lbEl.addEventListener("click", function (e) {
             var id = e.target.id; e.stopPropagation();
-            if (id === "v3lbc" || e.target === lbEl) lbClose(); else if (id === "v3lbp") lbGo(-1); else if (id === "v3lbx") lbGo(1); else if (e.target.closest && e.target.closest("#v3lbheart")) toggleHeart(); else if (e.target.closest && e.target.closest("#v3lbcom")) { cpOpen = !cpOpen; drawComments(lbList[lbI]); } else if (e.target.closest && e.target.closest("#v3lbcpost")) postComment(); else if (e.target.closest && e.target.closest(".v3cdel")) delComment(e.target.closest(".v3cdel").getAttribute("data-id")); else if (e.target.closest && e.target.closest("#v3lbshr")) toggleShare(); else if (e.target.closest && e.target.closest(".v3sbtn")) sendShare(e.target.closest(".v3sbtn"));
+            if (id === "v3lbc" || e.target === lbEl) lbClose(); else if (id === "v3lbp") lbGo(-1); else if (id === "v3lbx") lbGo(1); else if (e.target.closest && e.target.closest("#v3lbdel")) delPhoto(); else if (e.target.closest && e.target.closest("#v3lbheart")) toggleHeart(); else if (e.target.closest && e.target.closest("#v3lbcom")) { cpOpen = !cpOpen; drawComments(lbList[lbI]); } else if (e.target.closest && e.target.closest("#v3lbcpost")) postComment(); else if (e.target.closest && e.target.closest(".v3cdel")) delComment(e.target.closest(".v3cdel").getAttribute("data-id")); else if (e.target.closest && e.target.closest("#v3lbshr")) toggleShare(); else if (e.target.closest && e.target.closest(".v3sbtn")) sendShare(e.target.closest(".v3sbtn"));
         });
         lbEl.querySelector("#v3lbcap").addEventListener("input", function () {
             var ph = lbList[lbI]; ph.cap = this.value;
@@ -589,6 +615,7 @@
         setMode: function (m) { ACCT_MODE = m || "selected"; try { cur.places.forEach(function (pl) { applyShare(pl, pl.shr); }); } catch (e) { console.warn(e); } },
         resolve: resolveUrls, lastError: function () { return resolveUrls.lastError; },
         ensureTrip: function (pl) { return ensureTrip(pl); },
+        cloudDelete: function (pid) { return cloudAction({ action: "delete", publicId: pid }); },
         start: function (user) { ME = user; },
         load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }).then(function () { return loadSharing(places); }).then(function () { return loadStories(places); }).catch(function (e) { console.warn("story load failed", e); }); }
     };
