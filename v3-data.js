@@ -208,15 +208,20 @@
 
     /* ---------- sign out ---------- */
     function addSignOut() {
-        if ($id("v3out")) return;
-        var b = document.createElement("button");
-        b.id = "v3out"; b.type = "button"; b.textContent = "Sign out";
+        var b = $id("v3out");
+        if (!b || b.getAttribute("data-w")) return;
+        b.setAttribute("data-w", "1");
         b.addEventListener("click", async function () {
             try { await db.auth.signOut(); } catch (e) {}
             location.reload();
         });
-        document.body.appendChild(b);
     }
+    // Fields the database does not store yet are hidden so nothing looks saved when it is not.
+    function hideUnsaved() {
+        var st = $id("f-style"); if (st) { st.style.display = "none"; if (st.previousElementSibling) st.previousElementSibling.style.display = "none"; }
+        var fv = $id("f-fav"); if (fv) { var l = fv.closest("label"); if (l) l.style.display = "none"; }
+    }
+    hideUnsaved();
 
     /* ---------- onboarding hooks ---------- */
     function setErr(text, id) {
