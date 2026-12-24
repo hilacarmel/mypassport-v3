@@ -286,10 +286,27 @@
         };
     }
 
+    // Same format as the current site: a JPEG (max 4.5 MB) saved at <user id>/<random id>.jpg
+    async function toJpegBlob(file) {
+        var bmp = await createImageBitmap(file);
+        var scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+        var cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(bmp.width * scale)); cv.height = Math.max(1, Math.round(bmp.height * scale));
+        var cx = cv.getContext("2d");
+        cx.fillStyle = "#ffffff"; cx.fillRect(0, 0, cv.width, cv.height);
+        cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+        var blob = null, qs = [0.9, 0.8, 0.7, 0.6];
+        for (var k = 0; k < qs.length; k++) {
+            blob = await new Promise(function (res) { cv.toBlob(res, "image/jpeg", qs[k]); });
+            if (blob && blob.size <= 4.5 * 1024 * 1024) break;
+        }
+        if (!blob || blob.size > 4.5 * 1024 * 1024) throw new Error("Your profile photo is too large.");
+        return blob;
+    }
     async function uploadAvatar(file) {
-        var ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-        var path = ME.id + "/avatar-" + Date.now() + "." + ext;
-        var r = await db.storage.from(BUCKET).upload(path, file, { upsert: true, contentType: file.type || undefined });
+        var blob = await toJpegBlob(file);
+        var path = ME.id + "/" + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)) + ".jpg";
+        var r = await db.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
         if (r.error) throw r.error;
         return path;
     }
@@ -304,7 +321,10 @@
             cover_color: COVERS[0][2],
             onboarding_completed: true
         };
-        if (OB.file) { try { row.avatar_url = await uploadAvatar(OB.file); } catch (e) { console.warn("photo upload failed", e); } }
+        if (OB.file) {
+            try { row.avatar_url = await uploadAvatar(OB.file); }
+            catch (e) { console.warn("photo upload failed", e); msg("Your photo could not be saved (" + errText(e) + "). You can add it later from your profile."); }
+        }
         var r = await db.from("profiles").upsert(row).select().maybeSingle();
         if (r.error) {
             if (r.error.code === "23505" || /duplicate|unique/i.test(r.error.message || "")) throw new Error("That username is taken. Go back and choose another.");
