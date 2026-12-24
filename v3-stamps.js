@@ -422,7 +422,10 @@
         if (!shOpen) return;
         var ph = lbList[lbI], pid = pidOf(ph);
         var names = Object.keys(FD).filter(function (n) { return FD[n].fid && FD[n].fid !== ph.owner; });
+        var stx = ph.rec && typeof curStamp !== "undefined" && curStamp && ST[key(curStamp)];
+        var warn = stx && !stx.all ? '<div style="font-size:12.5px;color:#8a5a2c;background:#f6ead3;border-radius:8px;padding:8px 10px;margin:0 0 8px">This trip is not shared with friends, so they will not be able to open this photo. Turn on &ldquo;Share with friends&rdquo; on the trip page first.</div>' : "";
         sp.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font:600 11px Inter,sans-serif;letter-spacing:.16em;color:#8a7440">SHARE WITH A FRIEND</b><button id="v3lbshx" style="border:0;background:none;font-size:20px;cursor:pointer;color:#6b5a2c" onclick="this.parentNode.parentNode.style.display=\'none\'">&times;</button></div>' +
+            warn +
             (names.length && pid ? names.map(function (n) {
                 return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee5cf"><span style="flex:1;font:500 14.5px Inter,sans-serif">' + esc(n) + '</span><button class="v3sbtn" data-fid="' + esc(FD[n].fid) + '" data-n="' + esc(n) + '" style="border:0;border-radius:16px;background:#214a3a;color:#fff;padding:6px 14px;font:600 12.5px Inter,sans-serif;cursor:pointer">Send</button></div>';
             }).join("") : '<div style="font-size:13.5px;color:#6b7a6f;padding:6px 0">' + (Object.keys(FD).length ? "Your only friends here are the people who already have this photo. Add more friends to share it with." : "You have no friends to share with yet.") + '</div>');
@@ -437,7 +440,7 @@
             toast(/duplicate|23505/i.test(errText(r.error)) ? "You already shared this photo with " + nm + "." : "Could not share: " + errText(r.error));
             return;
         }
-        btn.textContent = "Sent"; btn.style.background = "#8a9a8f";
+        shOpen = false; drawShare();
         toast("Shared with " + nm + ".");
     }
     async function fetchShared(id) {
