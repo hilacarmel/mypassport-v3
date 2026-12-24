@@ -75,6 +75,7 @@
             }
         } catch (e) { console.warn("friend stories", e); }
         await loadHearts();
+        try { if (window.V3M) await V3M.afterFriends(); } catch (e) { console.warn(e); }
         SUGG.length = 0;
         paint();
     }

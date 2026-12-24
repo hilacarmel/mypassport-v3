@@ -71,7 +71,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 40%,#ef
 .leaf1 .swap{margin-top:14px!important}
 .leaf1 .idrow{margin-top:16px!important}
 </style>
-<style>body.v3wait #ob,body.v3wait #obmap{visibility:hidden}#idfav,#idstyle,.tbnav [data-n="messages"]{display:none!important}.v3so{display:block;margin:10px auto 0;background:none;border:0;font:500 13px Inter,sans-serif;color:#7a6d47;cursor:pointer;text-decoration:underline;padding:6px 10px}.v3so:hover{color:#214a3a}#v3err{position:fixed;inset:0;z-index:9999;background:#f4f1ea;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;font:500 16px/1.5 Inter,sans-serif;color:#214a3a}</style></head>
+<style>body.v3wait #ob,body.v3wait #obmap{visibility:hidden}#idfav,#idstyle{display:none!important}.v3so{display:block;margin:10px auto 0;background:none;border:0;font:500 13px Inter,sans-serif;color:#7a6d47;cursor:pointer;text-decoration:underline;padding:6px 10px}.v3so:hover{color:#214a3a}#v3err{position:fixed;inset:0;z-index:9999;background:#f4f1ea;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;font:500 16px/1.5 Inter,sans-serif;color:#214a3a}</style></head>
 <body>
 <script>if(!/[?&]dev=1/.test(location.search))document.body.classList.add("nodev")</script><script>document.body.classList.add("v3wait")</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="9" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4.5 4.3" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>
@@ -1897,6 +1897,18 @@ applyMode();
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 /* V3 bridge: lets v3-data.js reach the app internals */
 window.MP={};
+Object.defineProperty(window.MP,'MSEED',{get:function(){return MSEED},set:function(v){MSEED=v},enumerable:true});
+Object.defineProperty(window.MP,'MSGS',{get:function(){return MSGS},set:function(v){MSGS=v},enumerable:true});
+Object.defineProperty(window.MP,'MUN',{get:function(){return MUN},set:function(v){MUN=v},enumerable:true});
+Object.defineProperty(window.MP,'BLK',{get:function(){return BLK},set:function(v){BLK=v},enumerable:true});
+Object.defineProperty(window.MP,'msgSel',{get:function(){return msgSel},set:function(v){msgSel=v},enumerable:true});
+Object.defineProperty(window.MP,'msgOn',{get:function(){return msgOn},set:function(v){msgOn=v},enumerable:true});
+Object.defineProperty(window.MP,'msgInit',{get:function(){return msgInit},set:function(v){msgInit=v},enumerable:true});
+Object.defineProperty(window.MP,'msgSend',{get:function(){return msgSend},set:function(v){msgSend=v},enumerable:true});
+Object.defineProperty(window.MP,'renderMsg',{get:function(){return renderMsg},set:function(v){renderMsg=v},enumerable:true});
+Object.defineProperty(window.MP,'msgBadge',{get:function(){return msgBadge},set:function(v){msgBadge=v},enumerable:true});
+Object.defineProperty(window.MP,'baseInfo',{get:function(){return baseInfo},set:function(v){baseInfo=v},enumerable:true});
+Object.defineProperty(window.MP,'mFirst',{get:function(){return mFirst},set:function(v){mFirst=v},enumerable:true});
 Object.defineProperty(window.MP,'openLive',{get:function(){return openLive},set:function(v){openLive=v},enumerable:true});
 Object.defineProperty(window.MP,'avEl',{get:function(){return avEl},set:function(v){avEl=v},enumerable:true});
 Object.defineProperty(window.MP,'LSEEN',{get:function(){return LSEEN},set:function(v){LSEEN=v},enumerable:true});
@@ -1977,11 +1989,12 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="v3-friends.js?v=20261224o"></script>
-<script src="v3-stamps.js?v=20261224o"></script>
-<script src="v3-ftrips.js?v=20261224o"></script>
-<script src="v3-privacy.js?v=20261224o"></script>
-<script src="v3-session.js?v=20261224o"></script>
-<script src="v3-data.js?v=20261224o"></script>
+<script src="v3-friends.js?v=20261224p"></script>
+<script src="v3-stamps.js?v=20261224p"></script>
+<script src="v3-ftrips.js?v=20261224p"></script>
+<script src="v3-msgs.js?v=20261224p"></script>
+<script src="v3-privacy.js?v=20261224p"></script>
+<script src="v3-session.js?v=20261224p"></script>
+<script src="v3-data.js?v=20261224p"></script>
 </body>
 </html>
