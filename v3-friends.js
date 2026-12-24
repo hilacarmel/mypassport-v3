@@ -74,9 +74,37 @@
                 FR.accepted.forEach(function (fr) { var d = FD[fr._name]; if (d) d.stories = by[fr.friend_id] || []; });
             }
         } catch (e) { console.warn("friend stories", e); }
+        await loadHearts();
         SUGG.length = 0;
         paint();
     }
+
+    /* ---------- hearts other people gave my photos (for the bell) ---------- */
+    var HN = [];
+    function hseenKey() { return "v3hseen:" + (ME && ME.id); }
+    function hseen() { try { return localStorage.getItem(hseenKey()) || ""; } catch (e) { return ""; } }
+    async function loadHearts() {
+        try {
+            var pr = await db.from("photos").select("id,caption").eq("user_id", ME.id);
+            var ids = (pr.data || []).map(function (x) { return x.id; });
+            if (!ids.length) { HN = []; return; }
+            var hr = await db.from("photo_hearts").select("photo_id,user_id,created_at").in("photo_id", ids).neq("user_id", ME.id).order("created_at", { ascending: false }).limit(30);
+            if (hr.error) { console.warn("hearts", hr.error); return; }
+            var by = {}; FR.accepted.forEach(function (f) { by[f.friend_id] = f; });
+            HN = (hr.data || []).map(function (x) {
+                var f = by[x.user_id];
+                return { uid: x.user_id, name: f ? (f.display_name || f.username) : "A traveler", user: f ? f.username : "", at: x.created_at };
+            });
+        } catch (e) { console.warn("hearts", e); }
+    }
+    function ago(iso) {
+        var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+        if (s < 90) return "just now";
+        if (s < 5400) return Math.round(s / 60) + " min ago";
+        if (s < 129600) return Math.round(s / 3600) + " h ago";
+        return Math.round(s / 86400) + " days ago";
+    }
+    var seenAtOpen = "";
 
     function paint() {
         try {
@@ -281,17 +309,21 @@
     function closePop(){ if(popEl){popEl.remove();popEl=null;} }
     function updateBell(){
         var b=$id("tbbell"); if(!b) return;
-        var d=b.querySelector(".v3dot"), n=FR.incoming.length;
+        var d=b.querySelector(".v3dot"), sn=hseen(), n=FR.incoming.length+HN.filter(function(x){return !sn||x.at>sn;}).length;
         if(!n){ if(d) d.remove(); } else { if(!d){d=document.createElement("span");d.className="v3dot";b.appendChild(d);} d.textContent=n; }
         if(popEl) drawPop();
     }
     function drawPop(){
         var h="<h6>NOTIFICATIONS</h6>";
-        if(!FR.incoming.length) h+='<div class="none">No new notifications</div>';
+        if(!FR.incoming.length&&!HN.length) h+='<div class="none">No new notifications</div>';
         FR.incoming.forEach(function(x){
             var nm=x.display_name||x.username;
             h+='<div class="nr"><div class="av" style="background:'+colorFor(x.username)+'">'+esc(inis(nm))+'</div><div class="t"><b>'+esc(nm)+'</b><span>@'+esc(x.username)+' wants to swap passports</span></div>'+
                '<button type="button" class="go" data-a="acc" data-id="'+esc(x.connection_id)+'">Accept</button><button type="button" data-a="dec" data-id="'+esc(x.connection_id)+'">Decline</button></div>';
+        });
+        HN.slice(0,15).forEach(function(x){
+            var isNew=!seenAtOpen||x.at>seenAtOpen;
+            h+='<div class="nr"><div class="av" style="background:'+colorFor(x.user||x.name)+'">'+esc(inis(x.name))+'</div><div class="t"><b>'+esc(x.name)+(isNew?' <i style="font-style:normal;color:#b3412f;font-size:11px">NEW</i>':'')+'</b><span>&#9829; hearted your photo &middot; '+esc(ago(x.at))+'</span></div></div>';
         });
         popEl.innerHTML=h;
     }
@@ -300,7 +332,8 @@
         if(bell){
             e.stopPropagation(); e.preventDefault();
             if(popEl){closePop();return;}
-            popEl=document.createElement("div"); popEl.id="v3pop"; document.body.appendChild(popEl); drawPop();
+            seenAtOpen=hseen(); popEl=document.createElement("div"); popEl.id="v3pop"; document.body.appendChild(popEl); drawPop();
+            if(HN.length){ try{ localStorage.setItem(hseenKey(), HN[0].at); }catch(err){} updateBell(); }
             var r=bell.getBoundingClientRect(); popEl.style.top=(r.bottom+8)+"px"; popEl.style.right=Math.max(8,innerWidth-r.right-4)+"px";
             return;
         }
