@@ -10,6 +10,7 @@
     if (!db) return;
     var LOCK = {};   // "friend|country" -> reason when nothing can be shown
 
+    function $id(i) { return document.getElementById(i); }
     function esc2(x) { return esc(x == null ? "" : String(x)); }
     function paras(t) { return String(t || "").split(/\n{2,}|\r\n\r\n/).map(function (x) { return x.trim(); }).filter(Boolean); }
 
@@ -114,6 +115,38 @@
         if (!t || !t.real) return _ofs.apply(this, arguments);
         if (t.stories.length) openStoryList(t.stories, t.city + " \u00b7 " + (t.date || ""), false);
     };
+
+    /* ---------- show every stamp on a friend's passport ---------- */
+    var ALL = {};
+    var _rfv = renderFV;
+    renderFV = function () {
+        _rfv.apply(this, arguments);
+        try {
+            var d = FD[fopen], box = $id("fvw");
+            if (!d || !box || fcountry || ftrip) return;
+            var more = box.querySelector(".more"), grid = box.querySelector(".mgrid");
+            if (!more || !grid || d.c.length <= 6) return;
+            var open = !!ALL[fopen];
+            if (open) {
+                grid.insertAdjacentHTML("beforeend", d.c.slice(6).map(function (x, i) {
+                    return '<div class="mst" data-c="' + esc2(x) + '">' + stamp([x, "STAMPED", ""], 36 + i) + '</div>';
+                }).join(""));
+            }
+            // the sample "SINCE year" lines are invented, so they are removed from friends' stamps
+            Array.prototype.forEach.call(box.querySelectorAll(".mst text, .mst tspan, .mst textPath"), function (t) {
+                if (/^\s*SINCE\s+\d{4}\s*$/.test(t.textContent) && t.children.length === 0) t.textContent = "";
+            });
+            more.classList.add("v3more");
+            more.style.cursor = "pointer";
+            more.innerHTML = open ? "Show fewer &#8250;" : "+ " + (d.c.length - 6) + " more countries &#8250;";
+        } catch (e) { console.warn("stamp list", e); }
+    };
+    addEventListener("click", function (e) {
+        var m = hitAt(e, "#fvw .v3more");
+        if (!m) return;
+        e.stopPropagation(); e.preventDefault();
+        ALL[fopen] = !ALL[fopen]; renderFV();
+    }, true);
 
     } // with (MP)
 })();
