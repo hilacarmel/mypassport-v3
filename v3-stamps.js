@@ -274,6 +274,60 @@
         });
     });
 
+    /* ---------- plain photo viewer for posted photos (no story timer) ---------- */
+    var lbEl = null, lbList = [], lbI = 0, lbT = null;
+    function lbClose() { if (lbEl) { lbEl.remove(); lbEl = null; } document.removeEventListener("keydown", lbKey, true); }
+    function lbKey(e) {
+        if (!lbEl) return;
+        if (e.target && e.target.id === "v3lbcap") { if (e.key === "Escape") lbClose(); return; }
+        if (e.key === "Escape") lbClose(); else if (e.key === "ArrowRight") lbGo(1); else if (e.key === "ArrowLeft") lbGo(-1);
+    }
+    function lbGo(d) { var n = lbI + d; if (n < 0 || n >= lbList.length) return; lbI = n; lbDraw(); }
+    function lbDraw() {
+        var ph = lbList[lbI];
+        lbEl.querySelector("img").src = ph.src;
+        lbEl.querySelector("#v3lbcap").value = ph.cap || "";
+        lbEl.querySelector("#v3lbn").textContent = (lbI + 1) + " / " + lbList.length;
+        lbEl.querySelector("#v3lbp").style.visibility = lbI > 0 ? "visible" : "hidden";
+        lbEl.querySelector("#v3lbx").style.visibility = lbI < lbList.length - 1 ? "visible" : "hidden";
+    }
+    function lbOpen(list, i) {
+        lbClose(); lbList = list; lbI = i;
+        lbEl = document.createElement("div");
+        lbEl.style.cssText = "position:fixed;inset:0;z-index:2147482000;background:rgba(15,20,17,.92);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;font-family:Inter,system-ui,sans-serif";
+        var btn = "position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:24px;cursor:pointer";
+        lbEl.innerHTML = '<button id="v3lbc" aria-label="Close" style="position:absolute;top:18px;right:22px;border:0;background:none;color:#fff;font-size:34px;cursor:pointer">&times;</button>' +
+            '<button id="v3lbp" aria-label="Previous photo" style="' + btn + ';left:22px">&#8249;</button>' +
+            '<img alt="" style="max-width:min(92vw,1100px);max-height:76vh;object-fit:contain;border-radius:8px">' +
+            '<button id="v3lbx" aria-label="Next photo" style="' + btn + ';right:22px">&#8250;</button>' +
+            '<input id="v3lbcap" maxlength="80" placeholder="Add a caption" style="width:min(92vw,520px);padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:400 15px Inter,sans-serif;text-align:center">' +
+            '<span id="v3lbn" style="color:#cfd8d2;font-size:12px"></span>';
+        document.body.appendChild(lbEl);
+        lbEl.addEventListener("click", function (e) {
+            var id = e.target.id; e.stopPropagation();
+            if (id === "v3lbc" || e.target === lbEl) lbClose(); else if (id === "v3lbp") lbGo(-1); else if (id === "v3lbx") lbGo(1);
+        });
+        lbEl.querySelector("#v3lbcap").addEventListener("input", function () {
+            var ph = lbList[lbI]; ph.cap = this.value;
+            clearTimeout(lbT);
+            lbT = setTimeout(async function () {
+                if (!ph.rec) return;
+                var r = await db.from("photos").update({ caption: ph.cap || null }).eq("id", ph.rec.id).eq("user_id", ME.id).select("id");
+                if (r.error) toast("Could not save the caption: " + errText(r.error));
+            }, 800);
+        });
+        document.addEventListener("keydown", lbKey, true);
+        lbDraw();
+    }
+    addEventListener("click", function (e) {
+        var t = e.target; if (!t || !t.closest || !ME) return;
+        var tile = t.closest("#pgrid .ptile"); if (!tile) return;
+        e.stopPropagation(); e.preventDefault();
+        var st = ST[key(curStamp)], i = +tile.getAttribute("data-i");
+        var ph = st.photosList[i]; if (!ph || !ph.src) return;
+        lbOpen(st.photosList.filter(function (x) { return x.src; }), st.photosList.filter(function (x) { return x.src; }).indexOf(ph));
+    }, true);
+
     window.V3S = {
         start: function (user) { ME = user; },
         load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }).then(function () { return loadStories(places); }).catch(function (e) { console.warn("story load failed", e); }); }
