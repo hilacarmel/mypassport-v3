@@ -425,7 +425,7 @@
         sp.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font:600 11px Inter,sans-serif;letter-spacing:.16em;color:#8a7440">SHARE WITH A FRIEND</b><button id="v3lbshx" style="border:0;background:none;font-size:20px;cursor:pointer;color:#6b5a2c" onclick="this.parentNode.parentNode.style.display=\'none\'">&times;</button></div>' +
             (names.length && pid ? names.map(function (n) {
                 return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee5cf"><span style="flex:1;font:500 14.5px Inter,sans-serif">' + esc(n) + '</span><button class="v3sbtn" data-fid="' + esc(FD[n].fid) + '" data-n="' + esc(n) + '" style="border:0;border-radius:16px;background:#214a3a;color:#fff;padding:6px 14px;font:600 12.5px Inter,sans-serif;cursor:pointer">Send</button></div>';
-            }).join("") : '<div style="font-size:13.5px;color:#6b7a6f;padding:6px 0">You have no friends to share with yet.</div>');
+            }).join("") : '<div style="font-size:13.5px;color:#6b7a6f;padding:6px 0">' + (Object.keys(FD).length ? "Your only friends here are the people who already have this photo. Add more friends to share it with." : "You have no friends to share with yet.") + '</div>');
     }
     async function sendShare(btn) {
         var ph = lbList[lbI], pid = pidOf(ph); if (!pid || !ME || btn.disabled) return;
