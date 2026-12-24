@@ -29,6 +29,7 @@
                     if (j && j.error) why = j.error + " (" + (r.error.context.status || "") + ")";
                 }
             } catch (x) {}
+            if (/unauthorized/i.test(why) && window.V3Auth) V3Auth.check(true);
             throw new Error(why);
         }
         return r.data;
@@ -460,6 +461,7 @@
         if (r.error) {
             var why = "";
             try { if (r.error.context && r.error.context.text) { var tx = await r.error.context.text(); try { var j = JSON.parse(tx); why = j.error || j.message || tx; } catch (x) { why = tx; } } } catch (x) {}
+            if (/unauthorized/i.test(why) && window.V3Auth) V3Auth.check(true);
             throw new Error(why || r.error.message || "request failed");
         }
         var d = r.data;
