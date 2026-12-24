@@ -420,6 +420,9 @@
         } catch (e) { msg("Could not save your profile: " + (/duplicate|unique/i.test(errText(e)) ? "that username is taken." : errText(e))); }
     });
 
+    // The message pill lives inside the stamp pop-up, so it was hidden whenever that was closed.
+    var tz = $id("toast"); if (tz && tz.parentNode !== document.body) document.body.appendChild(tz);
+
     /* ---------- start: returning visitor with a saved session? ---------- */
     (async function start() {
         try {
