@@ -445,15 +445,19 @@
     }
     async function fetchShared(id) {
         var r = await db.functions.invoke("cloudinary-photos", { body: { action: "shared_preview", photoId: id, full: true } });
-        if (r.error) throw r.error;
+        if (r.error) {
+            var why = "";
+            try { if (r.error.context && r.error.context.text) { var tx = await r.error.context.text(); try { var j = JSON.parse(tx); why = j.error || j.message || tx; } catch (x) { why = tx; } } } catch (x) {}
+            throw new Error(why || r.error.message || "request failed");
+        }
         var d = r.data;
         if (d instanceof Blob) return URL.createObjectURL(d);
         if (d instanceof ArrayBuffer) return URL.createObjectURL(new Blob([d], { type: "image/jpeg" }));
-        throw new Error("Unexpected photo response");
+        throw new Error("Unexpected photo response" + (d && typeof d === "object" ? ": " + JSON.stringify(d).slice(0, 120) : ""));
     }
     async function openShared(pid) {
         try { var u = await fetchShared(pid); lbOpen([{ id: pid, cap: "", src: u }], 0, true); }
-        catch (e) { toast("That photo is not available to you."); }
+        catch (e) { console.warn("shared photo", pid, e); toast("That photo is not available to you. (" + ((e && e.message) || "unknown") + ")"); }
     }
     var lbRO = false;
     function lbOpen(list, i, ro) {
