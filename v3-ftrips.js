@@ -148,5 +148,11 @@
         ALL[fopen] = !ALL[fopen]; renderFV();
     }, true);
 
+    // Scrolling over a friend's page scrolls that page; the book's page-turn gesture must not take it.
+    (function () {
+        var w = $id("fvw");
+        if (w) w.addEventListener("wheel", function (e) { e.stopPropagation(); }, { passive: true });
+    })();
+
     } // with (MP)
 })();
