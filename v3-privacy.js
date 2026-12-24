@@ -86,17 +86,12 @@
     }
 
     function addButton() {
-        var pan = document.querySelector('#pcard .ppan[data-p="3"]');
-        if (!pan || $id("v3priv")) return;
-        /* live location is not saved anywhere yet, so it is hidden instead of looking saved */
-        [].forEach.call(pan.children, function (c) { c.style.display = "none"; });
-        var wrap = document.createElement("div");
-        wrap.style.cssText = "padding:8px 0 4px";
-        wrap.innerHTML = '<div style="font:600 17px \'Source Serif 4\',Georgia,serif;color:#214a3a;margin-bottom:6px">Passport privacy</div>' +
-            '<div style="font-size:14px;color:#6b7a6f;line-height:1.45;margin-bottom:14px">Choose who can see your passport, and which parts friends can see: stamps, journals, photos and more.</div>' +
-            '<button type="button" id="v3priv" style="width:100%;border:0;border-radius:999px;background:#214a3a;color:#fff;padding:14px;font:600 15.5px Inter,sans-serif;cursor:pointer">Open passport privacy</button>';
-        pan.appendChild(wrap);
-        $id("v3priv").addEventListener("click", function (e) { e.stopPropagation(); open(); });
+        var so = $id("v3out");
+        if (!so || $id("v3priv")) return;
+        var b = document.createElement("button");
+        b.type = "button"; b.id = "v3priv"; b.className = "v3so"; b.textContent = "Passport privacy";
+        so.parentNode.insertBefore(b, so);
+        b.addEventListener("click", function (e) { e.stopPropagation(); open(); });
     }
     addButton();
 })();
