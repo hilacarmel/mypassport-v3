@@ -30,7 +30,7 @@
             try {
                 var sr = await db.from("stories").select("*").in("trip_id", ids).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true });
                 var rows = (sr.data || []);
-                var urls = rows.length ? await V3S.resolve(rows) : {};
+                var urls = rows.length ? await V3S.resolve(rows, { story: true }) : {};
                 rows.forEach(function (x) {
                     if (urls[x.id]) (stories[x.trip_id] = stories[x.trip_id] || []).push({ src: urls[x.id], cap: x.caption || "", grad: ["#cdd8cf", "#a9bdb0"] });
                     else hidden[x.trip_id] = (hidden[x.trip_id] || 0) + 1;

@@ -24,14 +24,20 @@
         if (r.error || (r.data && r.data.error)) throw new Error((r.data && r.data.error) || (r.error && r.error.message) || "Photo service request failed");
         return r.data;
     }
-    async function resolveUrls(recs) {
+    async function resolveUrls(recs, opts) {
+        opts = opts || {};
         resolveUrls.lastError = null;
         var out = {}, cloud = recs.filter(function (r) { return r.storage_provider === "cloudinary" && r.cloudinary_public_id; });
         var other = recs.filter(function (r) { return cloud.indexOf(r) < 0 && r.storage_path; });
         for (var i = 0; i < cloud.length; i += 25) {
             var batch = cloud.slice(i, i + 25);
             try {
-                var res = await cloudAction({ action: "preview_batch", publicIds: batch.map(function (r) { return r.cloudinary_public_id; }), full: false });
+                var ids = batch.map(function (r) { return r.cloudinary_public_id; }), res;
+                if (opts.story) {
+                    // Stories use their own action so friends can see them; older setups fall back to the owner-only one.
+                    try { res = await cloudAction({ action: "story_preview_batch", publicIds: ids, full: false }); }
+                    catch (e1) { res = await cloudAction({ action: "preview_batch", publicIds: ids, full: false }); }
+                } else res = await cloudAction({ action: "preview_batch", publicIds: ids, full: false });
                 (res.previews || []).forEach(function (p) {
                     batch.forEach(function (r) { if (r.cloudinary_public_id === p.publicId) out[r.id] = p.url; });
                 });
@@ -208,7 +214,7 @@
         var r = await db.from("stories").select("*").eq("user_id", ME.id).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true });
         if (r.error) { console.warn("stories", r.error); return; }
         var rows = r.data || [];
-        var urls = await resolveUrls(rows);
+        var urls = await resolveUrls(rows, { story: true });
         places.forEach(function (pl) {
             var st = storyOf(pl); if (!st) return;
             st.storyList = rows.filter(function (x) { return pl.tid && x.trip_id === pl.tid; }).map(function (rec) {
@@ -263,7 +269,7 @@
                     var pid = await cloudUpload(file);
                     var ins = await db.from("stories").insert({ user_id: ME.id, trip_id: tid, storage_provider: "cloudinary", cloudinary_public_id: pid, storage_path: "cloudinary:" + pid }).select("*").single();
                     if (ins.error || !ins.data) { try { await cloudAction({ action: "delete", publicId: pid }); } catch (x) {} throw ins.error || new Error("Could not save the story photo."); }
-                    var urls = await resolveUrls([ins.data]);
+                    var urls = await resolveUrls([ins.data], { story: true });
                     st.storyList.push({ src: urls[ins.data.id] || PLACEHOLDER, cap: "", rec: ins.data, grad: GRAD });
                     try { drawPlay(); } catch (x) {}
                     toast(files.length > 1 ? "Story photo " + (i + 1) + " of " + files.length + " added" : "Added to your story");
