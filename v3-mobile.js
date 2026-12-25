@@ -359,6 +359,7 @@
         var db = (typeof passportDB !== "undefined") ? passportDB : window.passportDB; if (!db || !db.rpc) return lookRender("");
         var r; try { r = await db.rpc("lookup_passport", { requested_username: q }); } catch (e) { return lookRender(""); }
         if (v !== mlv) return;
+        var box = $id("mfu"); if (!box || box.value.trim().replace(/^@/, "").toLowerCase() !== String(q).toLowerCase()) return lookRender("");
         var f = r && r.data; if (!f || r.error) return lookRender("");
         if (f.status === "not_found") return lookRender('<div class="mlk">No passport found with that username.</div>');
         if (f.is_owner) return lookRender('<div class="mlk">This is your own passport.</div>');
