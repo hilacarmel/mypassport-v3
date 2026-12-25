@@ -1,5 +1,6 @@
-/* V3 phone layout. On screens 700px wide or less (and signed in) this shows a bottom tab bar with
-   Passport, Stamps, Explore and Messages. It reads the same real data as the desktop book and
+/* V3 phone layout, matched to the "MyPassport: phone app preview" design.
+   On screens 700px wide or less (and signed in) this shows the "passport." header and a bottom tab bar
+   with My Passport, Explore, Stamps and Messages. It reads the same real data as the desktop book and
    reuses the same trip, Explore and Messages screens. The desktop book is left alone. */
 (function () {
     var MP = window.MP; if (!MP) return;
@@ -8,27 +9,37 @@
     var mq = window.matchMedia("(max-width:700px)");
     var root = null, tab = "passport", sub = null, lastSig = "", opened = false, hooked = false;
     var $id = function (i) { return document.getElementById(i); };
+    var PAL = ["#7a2f3a", "#214a3a", "#27405f", "#5a3a6a", "#8a6f2c", "#1f6a6a"];
 
     var ICON = {
-        passport: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16.5h6"/></svg>',
-        stamps: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/></svg>',
-        explore: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>',
-        messages: '<svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V17h-.5A2.5 2.5 0 0 1 4 14.5z"/></svg>',
-        bell: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>'
+        passport: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M9 17h6"/></svg>',
+        explore: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+        stamps: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="2 2"/><path d="M8 15l3-6 2 4 1-2 2 4"/></svg>',
+        messages: '<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'
     };
+    var BELL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+    var PERSON = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+    var PASSP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7a6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M9 17h6"/></svg>';
+    var CHAT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2f6a53" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+    var PEN = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
+    var SHR = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c2 .7 3.2 2.5 3.5 5"/></svg>';
 
     function gate() { return mq.matches && !document.body.classList.contains("obw") && typeof PROF !== "undefined" && PROF && typeof cur !== "undefined" && cur; }
 
     function build() {
         root = document.createElement("div"); root.id = "mob";
         root.innerHTML =
+            '<header class="mhdr"><div class="mlogo">passport.</div><div class="mhr">' +
+            '<button type="button" class="mbell" aria-label="Notifications">' + BELL + '</button>' +
+            '<button type="button" class="mme" data-a="menu" aria-label="Account menu" id="mme"></button></div></header>' +
             '<section class="mscr" id="mS-passport"></section>' +
             '<section class="mscr" id="mS-stamps"></section>' +
             '<section class="mscr" id="mS-friends"></section>' +
             '<nav class="mtabs" aria-label="Main">' +
-            ["passport:Passport", "stamps:Stamps", "explore:Explore", "messages:Messages"].map(function (s) {
-                var a = s.split(":"); return '<button type="button" data-t="' + a[0] + '" aria-label="' + a[1] + '">' + ICON[a[0]] + '<span>' + a[1] + '</span>' + (a[0] === "messages" ? '<i class="mdot" id="mdot"></i>' : '') + '</button>';
-            }).join("") + '</nav>';
+            ["passport:My Passport", "explore:Explore", "stamps:Stamps", "messages:Messages"].map(function (s) {
+                var a = s.split(":"); return '<button type="button" data-t="' + a[0] + '" aria-label="' + a[1] + '">' + ICON[a[0]] + a[1] + (a[0] === "messages" ? '<i class="mdot" id="mdot"></i>' : '') + '</button>';
+            }).join("") + '</nav>' +
+            '<button type="button" class="mdim" data-a="menuoff" aria-label="Close menu"></button><div class="mmenu" id="mmenu"></div>';
         document.body.appendChild(root);
         root.addEventListener("click", onClick);
 
@@ -53,11 +64,12 @@
         };
         var oMsg = msgShow;
         msgShow = function (n) {
-            var m2 = $id("msg");
-            if (m2) { if (n) m2.classList.add("mth"); else if (!msgOn) m2.classList.remove("mth"); }
+            var m2 = $id("msg"), was = msgOn;
             if (expOn) expHide();
             closeFriendSafe();
-            var r = oMsg.apply(this, arguments); paint(); return r;
+            var r = oMsg.apply(this, arguments);
+            if (m2) { if (n) m2.classList.add("mth"); else if (!was) m2.classList.remove("mth"); }
+            paint(); return r;
         };
         var oMh = msgHide; msgHide = function () { var r = oMh.apply(this, arguments); paint(); return r; };
         var oEh = expHide; expHide = function () { var r = oEh.apply(this, arguments); paint(); return r; };
@@ -65,106 +77,145 @@
 
     function inits(n) { return esc(inis(n)); }
     function col(n) { var f = cur.friends.filter(function (x) { return x[0] === n; })[0]; return f ? f[2] : "#5f8a74"; }
-    function avatar(n, c) { return '<div class="av" style="background:' + (c || col(n)) + '">' + inits(n) + '</div>'; }
+    function hashPal(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return PAL[h % PAL.length]; }
+    function name() { return ((PROF.name || "My account") + "").trim() || "My account"; }
+    function ini2(n) { var p = n.split(/\s+/).filter(Boolean); return ((p[0] || "?").charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : (p[0] || "").charAt(1))).toUpperCase(); }
 
-    /* ---------- Passport ---------- */
+    /* ---------- header ---------- */
+    function drawHeader() {
+        var P = PROF, b = $id("mme"); if (!b) return;
+        if (P.photo) { b.style.backgroundImage = "url(" + P.photo + ")"; b.textContent = ""; }
+        else { b.style.backgroundImage = ""; b.textContent = ini2(name()); }
+        var mn = $id("mmenu");
+        if (mn) mn.innerHTML = '<div class="who"><div class="a"' + (P.photo ? ' style="background-image:url(' + esc(P.photo) + ')"' : "") + '>' + (P.photo ? "" : esc(ini2(name()))) + '</div><div><b>' + esc(name()) + '</b><span>' + (P.user ? "@" + esc(P.user) : "") + '</span></div></div>' +
+            '<button type="button" data-a="me"><span>Edit profile</span><span aria-hidden="true">&#8250;</span></button>' +
+            '<button type="button" class="out" data-a="logout">Log out</button>';
+    }
+
+    /* ---------- My Passport ---------- */
     function drawPassport() {
-        var P = PROF, nm = (P.name || "My account").trim() || "My account";
-        var live = []; try { live = liveList(); } catch (e) {}
-        var nx = null; try { nx = nextTrip(); } catch (e) {}
-        var base = P.base ? " &middot; Based in " + esc(P.base) : "";
-        var h = '<div class="mtop"><h1>MyPassport</h1><button type="button" class="mbell" aria-label="Notifications">' + ICON.bell + '</button>' +
-            '<button type="button" class="mme" data-a="me" aria-label="My profile"' + (P.photo ? ' style="background-image:url(' + esc(P.photo) + ')"' : '') + '>' + (P.photo ? '' : esc(nm.charAt(0).toUpperCase())) + '</button></div>';
-        h += '<div class="mcard"><div class="mk">PASSPORT</div><div class="mhold"><div class="mav"' + (P.photo ? ' style="background-image:url(' + esc(P.photo) + ')"' : '') + '>' + (P.photo ? '' : esc(nm.charAt(0).toUpperCase())) + '</div>' +
-            '<div><b>' + esc(nm) + '</b><span>' + (P.user ? "@" + esc(P.user) : "") + base + '</span></div></div>' +
-            '<div class="mstats"><button type="button" data-a="stamps"><b>' + cur.visited.length + '</b><span>COUNTRIES</span></button>' +
-            '<button type="button" data-a="stamps"><b>' + cur.places.length + '</b><span>TRIPS</span></button>' +
-            '<button type="button" data-a="friends"><b>' + cur.friends.length + '</b><span>FRIENDS</span></button></div>' +
-            '<div class="mmrz" aria-hidden="true">' + (function () { try { return esc(mrzLine()); } catch (e) { return ""; } })() + '</div></div>';
-
-        if (live.length) {
-            h += '<div class="mlbl">LIVE NOW<span>Friends who share location</span></div><div class="mlive">' + live.slice(0, 8).map(function (f) {
-                var w = FD[f[0]].now; return '<button type="button" class="mlv" data-a="live" data-n="' + esc(f[0]) + '">' + avatar(f[0], f[2]) + '<div><b>' + esc(f[0].split(" ")[0]) + '</b><small>' + esc(w.city) + (w.country && w.country !== w.city ? ", " + esc(w.country) : "") + '</small></div></button>';
-            }).join("") + '</div>';
-        }
-
+        var P = PROF, nm = name(), nx = null, live = {};
+        try { nx = nextTrip(); } catch (e) {}
+        cur.friends.forEach(function (f) { var d = FD[f[0]]; if (d && d.now && d.now.live) live[f[0]] = d.now; });
+        var nat = ""; try { nat = P.nat ? natShow(P.nat) : ""; } catch (e) { nat = P.nat || ""; }
+        var h = '<div class="mholder"><button type="button" class="medit" data-a="me" aria-label="Edit profile"><span>' + PEN + 'Edit</span></button>' +
+            '<div class="mrow1"><div class="mph"' + (P.photo ? ' style="background-image:url(' + esc(P.photo) + ')"' : "") + '>' + (P.photo ? "" : PERSON) + '</div>' +
+            '<div class="mid"><div class="mk">PASSPORT HOLDER</div><div class="nm">' + esc(nm) + '</div>' +
+            (P.about ? '<div class="tg">' + esc(P.about) + '</div>' : "") + (P.user ? '<div class="un">@' + esc(P.user) + '</div>' : "") +
+            '<div class="mmeta"><div><div class="mk">NATIONALITY</div><div>' + (nat ? esc(nat) : "Add nationality") + '</div></div>' +
+            '<div><div class="mk">BASED IN</div><div>' + (P.base ? esc(P.base) : "Add city") + '</div></div></div></div></div>' +
+            '<div class="mhr1"></div><div class="m2c">';
         if (nx) {
-            var d = nx.ts ? new Date(nx.ts) : null, cn = labelOf(nx.t[1]), ix = UPT.indexOf(nx.t);
-            var stops = 0; try { (nx.t.days || []).forEach(function (dd) { stops += (dd.stops || dd.items || []).length; }); } catch (e) {}
-            h += '<button type="button" class="mnext" data-a="plan" data-i="' + ix + '"><div class="mdate"><small>' + (d ? ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][d.getMonth()] : "TBD") + '</small><b>' + (d ? d.getDate() : "&middot;&middot;") + '</b></div>' +
-                '<div class="mt"><small>NEXT UP' + (nx.ts ? " &middot; " + esc(inDays(nx.days)).toUpperCase() : "") + '</small><b>' + esc(nx.t[0]) + (nx.t[0] === cn ? "" : ", " + esc(cn)) + '</b><span>' + (nx.t.range ? esc(nx.t.range) : "Dates to be decided") + '</span></div><span aria-hidden="true">&#8250;</span></button>';
+            var cn = labelOf(nx.t[1]), ix = UPT.indexOf(nx.t);
+            h += '<button type="button" data-a="plan" data-i="' + ix + '"><span class="mk">NEXT TRIP</span><span class="v has">' + esc(nx.t[0]) + (nx.t[0] === cn ? "" : ", " + esc(cn)) + '</span></button>';
         } else {
-            h += '<button type="button" class="mnext none" data-a="add"><div class="mt"><small>NEXT TRIP</small><b>None planned yet</b><span>+ Plan one</span></div></button>';
+            h += '<button type="button" data-a="planadd"><span class="mk">NEXT TRIP</span><span class="v">None planned yet</span></button>';
         }
+        var nc = cur.visited.length;
+        h += '<button type="button" data-a="gotostamps"><span class="mk">STAMPS</span><span class="v has">' + nc + (nc === 1 ? " country" : " countries") + '</span></button></div>';
 
-        var feed = (cur.feed || []).slice(0, 4);
-        h += '<div class="mlbl">FRIEND ACTIVITY</div>';
-        if (!feed.length) h += '<div class="mempty">' + (cur.friends.length ? "When friends add a stamp, you will see it here." : "No friends yet. Swap passports to add one.") + '</div>';
-        else h += '<div class="mfeed">' + feed.map(function (f) {
-            return '<button type="button" class="mrowf" data-a="friend" data-n="' + esc(f[0]) + '">' + avatar(f[0]) + '<div class="t"><b>' + esc(f[0]) + ' stamped ' + esc(f[1]) + '</b><span>' + esc(f[2]) + (f[6] ? " &middot; " + esc(f[6]) : "") + '</span></div></button>';
-        }).join("") + '</div>';
+        /* next milestone */
+        var nxm = null, pv = 0;
+        for (var i = 0; i < MILES.length; i++) { if (nc < MILES[i][0]) { nxm = MILES[i]; break; } pv = MILES[i][0]; }
+        if (nxm) {
+            var left = nxm[0] - nc, pc = Math.round((nc - pv) / (nxm[0] - pv) * 100);
+            h += '<button type="button" class="mnextup" data-a="badges"><i style="width:' + pc + '%"></i><span><b>NEXT UP &middot; ' + esc(nxm[1]) + '</b></span><span>' + (nc ? left + (left === 1 ? " more country" : " more countries") : "add your first country") + '</span></button>';
+        } else {
+            h += '<button type="button" class="mnextup" data-a="badges"><i style="width:100%"></i><span><b>ALL MILESTONES</b></span><span>see badges</span></button>';
+        }
+        h += '</div>';
+
+        /* friends */
+        var F = cur.friends, n = F.length;
+        h += '<div class="mh2"><b>Friends</b><button type="button" data-a="friends">' + n + (n === 1 ? " friend" : " friends") + ' &middot; ' + (n ? "See all" : "Add") + '</button></div>';
+        if (!n) h += '<div class="mnone">No friends yet. Swap passports to add one.</div>';
+        else h += '<div class="mfl">' + F.slice(0, 5).map(friendRow).join("") + '</div>';
+
+        /* swap card */
+        var qr = ""; try { qr = qrSvg(48); } catch (e) {}
+        h += '<div class="mswap"><div class="q" aria-hidden="true">' + qr + '</div><div class="tx"><div class="k">SWAP PASSPORTS</div><div>Meet a traveler? Add them by username.</div></div><button type="button" data-a="friends">Add</button></div>';
         $id("mS-passport").innerHTML = h;
+    }
+
+    function friendRow(f) {
+        var d = FD[f[0]] || {}, w = d.now && d.now.live ? d.now : null, k = (d.c && d.c.length) || 0;
+        var st = w ? '<span class="lv">In ' + esc(w.city) + ' now</span>' : '<span>' + k + (k === 1 ? " country" : " countries") + '</span>';
+        return '<div class="mfr"><div class="av' + (w ? " live" : "") + '" style="background-color:' + f[2] + '">' + inits(f[0]) + '</div>' +
+            '<button type="button" class="t" data-a="friend" data-n="' + esc(f[0]) + '"><b>' + esc(f[0]) + '</b>' + st + '</button>' +
+            '<button type="button" class="mic a" data-a="friend" data-n="' + esc(f[0]) + '" aria-label="See passport"><span>' + PASSP + '</span></button>' +
+            '<button type="button" class="mic b" data-a="msg" data-n="' + esc(f[0]) + '" aria-label="Message"><span>' + CHAT + '</span></button></div>';
     }
 
     /* ---------- Stamps ---------- */
     function drawStamps() {
-        var U = upItems(), nU = U.length, n = countries.length;
-        var h = '<div class="mtop"><h1>Stamps</h1><button type="button" class="mpill" data-a="globe">View on globe</button></div>';
-        h += '<div class="mlbl">STAMPS &amp; VISAS<span>' + n + (n === 1 ? " country" : " countries") + '</span></div><div class="mgrid">';
-        countries.forEach(function (c, i) { h += wrap(c, i); });
-        h += '<button type="button" class="madd" data-a="add"><b>+</b>ADD A TRIP</button></div>';
-        if (nU) {
-            h += '<div class="mlbl">COMING UP</div><div class="mfeed">' + U.map(function (t) {
-                var ix = UPT.indexOf(t); return '<button type="button" class="mrowf" data-a="plan" data-i="' + ix + '"><div class="av" style="background:#fff;border:1.5px dashed #c9a24a;color:#6f5b2a">' + esc(String(t[0]).slice(0, 2).toUpperCase()) + '</div><div class="t"><b>' + esc(t[0]) + '</b><span>' + esc(t.range || "Dates to be decided") + '</span></div><span aria-hidden="true" style="color:#6f5b2a;font:600 13px Inter,sans-serif">Open</span></button>';
-            }).join("") + '</div>';
-        }
+        var U = upItems(), n = countries.length;
+        var h = '<div class="mstop"><div><div class="mk">YOUR STAMPS</div><b>' + n + (n === 1 ? " country" : " countries") + '</b></div></div><div class="mgrid">';
+        U.forEach(function (t) {
+            var ix = UPT.indexOf(t), cn = labelOf(t[1]);
+            h += '<div class="mst up" role="button" tabindex="0" data-u="' + ix + '" aria-label="Open ' + esc(t[0]) + ' trip"><div class="cc">UPCOMING</div><div class="cy">' + esc(t[0]) + '</div>' + (t[0] === cn ? "" : '<div class="co">' + esc(cn) + '</div>') + '<div class="dt">' + esc(t.range || "Dates to be decided") + '</div></div>';
+        });
+        countries.forEach(function (c, i) {
+            var colr = hashPal(c.name), city = "";
+            try { var t = c.trips[c.trips.length - 1]; city = t && t[0] ? String(t[0]) : ""; } catch (e) {}
+            var big = city && city !== c.name ? city : c.name, small = big === c.name ? "" : c.name;
+            var cc = (CISO[c.name] || c.name.replace(/[^A-Za-z]/g, "").slice(0, 3)).toUpperCase();
+            h += '<div class="sw mst' + (anyShared(c) ? " on" : "") + '" role="button" tabindex="0" data-i="' + i + '" style="--c:' + colr + '" aria-label="Open ' + esc(c.name) + '">' +
+                '<button type="button" class="v3sx mx" aria-label="Remove this stamp"><i>&times;</i></button><div class="shr" title="Shared with friends">' + SHR + '</div>' +
+                '<div class="cc">' + esc(cc) + '</div><div class="cy">' + esc(big) + '</div>' + (small ? '<div class="co">' + esc(small) + '</div>' : "") + '<div class="dt">Since ' + esc(String(c.since)) + '</div></div>';
+        });
+        h += '</div><button type="button" class="maddb" data-a="add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a trip</button>';
         $id("mS-stamps").innerHTML = h;
     }
 
-    /* ---------- Friends ---------- */
+    /* ---------- Add friends ---------- */
     function drawFriends() {
-        var F = cur.friends;
-        var h = '<div class="mtop"><button type="button" class="mback2" data-a="back" aria-label="Back">&#8249; Passport</button><h1 style="text-align:right;font-size:20px">Friends</h1></div>';
-        h += '<div class="mlbl" style="margin-top:6px">ADD A FRIEND</div><div class="mfind"><input id="mfu" type="text" inputmode="text" autocapitalize="none" autocorrect="off" placeholder="Their @username" aria-label="Their username"><button type="button" data-a="req">Send request</button></div>';
-        h += '<div class="mlbl">YOUR TRAVEL CIRCLE<span>' + F.length + (F.length === 1 ? " friend" : " friends") + '</span></div>';
-        if (!F.length) h += '<div class="mempty">No friends yet. Send a swap request to someone you know.</div>';
-        else h += '<div class="mfeed">' + F.map(function (f) {
-            var d = FD[f[0]] || {}, k = (d.c && d.c.length) || 0, w = d.now;
-            return '<button type="button" class="mrowf" data-a="friend" data-n="' + esc(f[0]) + '">' + avatar(f[0], f[2]) + '<div class="t"><b>' + esc(f[0]) + '</b><span>' + (w ? "In " + esc(w.city) + " now" : k + (k === 1 ? " country" : " countries")) + '</span></div></button>';
-        }).join("") + '</div>';
+        var F = cur.friends, n = F.length;
+        var h = '<button type="button" class="mbk" data-a="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Add friends</button>';
+        h += '<div class="mk" style="margin-top:2px">FIND BY USERNAME</div><div class="mfind"><input id="mfu" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="@username" aria-label="Their username"><button type="button" data-a="req">Send request</button></div>';
+        h += '<div class="mh2"><b>Your friends</b><span>' + n + (n === 1 ? " friend" : " friends") + '</span></div>';
+        h += n ? '<div class="mfl">' + F.map(friendRow).join("") + '</div>' : '<div class="mnone">No friends yet. Send a swap request to someone you know.</div>';
         $id("mS-friends").innerHTML = h;
     }
 
     /* ---------- actions ---------- */
     function openTab(t) {
-        closeFriendSafe();
+        closeFriendSafe(); menu(false);
         if (t === "messages") { if (!msgOn) msgShow(); }
         else if (t === "explore") { if (msgOn) msgHide(); if (!expOn) expShow(); }
-        else { if (msgOn) msgHide(); if (expOn) expHide(); closeFriendSafe(); tab = t; sub = null; }
+        else { if (msgOn) msgHide(); if (expOn) expHide(); tab = t; sub = null; }
         paint(true);
     }
     function closeFriendSafe() { try { if (fopen) closeFriend(); } catch (e) {} }
+    function menu(on) { var m = $id("mmenu"), d = root && root.querySelector(".mdim"); if (m) m.classList.toggle("on", !!on); if (d) d.classList.toggle("on", !!on); }
 
     function onClick(e) {
         var t = e.target.closest(".mtabs button");
         if (t) { openTab(t.getAttribute("data-t")); return; }
-        if (e.target.closest(".mbell")) return;            /* handled by the notification code */
-        var sw = e.target.closest(".mgrid .sw");
+        if (e.target.closest(".mbell")) { menu(false); return; }   /* the notification code handles the rest */
+        var sw = e.target.closest(".mgrid .mst");
         if (sw && !e.target.closest(".v3sx")) {
             if (sw.classList.contains("up")) { openUpcoming(+sw.getAttribute("data-u")); return; }
             var i = +sw.getAttribute("data-i"); if (countries[i]) openCountry(countries[i], i); return;
         }
         var a = e.target.closest("[data-a]"); if (!a) return;
         var act = a.getAttribute("data-a"), n = a.getAttribute("data-n");
-        if (act === "me") { openProfile(); }
-        else if (act === "stamps") { openTab("stamps"); }
-        else if (act === "friends") { sub = "friends"; tab = "passport"; paint(true); }
+        if (act === "menu") { menu(!$id("mmenu").classList.contains("on")); }
+        else if (act === "menuoff") { menu(false); }
+        else if (act === "me") { menu(false); openProfile(); }
+        else if (act === "logout") {
+            menu(false);
+            var db = (typeof passportDB !== "undefined") ? passportDB : window.passportDB;
+            Promise.resolve(db && db.auth && db.auth.signOut ? db.auth.signOut() : 0).catch(function () {}).then(function () { location.reload(); });
+        }
+        else if (act === "gotostamps") { openTab("stamps"); }
+        else if (act === "friends") { sub = "friends"; tab = "passport"; paint(true); var sc = $id("mS-friends"); if (sc) sc.scrollTop = 0; }
         else if (act === "back") { sub = null; paint(true); }
         else if (act === "add") { openAdd(); }
+        else if (act === "badges") { try { openBadges(); } catch (x) { console.warn(x); } }
         else if (act === "plan") { var ix = +a.getAttribute("data-i"); if (ix >= 0) openUpcoming(ix); }
+        else if (act === "planadd") { openAdd(); try { addMode = "plan"; drawAdd(); } catch (x) {} }
         else if (act === "friend") { try { openFriend(n); } catch (x) { console.warn(x); } }
-        else if (act === "live") { try { openLive(n); } catch (x) { console.warn(x); } }
-        else if (act === "globe") { try { showToast("The globe is on the big-screen version for now."); } catch (x) {} }
+        else if (act === "msg") { msgShow(n); }
         else if (act === "req") {
             var inp = $id("mfu"), u = inp && inp.value.trim().replace(/^@/, "");
             if (!u) { try { showToast("Type their @username first."); } catch (x) {} return; }
@@ -174,10 +225,9 @@
 
     function sig() {
         var P = PROF || {};
-        return JSON.stringify([tab, sub, msgOn, expOn, P.name, P.user, P.base, P.photo, cur.visited.length, cur.places.length, cur.friends.length,
-            countries.map(function (c) { return c.name + c.trips.length + (anyShared(c) ? "s" : ""); }), UPT.length, UPT.map(function (t) { return t[0] + (t.range || ""); }),
-            (cur.feed || []).slice(0, 4).map(function (f) { return f[0] + f[1]; }),
-            cur.friends.map(function (f) { var d = FD[f[0]]; return f[0] + (d && d.now ? d.now.city : "") + (d && d.c ? d.c.length : 0); })]);
+        return JSON.stringify([tab, sub, msgOn, expOn, P.name, P.user, P.base, P.photo, P.about, P.nat, cur.visited.length, cur.places.length, cur.friends.length,
+            countries.map(function (c) { return c.name + c.trips.length + c.since + (anyShared(c) ? "s" : ""); }), UPT.length, UPT.map(function (t) { return t[0] + (t.range || ""); }),
+            cur.friends.map(function (f) { var d = FD[f[0]]; return f[0] + (d && d.now ? d.now.city + d.now.live : "") + (d && d.c ? d.c.length : 0); })]);
     }
 
     function paint(force) {
@@ -188,9 +238,10 @@
             /* do not rebuild while someone is typing in a box */
             var ae = document.activeElement;
             if (!(ae && root.contains(ae) && ae.tagName === "INPUT" && !force)) {
-                var keep = {}; ["mS-passport", "mS-stamps", "mS-friends"].forEach(function (id) { var el = $id(id); keep[id] = el ? el.scrollTop : 0; });
-                drawPassport(); drawStamps(); drawFriends();
-                ["mS-passport", "mS-stamps", "mS-friends"].forEach(function (id) { var el = $id(id); if (el) el.scrollTop = keep[id]; });
+                var ids = ["mS-passport", "mS-stamps", "mS-friends"], keep = {};
+                ids.forEach(function (id) { var el = $id(id); keep[id] = el ? el.scrollTop : 0; });
+                drawHeader(); drawPassport(); drawStamps(); drawFriends();
+                ids.forEach(function (id) { var el = $id(id); if (el) el.scrollTop = keep[id]; });
             }
         }
         var active = msgOn ? "messages" : expOn ? "explore" : tab;
@@ -198,7 +249,7 @@
         ["passport", "stamps", "friends"].forEach(function (k) { var el = $id("mS-" + k); if (el) el.classList.toggle("on", k === show); });
         [].forEach.call(root.querySelectorAll(".mtabs button"), function (b) { b.classList.toggle("on", b.getAttribute("data-t") === active); });
         var mun = 0; try { Object.keys(MUN).forEach(function (k) { mun += MUN[k] || 0; }); } catch (e) {}
-        var d = $id("mdot"); if (d) { d.textContent = mun > 9 ? "9+" : mun; d.classList.toggle("on", mun > 0 && !msgOn); }
+        var d = $id("mdot"); if (d) d.classList.toggle("on", mun > 0 && !msgOn);
     }
 
     function tick() {
