@@ -280,3 +280,8 @@ body.mob:not(.obw) #msg.mth .mhead b::after{content:" \203A";color:#7a6228}
 #mob .mrq .t{flex:1;min-width:0}
 #mob .mrq .t b{display:block;font:600 15px Inter,sans-serif;color:#1f2a24}
 #mob .mrq .t span{display:block;font:400 12.5px Inter,sans-serif;color:#6b6350}
+
+/* screens without a Back row (choose a new password) get the same top space as the others */
+@media (max-width:700px){
+ .ob.solid:not(.welcome):has(.obcard) .obcard:not(:has(.obback)){padding-top:max(72px,calc(env(safe-area-inset-top) + 56px))}
+}
