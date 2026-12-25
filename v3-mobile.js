@@ -279,7 +279,7 @@
     function drawFriends() {
         var F = cur.friends, n = F.length;
         var h = '<button type="button" class="mbk" data-a="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Add friends</button>';
-        h += '<div class="mk" style="margin-top:2px">FIND BY USERNAME</div><div class="mfind"><input id="mfu" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="@username" aria-label="Their username"><button type="button" data-a="req">Send request</button></div><div id="mfres"></div>';
+        h += '<div class="mk" style="margin-top:2px">FIND BY USERNAME</div><div class="mfind"><input id="mfu" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="@username" aria-label="Their username"></div><div id="mfres"></div>';
         h += '<div class="mh2"><b>Your friends</b><span>' + n + (n === 1 ? " friend" : " friends") + '</span></div>';
         h += n ? '<div class="mfl">' + F.map(friendRow).join("") + '</div>' : '<div class="mnone">No friends yet. Send a swap request to someone you know.</div>';
         $id("mS-friends").innerHTML = h;
@@ -369,6 +369,7 @@
         lookRender('<div class="mlr"><div class="av" style="background:' + hashPal(f.username) + '">' + esc(inis(nm)) + '</div><div class="t"><b>' + esc(nm) + '</b><span>@' + esc(f.username) + '</span></div>' + act + '</div>');
     }
     document.addEventListener("input", function (e) { if (e.target && e.target.id === "mfu") onLookupInput(e); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && e.target.id === "mfu") { e.preventDefault(); var b = document.querySelector("#mfres .mlswap"); if (b && !b.disabled) b.click(); } });
 
     function onClick(e) {
         var t = e.target.closest(".mtabs button");
