@@ -280,6 +280,8 @@
         var F = cur.friends, n = F.length;
         var h = '<button type="button" class="mbk" data-a="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Add friends</button>';
         h += '<div class="mk" style="margin-top:2px">FIND BY USERNAME</div><div class="mfind"><input id="mfu" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="@username" aria-label="Their username"></div><div id="mfres"></div>';
+        var og = (window.V3F && V3F.outgoing) ? V3F.outgoing() : [];
+        if (og.length) h += '<div class="mh2"><b>Requests you sent</b><span>' + og.length + ' waiting</span></div><div class="mfl">' + og.map(function (x) { return '<div class="mrq"><div class="av" style="background:' + hashPal(x.username) + '">' + esc(inis(x.name)) + '</div><div class="t"><b>' + esc(x.name) + '</b><span>@' + esc(x.username) + ' &middot; waiting</span></div><button type="button" class="mlcancel" data-u="' + esc(x.username) + '">Cancel</button></div>'; }).join("") + '</div>';
         h += '<div class="mh2"><b>Your friends</b><span>' + n + (n === 1 ? " friend" : " friends") + '</span></div>';
         h += n ? '<div class="mfl">' + F.map(friendRow).join("") + '</div>' : '<div class="mnone">No friends yet. Send a swap request to someone you know.</div>';
         $id("mS-friends").innerHTML = h;
@@ -364,7 +366,7 @@
         if (["available", "exchange_required"].indexOf(f.status) < 0) return lookRender('<div class="mlk">This passport is unavailable.</div>');
         var nm = f.display_name || f.username, act;
         if (f.connection_status === "accepted") act = '<em>Friends &#10003;</em>';
-        else if (f.connection_status === "pending") act = '<em>Requested &#10003;</em>';
+        else if (f.connection_status === "pending") act = '<em>Requested &#10003;</em><button type="button" class="mlcancel" data-u="' + esc(f.username) + '">Cancel</button>';
         else act = '<button type="button" class="mlswap" data-u="' + esc(f.username) + '" data-n="' + esc(nm) + '">Send request</button>';
         lookRender('<div class="mlr"><div class="av" style="background:' + hashPal(f.username) + '">' + esc(inis(nm)) + '</div><div class="t"><b>' + esc(nm) + '</b><span>@' + esc(f.username) + '</span></div>' + act + '</div>');
     }
@@ -379,6 +381,12 @@
         if (sw && !e.target.closest(".v3sx")) {
             if (sw.classList.contains("up")) { openUpcoming(+sw.getAttribute("data-u")); return; }
             var i = +sw.getAttribute("data-i"); if (countries[i]) openCountry(countries[i], i); return;
+        }
+        var cb = e.target.closest(".mlcancel");
+        if (cb) {
+            var cu = cb.getAttribute("data-u"); cb.disabled = true; cb.textContent = "Cancelling...";
+            if (window.V3F && V3F.cancelRequest) { Promise.resolve(V3F.cancelRequest(cu)).then(function () { mlv++; lookupUser(cu, mlv); paint(true); }).catch(function (x) { cb.disabled = false; cb.textContent = "Cancel"; try { showToast((x && x.message) || "Something went wrong."); } catch (y) {} }); }
+            return;
         }
         var sb = e.target.closest(".mlswap");
         if (sb) {
@@ -414,7 +422,7 @@
 
     function sig() {
         var P = PROF || {};
-        return JSON.stringify([tab, sub, msgOn, expOn, P.name, P.user, P.base, P.photo, P.about, P.nat, cur.visited.length, cur.places.length, cur.friends.length,
+        return JSON.stringify([tab, sub, msgOn, expOn, P.name, P.user, P.base, P.photo, P.about, P.nat, cur.visited.length, cur.places.length, cur.friends.length, (window.V3F && V3F.outgoing ? V3F.outgoing().map(function (x) { return x.username; }).join(",") : ""),
             countries.map(function (c) { return c.name + c.trips.length + c.since + (anyShared(c) ? "s" : ""); }), UPT.length, UPT.map(function (t) { return t[0] + (t.range || ""); }),
             cur.friends.map(function (f) { var d = FD[f[0]]; return f[0] + (d && d.now ? d.now.city + d.now.live : "") + (d && d.c ? d.c.length : 0); })]);
     }

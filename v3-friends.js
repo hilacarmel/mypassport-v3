@@ -200,6 +200,15 @@
         await refresh();
         var f = $id("fsearch"); if (f && f.value.trim()) { searchV++; runSearch(f.value.trim().replace(/^@/, ""), searchV).catch(function () {}); }
     }
+    /* take back a swap request you sent (deletes only your own pending request) */
+    async function cancelRequest(u) {
+        var row = FR.outgoing.filter(function (x) { return x.username === u; })[0];
+        if (!row) throw new Error("That request is no longer pending.");
+        var r = await db.from("passport_connections").delete().eq("id", row.connection_id).select("id");
+        if (r.error || !(r.data && r.data.length)) throw r.error || new Error("Could not cancel this request.");
+        toast("Request cancelled.");
+        await refresh();
+    }
     async function acceptReq(id) {
         var r = await db.rpc("accept_passport_connection", { connection_id: id });
         if (r.error || !r.data) throw r.error || new Error("Unable to accept.");
@@ -370,6 +379,8 @@
     /* ---------- start / stop ---------- */
     window.V3F = {
         requestSwap: function (u, nm) { return requestSwap(u, nm); },
+        cancelRequest: function (u) { return cancelRequest(u); },
+        outgoing: function () { return FR.outgoing.map(function (x) { return { username: x.username, name: x.display_name || x.username }; }); },
         pendingTo: function (u) { return FR.outgoing.some(function (x) { return x.username === u; }); },
         setMsgNotes: function(list){ MN = list || []; updateBell(); },
         start: async function (user) {
