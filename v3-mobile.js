@@ -58,8 +58,10 @@
 
         /* Explore and Messages open directly, without the book turning pages */
         expSync = function () {};
+        mkGlobe();
+        var oRe = renderExp; renderExp = function () { var r = oRe.apply(this, arguments); if (document.body.classList.contains("mob")) placeGlobe(); return r; };
         expShow = function () {
-            msgHide(); closeFriendSafe(); expWant = true; closeGC(); expOn = true;
+            msgHide(); closeFriendSafe(); expWant = true; closeGC(); expOn = true; setStep(2);
             document.body.classList.add("exp"); renderExp(); $id("exp").classList.add("on"); updateTop(); paint();
         };
         var oMsg = msgShow;
@@ -72,8 +74,55 @@
             paint(); return r;
         };
         var oMh = msgHide; msgHide = function () { var r = oMh.apply(this, arguments); paint(); return r; };
-        var oEh = expHide; expHide = function () { var r = oEh.apply(this, arguments); paint(); return r; };
+        var oEh = expHide; expHide = function () {
+            var r = oEh.apply(this, arguments);
+            setTimeout(function () { if (!expOn && !gcopen && !msgOn) setStep(1); }, 450);
+            paint(); return r;
+        };
     }
+
+
+    /* ---------- the globe inside Explore ---------- */
+    var gw = null, gwParent = null, gwNext = null, lg = null, lgParent = null, lgNext = null, mgl = null, moved = false;
+    function mkGlobe() {
+        if (mgl) return;
+        gw = document.querySelector(".globewrap"); if (!gw) return;
+        lg = gw.querySelector(".legend");
+        mgl = document.createElement("div"); mgl.id = "mgl";
+        mgl.innerHTML = '<div class="mgc"><div class="mgslot"></div><div class="mdrag">Drag to spin</div></div>' +
+            '<div class="mgs"><b class="mpct" id="mpct"></b><span class="mpl">of the world explored</span><hr>' +
+            '<div class="mgn"><b id="mn1"></b><span>countries</span></div><div class="mgn"><b id="mn2"></b><span>destinations</span></div><div class="mgn"><b id="mn3"></b><span>continents</span></div><hr><div class="mlg"></div></div>';
+    }
+    function moveGlobeIn() {
+        if (!mgl || moved) return;
+        gwParent = gw.parentNode; gwNext = gw.nextSibling;
+        lgParent = lg ? lg.parentNode : null; lgNext = lg ? lg.nextSibling : null;
+        mgl.querySelector(".mgslot").appendChild(gw);
+        if (lg) mgl.querySelector(".mlg").appendChild(lg);
+        moved = true;
+    }
+    function moveGlobeOut() {
+        if (!moved) return;
+        if (lg && lgParent) lgParent.insertBefore(lg, lgNext && lgNext.parentNode === lgParent ? lgNext : null);
+        if (gw && gwParent) gwParent.insertBefore(gw, gwNext && gwNext.parentNode === gwParent ? gwNext : null);
+        if (mgl && mgl.parentNode) mgl.parentNode.removeChild(mgl);
+        moved = false;
+    }
+    function placeGlobe() {
+        var xr = $id("xR"); if (!xr || !mgl) return;
+        moveGlobeIn();
+        var after = xr.querySelector(".xchips") || xr.querySelector(".xsearch");
+        if (after && after.parentNode) after.parentNode.insertBefore(mgl, after.nextSibling);
+        globeStats();
+    }
+    function globeStats() {
+        if (!mgl) return;
+        var t = function (id) { var e = $id(id); return e ? e.textContent : ""; };
+        var set = function (id, v) { var e = $id(id); if (e && e.textContent !== v) e.textContent = v; };
+        set("mpct", t("pct") || "0%"); set("mn1", t("sc") || "0"); set("mn2", t("sd") || "0");
+        set("mn3", (t("scn").split("/")[0] || "0").trim());
+    }
+    function setStep(n) { if (step !== n) { step = n; try { render(); } catch (e) {} } }
 
     function inits(n) { return esc(inis(n)); }
     function col(n) { var f = cur.friends.filter(function (x) { return x[0] === n; })[0]; return f ? f[2] : "#5f8a74"; }
@@ -179,7 +228,7 @@
 
     /* ---------- actions ---------- */
     function openTab(t) {
-        closeFriendSafe(); menu(false);
+        closeFriendSafe(); menu(false); try { closeGC(); } catch (e) {}
         if (t === "messages") { if (!msgOn) msgShow(); }
         else if (t === "explore") { if (msgOn) msgHide(); if (!expOn) expShow(); }
         else { if (msgOn) msgHide(); if (expOn) expHide(); tab = t; sub = null; }
@@ -244,8 +293,9 @@
                 ids.forEach(function (id) { var el = $id(id); if (el) el.scrollTop = keep[id]; });
             }
         }
-        var active = msgOn ? "messages" : expOn ? "explore" : tab;
-        var show = msgOn || expOn ? null : (sub === "friends" ? "friends" : tab);
+        var cso = $id("cs"), gcv = !!gcopen || !!(cso && cso.classList.contains("on"));
+        var active = msgOn ? "messages" : (expOn || gcv) ? "explore" : tab;
+        var show = msgOn || expOn || gcv ? null : (sub === "friends" ? "friends" : tab);
         ["passport", "stamps", "friends"].forEach(function (k) { var el = $id("mS-" + k); if (el) el.classList.toggle("on", k === show); });
         [].forEach.call(root.querySelectorAll(".mtabs button"), function (b) { b.classList.toggle("on", b.getAttribute("data-t") === active); });
         var mun = 0; try { Object.keys(MUN).forEach(function (k) { mun += MUN[k] || 0; }); } catch (e) {}
@@ -255,10 +305,10 @@
     function tick() {
         var on = !!gate();
         document.body.classList.toggle("mob", on);
-        if (!on) return;
+        if (!on) { if (moved) { moveGlobeOut(); if (expOn) expHide(); } return; }
         if (!root) build();
         if (!opened && typeof isOpen !== "undefined" && !isOpen) { opened = true; try { setOpen(true); } catch (e) {} }
-        paint();
+        paint(); if (expOn) globeStats();
     }
 
     setInterval(tick, 600);
