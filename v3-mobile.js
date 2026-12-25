@@ -444,15 +444,15 @@
         var row = ob.querySelector(".obrow"), pw = document.getElementById("o-pw");
         if (!row || !pw || document.getElementById("o-name") || ob.querySelector(".obsoc")) return;
         var box = document.createElement("div"); box.className = "obsoc";
-        box.innerHTML = '<div class="obor"><span>or</span></div>' +
-            '<button type="button" class="obsb" data-p="Google">' + G + 'Continue with Google</button>' +
-            '<button type="button" class="obsb" data-p="Apple">' + A + 'Continue with Apple</button>';
+        box.innerHTML = '<button type="button" class="obsb" data-p="Google">' + G + 'Continue with Google</button>' +
+            '<button type="button" class="obsb" data-p="Apple">' + A + 'Continue with Apple</button>' +
+            '<div class="obor"><span>or use email</span></div>';
         box.addEventListener("click", function (e) {
             var b = e.target.closest(".obsb"); if (!b) return;
             var er = document.getElementById("o-err");
             if (er) { er.style.color = "#6b6350"; er.textContent = b.getAttribute("data-p") + " sign-in is coming soon. For now, use your email and password."; }
         });
-        row.parentNode.insertBefore(box, row.nextSibling);
+        var first = ob.querySelector(".obcard label"); if (first) first.parentNode.insertBefore(box, first); else row.parentNode.insertBefore(box, row.nextSibling);
     }
     new MutationObserver(function () { add(); social(); }).observe(ob, { childList: true }); add(); social();
 })();
