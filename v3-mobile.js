@@ -51,7 +51,7 @@
         /* a friend's passport: lift it out of the book into its own layer */
         var fv = $id("fvw"), rp = $id("rpg");
         if (fv && rp && !hooked) {
-            hooked = true; document.body.appendChild(fv);
+            hooked = true; document.body.appendChild(fv); new MutationObserver(function () { skinFV(); }).observe(fv, { childList: true });
             var sync = function () { fv.classList.toggle("mshow", rp.classList.contains("showf")); };
             new MutationObserver(sync).observe(rp, { attributes: true, attributeFilter: ["class"] }); sync();
         }
@@ -282,6 +282,52 @@
         else { if (msgOn) msgHide(); if (expOn) expHide(); tab = t; sub = null; }
         paint(true);
     }
+
+    /* ---------- a friend's passport, in the phone design ---------- */
+    var fvAll = false, fvName = "";
+    function skinFV() {
+        var box = $id("fvw");
+        if (!box || !document.body.classList.contains("mob")) return;
+        if (box.querySelector(".mfvc") || !box.querySelector(".fvid") || box.querySelector(".fvid.sm") || box.querySelector("#fvswap")) return;
+        var n = fopen, d = FD[n]; if (!d) return;
+        if (fvName !== n) { fvName = n; fvAll = false; }
+        var cm = cmp(d.c), card = box.querySelector(".fvid"), sp = card.querySelector("span");
+        if (sp) sp.textContent = "@" + d.u;
+        var live = d.now && d.now.live ? "In " + d.now.city + " now" : "";
+        var info = card.querySelector("div"); if (live && info) { var lv = document.createElement("em"); lv.className = "mfvlive"; lv.textContent = "\u25CF " + live; info.appendChild(lv); }
+        var st = document.createElement("div"); st.className = "mfvc";
+        st.innerHTML = '<div><b>' + d.c.length + '</b><small>COUNTRIES</small></div><div><b>' + cm.both.length + '</b><small>IN COMMON</small></div>';
+        card.appendChild(st);
+        var tabs = box.querySelector(".fvtabs");
+        if (tabs && cm.both.length) {
+            var bn = document.createElement("div"); bn.className = "mfvb";
+            var names = cm.both.slice(0, 2).map(function (x) { return shortC(x); });
+            bn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a6228" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div>You have both been to <b>' + esc(names.join(" and ")) + '</b>' + (cm.both.length > 2 ? ' and ' + (cm.both.length - 2) + ' more' : '') + '</div>';
+            tabs.parentNode.insertBefore(bn, tabs);
+        }
+        var g = box.querySelector(".mgrid");
+        if (g) {
+            var list = d.c.slice().reverse(), show = fvAll ? list : list.slice(0, 9);
+            g.innerHTML = show.map(function (x) {
+                var c = hashPal(x), iso = (CISO[x] || x.slice(0, 3)).toUpperCase(), both = cm.both.indexOf(x) > -1;
+                return '<div class="mst" data-c="' + esc(x) + '" style="--c:' + c + '"><small>' + esc(iso) + '</small><b>' + esc(shortC(x)) + '</b>' + (both ? '<span class="both">YOU BOTH</span>' : '') + '</div>';
+            }).join("");
+            var more = box.querySelector(".more");
+            if (more) more.parentNode.removeChild(more);
+            if (list.length > 9) {
+                var mb = document.createElement("button"); mb.type = "button"; mb.className = "mfvmore";
+                mb.textContent = fvAll ? "Show fewer" : "+ " + (list.length - 9) + " more countries";
+                mb.addEventListener("click", function () { fvAll = !fvAll; box.innerHTML = ""; renderFV(); });
+                g.parentNode.insertBefore(mb, g.nextSibling);
+            }
+            var lab = document.createElement("div"); lab.className = "mfvh";
+            lab.innerHTML = '<b>' + esc(n.split(" ")[0]) + "'s stamps</b><span>Friends only</span>";
+            g.parentNode.insertBefore(lab, g);
+        }
+        Array.prototype.forEach.call(box.querySelectorAll(".fvbody > .sec"), function (x) { if (!x.nextElementSibling) x.parentNode.removeChild(x); });
+        var back = box.querySelector("#fvback"); if (back) back.innerHTML = "&#8249; Friends";
+    }
+
     function closeFriendSafe() { try { if (fopen) closeFriend(); } catch (e) {} }
     function menu(on) { var m = $id("mmenu"), d = root && root.querySelector(".mdim"); if (m) m.classList.toggle("on", !!on); if (d) d.classList.toggle("on", !!on); }
 
