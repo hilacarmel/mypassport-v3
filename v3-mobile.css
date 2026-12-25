@@ -172,3 +172,16 @@ body.mob:not(.obw) #exp .xpub{margin-top:10px}
 body.mob:not(.obw) #cs{left:0!important;top:var(--mhd)!important;transform:none!important;width:100%!important;height:calc(100dvh - var(--mhd) - var(--mtab))!important;border-radius:0;box-shadow:none;background:#fbf9f3;z-index:5;display:block;overflow-y:auto}
 body.mob:not(.obw) #cs::after{display:none}
 body.mob:not(.obw) #cs .csl,body.mob:not(.obw) #cs .csr{width:100%;height:auto;padding:14px 20px 12px;overflow:visible}
+
+/* where your friends are */
+#mfw .mwr{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-bottom:8px;padding:8px 12px;background:#fff;border:1px solid #ece6d6;border-radius:14px;cursor:pointer;font:inherit;text-align:left;color:inherit}
+#mfw .mwr .av{width:38px;height:38px;border-radius:19px;color:#fff;font:700 12px Inter,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+#mfw .mwr .t{flex:1;min-width:0}
+#mfw .mwr .t b{display:block;font:600 14px Inter,sans-serif;color:#1f2a24}
+#mfw .mwr .t span{display:block;font:400 12.5px Inter,sans-serif;color:#6b6350;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mfw .mwr em{flex:none;font:400 12px Inter,sans-serif;font-style:normal;color:#6b6350}
+#mfw .mwr em.lv{display:flex;align-items:center;gap:6px;color:#a3374f;font-weight:600}
+#mfw .mwr em.lv u{width:8px;height:8px;border-radius:4px;background:#c2566b;display:block}
+#mfw .mwempty{padding:16px;border:1.5px dashed #d9cfb7;border-radius:14px;text-align:center;font:400 13.5px/1.45 Inter,sans-serif;color:#6b6350}
+#mfw .mwadd{display:block;margin:10px auto 0;height:44px;padding:0 18px;border:0;border-radius:22px;background:#214a3a;color:#fff;font:700 13px Inter,sans-serif;cursor:pointer}
+#mfw .mk{font:700 11px Inter,sans-serif;letter-spacing:.18em;color:#7a6228;text-transform:uppercase}

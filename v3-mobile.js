@@ -113,6 +113,7 @@
         moveGlobeIn();
         var after = xr.querySelector(".xchips") || xr.querySelector(".xsearch");
         if (after && after.parentNode) after.parentNode.insertBefore(mgl, after.nextSibling);
+        drawFW(); if (mfw && mgl.parentNode) mgl.parentNode.insertBefore(mfw, mgl.nextSibling);
         globeStats();
     }
     function globeStats() {
@@ -123,6 +124,53 @@
         set("mn3", (t("scn").split("/")[0] || "0").trim());
     }
     function setStep(n) { if (step !== n) { step = n; try { render(); } catch (e) {} } }
+
+
+    /* ---------- "Where your friends are" under the globe ---------- */
+    var mfw = null, mfwSig = "";
+    function friendsWhere() {
+        var rows = [], F = cur.friends;
+        F.forEach(function (f) {
+            var d = FD[f[0]] || {};
+            if (d.now && d.now.live) rows.push({ n: f[0], c: f[2], t: "In " + d.now.city + (d.now.country && d.now.country !== d.now.city ? ", " + d.now.country : ""), s: "Live now", live: 1, k: d.now.country });
+        });
+        (cur.feed || []).forEach(function (x) {
+            if (rows.some(function (r) { return r.n === x[0]; })) return;
+            rows.push({ n: x[0], c: col(x[0]), t: "Stamped " + x[1] + (x[2] && x[2] !== x[1] ? ", " + x[2] : ""), s: x[6] || "", k: x[2] });
+        });
+        F.forEach(function (f) {
+            if (rows.some(function (r) { return r.n === f[0]; })) return;
+            var d = FD[f[0]] || {}; if (d.c && d.c.length) rows.push({ n: f[0], c: f[2], t: "Been to " + d.c[d.c.length - 1], s: d.c.length + (d.c.length === 1 ? " country" : " countries"), k: d.c[d.c.length - 1] });
+        });
+        return rows.slice(0, 6);
+    }
+    function drawFW() {
+        if (!mfw) {
+            mfw = document.createElement("div"); mfw.id = "mfw";
+            mfw.addEventListener("click", function (e) {
+                var r = e.target.closest(".mwr");
+                if (r) { var k = r.getAttribute("data-k"); if (k) openFriendCountry(k); return; }
+                if (e.target.closest(".mwadd")) { openTab("passport"); sub = "friends"; paint(true); }
+            });
+        }
+        var rows = friendsWhere(), sg = JSON.stringify(rows);
+        if (sg === mfwSig && mfw.firstChild) return;
+        mfwSig = sg;
+        var h = '<div class="mk" style="margin:18px 2px 8px">WHERE YOUR FRIENDS ARE</div>';
+        if (!rows.length) h += '<div class="mwempty">' + (cur.friends.length ? "Your friends have not stamped anywhere yet." : "Add friends to see where they are in the world.") + (cur.friends.length ? "" : '<button type="button" class="mwadd">Add a friend</button>') + '</div>';
+        else h += rows.map(function (r) {
+            return '<button type="button" class="mwr" data-k="' + esc(r.k || "") + '"><div class="av" style="background:' + r.c + '">' + inits(r.n) + '</div><div class="t"><b>' + esc(r.n) + '</b><span>' + esc(r.t) + '</span></div>' +
+                (r.live ? '<em class="lv"><u></u>Live now</em>' : '<em>' + esc(r.s) + '</em>') + '</button>';
+        }).join("");
+        mfw.innerHTML = h;
+    }
+    function openFriendCountry(label) {
+        var nm = ""; try { nm = wname(label); } catch (e) { nm = label; }
+        var wc = (window.WORLD || []).filter(function (w) { return w.n === nm || w.n === label; })[0];
+        if (!wc) { try { showToast("That country is not on the globe yet."); } catch (e) {} return; }
+        try { expHide(); } catch (e) {}
+        setTimeout(function () { openGC(wc, { src: "explore" }); }, 30);
+    }
 
     function inits(n) { return esc(inis(n)); }
     function col(n) { var f = cur.friends.filter(function (x) { return x[0] === n; })[0]; return f ? f[2] : "#5f8a74"; }
@@ -308,7 +356,7 @@
         if (!on) { if (moved) { moveGlobeOut(); if (expOn) expHide(); } return; }
         if (!root) build();
         if (!opened && typeof isOpen !== "undefined" && !isOpen) { opened = true; try { setOpen(true); } catch (e) {} }
-        paint(); if (expOn) globeStats();
+        paint(); if (expOn) { globeStats(); drawFW(); }
     }
 
     setInterval(tick, 600);
