@@ -279,7 +279,7 @@
     function drawFriends() {
         var F = cur.friends, n = F.length;
         var h = '<button type="button" class="mbk" data-a="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Add friends</button>';
-        h += '<div class="mk" style="margin-top:2px">FIND BY USERNAME</div><div class="mfind"><input id="mfu" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="@username" aria-label="Their username"><button type="button" data-a="req">Send request</button></div>';
+        h += '<div class="mk" style="margin-top:2px">FIND BY USERNAME</div><div class="mfind"><input id="mfu" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="@username" aria-label="Their username"><button type="button" data-a="req">Send request</button></div><div id="mfres"></div>';
         h += '<div class="mh2"><b>Your friends</b><span>' + n + (n === 1 ? " friend" : " friends") + '</span></div>';
         h += n ? '<div class="mfl">' + F.map(friendRow).join("") + '</div>' : '<div class="mnone">No friends yet. Send a swap request to someone you know.</div>';
         $id("mS-friends").innerHTML = h;
@@ -342,6 +342,34 @@
     function closeFriendSafe() { try { if (fopen) closeFriend(); } catch (e) {} fvFromMsg = false; fvBack = null; }
     function menu(on) { var m = $id("mmenu"), d = root && root.querySelector(".mdim"); if (m) m.classList.toggle("on", !!on); if (d) d.classList.toggle("on", !!on); }
 
+
+    /* ---------- type a username, see who it is (same lookup the desktop search uses) ---------- */
+    var mlv = 0, mlt = null;
+    function lookRender(h) { var r = $id("mfres"); if (r) r.innerHTML = h || ""; }
+    function onLookupInput(e) {
+        var inp = e.target; clearTimeout(mlt); mlv++; var v = mlv, q = inp.value.trim().replace(/^@/, "");
+        lookRender("");
+        if (!/^[A-Za-z0-9_.]{3,20}$/.test(q)) return;
+        lookRender('<div class="mlk">Looking...</div>');
+        mlt = setTimeout(function () { lookupUser(q, v); }, 350);
+    }
+    async function lookupUser(q, v) {
+        var db = (typeof passportDB !== "undefined") ? passportDB : window.passportDB; if (!db || !db.rpc) return lookRender("");
+        var r; try { r = await db.rpc("lookup_passport", { requested_username: q }); } catch (e) { return lookRender(""); }
+        if (v !== mlv) return;
+        var f = r && r.data; if (!f || r.error) return lookRender("");
+        if (f.status === "not_found") return lookRender('<div class="mlk">No passport found with that username.</div>');
+        if (f.is_owner) return lookRender('<div class="mlk">This is your own passport.</div>');
+        if (f.status === "private") return lookRender('<div class="mlk">This passport is private.</div>');
+        if (["available", "exchange_required"].indexOf(f.status) < 0) return lookRender('<div class="mlk">This passport is unavailable.</div>');
+        var nm = f.display_name || f.username, act;
+        if (f.connection_status === "accepted") act = '<em>Friends &#10003;</em>';
+        else if (f.connection_status === "pending") act = '<em>Requested &#10003;</em>';
+        else act = '<button type="button" class="mlswap" data-u="' + esc(f.username) + '" data-n="' + esc(nm) + '">Send request</button>';
+        lookRender('<div class="mlr"><div class="av" style="background:' + hashPal(f.username) + '">' + esc(inis(nm)) + '</div><div class="t"><b>' + esc(nm) + '</b><span>@' + esc(f.username) + '</span></div>' + act + '</div>');
+    }
+    document.addEventListener("input", function (e) { if (e.target && e.target.id === "mfu") onLookupInput(e); });
+
     function onClick(e) {
         var t = e.target.closest(".mtabs button");
         if (t) { openTab(t.getAttribute("data-t")); return; }
@@ -350,6 +378,12 @@
         if (sw && !e.target.closest(".v3sx")) {
             if (sw.classList.contains("up")) { openUpcoming(+sw.getAttribute("data-u")); return; }
             var i = +sw.getAttribute("data-i"); if (countries[i]) openCountry(countries[i], i); return;
+        }
+        var sb = e.target.closest(".mlswap");
+        if (sb) {
+            var su = sb.getAttribute("data-u"), sn = sb.getAttribute("data-n"); sb.disabled = true; sb.textContent = "Sending...";
+            if (window.V3F && V3F.requestSwap) { Promise.resolve(V3F.requestSwap(su, sn)).then(function () { mlv++; lookupUser(su, mlv); }).catch(function (x) { sb.disabled = false; sb.textContent = "Send request"; try { showToast((x && x.message) || "Something went wrong."); } catch (y) {} }); }
+            return;
         }
         var a = e.target.closest("[data-a]"); if (!a) return;
         var act = a.getAttribute("data-a"), n = a.getAttribute("data-n");

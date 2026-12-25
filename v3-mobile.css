@@ -263,3 +263,13 @@ body.mob:not(.obw) #msg.mth .mhead b::after{content:" \203A";color:#7a6228}
 #mob .mh2{align-items:center}
 #mob .mh2 .mcnt{margin:0 10px 0 auto}
 #mob .mh2 .mpill{height:36px;padding:0 16px;border:1.5px solid #2f6a53;border-radius:18px;background:#fff;color:#214a3a;font:700 13px Inter,sans-serif;cursor:pointer}
+
+/* username lookup result */
+#mob .mlr{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;background:#fff;border:1px solid #e6d9a8;border-radius:14px}
+#mob .mlr .av{width:40px;height:40px;border-radius:20px;color:#fff;font:700 13px Inter,sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+#mob .mlr .t{flex:1;min-width:0}
+#mob .mlr .t b{display:block;font:600 15px Inter,sans-serif;color:#1f2a24;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mob .mlr .t span{display:block;font:400 12.5px Inter,sans-serif;color:#6b6350}
+#mob .mlr em{flex:none;font:600 12.5px Inter,sans-serif;font-style:normal;color:#1f6b4a}
+#mob .mlr .mlswap{flex:none;height:36px;padding:0 14px;border:1.5px solid #2f6a53;border-radius:18px;background:#fff;color:#214a3a;font:700 13px Inter,sans-serif;cursor:pointer}
+#mob .mlk{margin-top:10px;padding:0 2px;font:400 13px Inter,sans-serif;color:#6b6350}
