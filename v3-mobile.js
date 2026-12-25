@@ -140,7 +140,7 @@
         });
         F.forEach(function (f) {
             if (rows.some(function (r) { return r.n === f[0]; })) return;
-            var d = FD[f[0]] || {}; if (d.c && d.c.length) rows.push({ n: f[0], c: f[2], t: "Been to " + d.c[d.c.length - 1], s: d.c.length + (d.c.length === 1 ? " country" : " countries"), k: d.c[d.c.length - 1] });
+            var d = FD[f[0]] || {}, lc = d.last || (d.c && d.c[d.c.length - 1]); if (lc) rows.push({ n: f[0], c: f[2], t: "Last stamped " + lc, s: d.c.length + (d.c.length === 1 ? " country" : " countries"), k: lc });
         });
         return rows.slice(0, 6);
     }

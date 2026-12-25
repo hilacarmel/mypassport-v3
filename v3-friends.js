@@ -25,7 +25,7 @@
 
     /* ---------- load connections and each friend's passport ---------- */
     async function loadOne(f) {
-        var out = { c: [], priv: true, cover: null };
+        var out = { c: [], priv: true, cover: null, last: "" };
         try {
             var r = await db.rpc("get_shared_passport", { requested_username: f.username });
             var d = r && r.data;
@@ -35,6 +35,7 @@
                     out.priv = false;
                     (d.stamps || []).forEach(function (s) {
                         var n = nameByCode(s.country_code);
+                        if (n) out.last = n;
                         if (n && out.c.indexOf(n) < 0) out.c.push(n);
                     });
                 }
@@ -62,7 +63,7 @@
             f._name = nm;
             var d = det[i];
             friends.push([nm, d.c.length, colorFor(f.username)]);
-            FD[nm] = { u: f.username, base: "", c: d.c, rec: [], fid: f.friend_id, cover: d.cover, priv: d.priv };
+            FD[nm] = { u: f.username, base: "", c: d.c, last: d.last, rec: [], fid: f.friend_id, cover: d.cover, priv: d.priv };
         });
         cur.friends = friends;
         try {
