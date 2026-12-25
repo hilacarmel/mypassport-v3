@@ -6,6 +6,7 @@
 <meta name="claude:search" content="An interactive preview of a travel passport that opens like a physical book: the cover hinges open, the first page turns, and it settles into a two-page spread. Click the cover to open, click the left arrow to close. Built as one page with real 3D CSS, a green leather cover and cream paper, with no sparkle effects. Also called a passport opening animation prototype.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="v3-mobile.css?v=20261225a">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--W:410px;--H:580px;--k:1;--green:#214a3a;--gold:#a58b50;--paper:#fbf9f3;--ink:#1f2a25;--fit:1}
@@ -1900,6 +1901,33 @@ applyMode();
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
 /* V3 bridge: lets v3-data.js reach the app internals */
 window.MP={};
+Object.defineProperty(window.MP,'anyShared',{get:function(){return anyShared},set:function(v){anyShared=v},enumerable:true});
+Object.defineProperty(window.MP,'expOn',{get:function(){return expOn},set:function(v){expOn=v},enumerable:true});
+Object.defineProperty(window.MP,'expWant',{get:function(){return expWant},set:function(v){expWant=v},enumerable:true});
+Object.defineProperty(window.MP,'expSync',{get:function(){return expSync},set:function(v){expSync=v},enumerable:true});
+Object.defineProperty(window.MP,'expShow',{get:function(){return expShow},set:function(v){expShow=v},enumerable:true});
+Object.defineProperty(window.MP,'expHide',{get:function(){return expHide},set:function(v){expHide=v},enumerable:true});
+Object.defineProperty(window.MP,'msgHide',{get:function(){return msgHide},set:function(v){msgHide=v},enumerable:true});
+Object.defineProperty(window.MP,'openUpcoming',{get:function(){return openUpcoming},set:function(v){openUpcoming=v},enumerable:true});
+Object.defineProperty(window.MP,'wrap',{get:function(){return wrap},set:function(v){wrap=v},enumerable:true});
+Object.defineProperty(window.MP,'cStamp',{get:function(){return cStamp},set:function(v){cStamp=v},enumerable:true});
+Object.defineProperty(window.MP,'upItems',{get:function(){return upItems},set:function(v){upItems=v},enumerable:true});
+Object.defineProperty(window.MP,'closeGC',{get:function(){return closeGC},set:function(v){closeGC=v},enumerable:true});
+Object.defineProperty(window.MP,'updateTop',{get:function(){return updateTop},set:function(v){updateTop=v},enumerable:true});
+Object.defineProperty(window.MP,'placeExp',{get:function(){return placeExp},set:function(v){placeExp=v},enumerable:true});
+Object.defineProperty(window.MP,'placeMsg',{get:function(){return placeMsg},set:function(v){placeMsg=v},enumerable:true});
+Object.defineProperty(window.MP,'expSel',{get:function(){return expSel},set:function(v){expSel=v},enumerable:true});
+Object.defineProperty(window.MP,'nextTrip',{get:function(){return nextTrip},set:function(v){nextTrip=v},enumerable:true});
+Object.defineProperty(window.MP,'inDays',{get:function(){return inDays},set:function(v){inDays=v},enumerable:true});
+Object.defineProperty(window.MP,'mrzLine',{get:function(){return mrzLine},set:function(v){mrzLine=v},enumerable:true});
+Object.defineProperty(window.MP,'openCountry',{get:function(){return openCountry},set:function(v){openCountry=v},enumerable:true});
+Object.defineProperty(window.MP,'liveList',{get:function(){return liveList},set:function(v){liveList=v},enumerable:true});
+Object.defineProperty(window.MP,'natShow',{get:function(){return natShow},set:function(v){natShow=v},enumerable:true});
+Object.defineProperty(window.MP,'isBare',{get:function(){return isBare},set:function(v){isBare=v},enumerable:true});
+Object.defineProperty(window.MP,'overlaps',{get:function(){return overlaps},set:function(v){overlaps=v},enumerable:true});
+Object.defineProperty(window.MP,'mkCountries',{get:function(){return mkCountries},set:function(v){mkCountries=v},enumerable:true});
+Object.defineProperty(window.MP,'isOpen',{get:function(){return open},enumerable:true});
+Object.defineProperty(window.MP,'stepNo',{get:function(){return step},enumerable:true});
 Object.defineProperty(window.MP,'renderStamps',{get:function(){return renderStamps},set:function(v){renderStamps=v},enumerable:true});
 Object.defineProperty(window.MP,'countries',{get:function(){return countries},set:function(v){countries=v},enumerable:true});
 Object.defineProperty(window.MP,'closeDetail',{get:function(){return closeDetail},set:function(v){closeDetail=v},enumerable:true});
@@ -2011,16 +2039,17 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="v3-friends.js?v=20261224zz"></script>
-<script src="v3-stamps.js?v=20261224zz"></script>
-<script src="v3-ftrips.js?v=20261224zz"></script>
-<script src="v3-msgs.js?v=20261224zz"></script>
-<script src="v3-itin.js?v=20261224zz"></script>
-<script src="v3-explore.js?v=20261224zz"></script>
-<script src="v3-upcoming.js?v=20261224zz"></script>
-<script src="v3-manage.js?v=20261224zz"></script>
-<script src="v3-privacy.js?v=20261224zz"></script>
-<script src="v3-session.js?v=20261224zz"></script>
-<script src="v3-data.js?v=20261224zz"></script>
+<script src="v3-friends.js?v=20261225a"></script>
+<script src="v3-stamps.js?v=20261225a"></script>
+<script src="v3-ftrips.js?v=20261225a"></script>
+<script src="v3-msgs.js?v=20261225a"></script>
+<script src="v3-itin.js?v=20261225a"></script>
+<script src="v3-explore.js?v=20261225a"></script>
+<script src="v3-upcoming.js?v=20261225a"></script>
+<script src="v3-manage.js?v=20261225a"></script>
+<script src="v3-mobile.js?v=20261225a"></script>
+<script src="v3-privacy.js?v=20261225a"></script>
+<script src="v3-session.js?v=20261225a"></script>
+<script src="v3-data.js?v=20261225a"></script>
 </body>
 </html>

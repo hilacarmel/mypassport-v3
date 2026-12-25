@@ -304,7 +304,7 @@
     /* ---------- notification bell: friend requests ---------- */
     (function(){
         var st=document.createElement("style");
-        st.textContent=".tbbell{position:relative}.v3dot{position:absolute;top:1px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#b3412f;color:#fff;font:700 10.5px/17px Inter,system-ui,sans-serif;text-align:center;box-sizing:border-box}"+
+        st.textContent=".tbbell,.mbell{position:relative}.v3dot{position:absolute;top:1px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#b3412f;color:#fff;font:700 10.5px/17px Inter,system-ui,sans-serif;text-align:center;box-sizing:border-box}"+
         "#v3pop{position:fixed;z-index:9999;width:330px;max-width:92vw;background:#faf8f1;border:1px solid #e3d9bf;border-radius:14px;box-shadow:0 14px 40px rgba(40,50,40,.25);padding:12px 14px;font-family:'Source Serif 4',Georgia,serif;color:#24402f}"+
         "#v3pop h6{margin:0 0 8px;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.16em;color:#8a7440}"+
         "#v3pop .nr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee5cf}#v3pop .nr:first-of-type{border-top:0}"+
@@ -317,9 +317,11 @@
     var popEl=null;
     function closePop(){ if(popEl){popEl.remove();popEl=null;} }
     function updateBell(){
-        var b=$id("tbbell"); if(!b) return;
-        var d=b.querySelector(".v3dot"), sn=hseen(), n=FR.incoming.length+MN.length+HN.filter(function(x){return !sn||x.at>sn;}).length;
-        if(!n){ if(d) d.remove(); } else { if(!d){d=document.createElement("span");d.className="v3dot";b.appendChild(d);} d.textContent=n; }
+        var sn=hseen(), n=FR.incoming.length+MN.length+HN.filter(function(x){return !sn||x.at>sn;}).length;
+        [].forEach.call(document.querySelectorAll("#tbbell,.mbell"),function(b){
+            var d=b.querySelector(".v3dot");
+            if(!n){ if(d) d.remove(); } else { if(!d){d=document.createElement("span");d.className="v3dot";b.appendChild(d);} d.textContent=n; }
+        });
         if(popEl) drawPop();
     }
     function drawPop(){
@@ -340,7 +342,7 @@
         popEl.innerHTML=h;
     }
     addEventListener("click",function(e){
-        var bell=e.target.closest&&e.target.closest("#tbbell");
+        var bell=e.target.closest&&e.target.closest("#tbbell,.mbell");
         if(bell){
             e.stopPropagation(); e.preventDefault();
             if(popEl){closePop();return;}

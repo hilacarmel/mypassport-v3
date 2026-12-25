@@ -1,0 +1,112 @@
+/* V3 phone layout: only active when body has the class "mob" (screen width 700px or less, signed in). */
+#mob{display:none}
+body.mob:not(.obw){--mtab:calc(64px + env(safe-area-inset-bottom,0px))}
+body.mob:not(.obw) #mob{display:block;position:fixed;inset:0;z-index:5;pointer-events:none;font-family:Inter,system-ui,sans-serif;color:#2b3a30}
+body.mob:not(.obw) .stage,body.mob:not(.obw) #topbar,body.mob:not(.obw) #tabs{display:none!important}
+body.mob{overflow:hidden;-webkit-text-size-adjust:100%}
+
+/* screens */
+#mob .mscr{position:absolute;left:0;right:0;top:0;bottom:var(--mtab);background:#faf8f1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;pointer-events:auto;padding:0 16px 24px;display:none}
+#mob .mscr.on{display:block}
+#mob .mtop{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;height:60px;margin:0 -16px 6px;padding:0 16px;background:#faf8f1}
+#mob .mtop h1{margin:0;flex:1;font:700 24px/1 'Source Serif 4',Georgia,serif;color:#214a3a;letter-spacing:-.01em}
+#mob .mbell,#mob .mme,#mob .mpill{border:0;background:none;cursor:pointer;font:inherit;color:inherit}
+#mob .mbell{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}
+#mob .mme{width:44px;height:44px;border-radius:50%;padding:0;background:#214a3a;color:#f4e3b0;font:700 17px 'Source Serif 4',Georgia,serif;background-size:cover;background-position:center;flex:none}
+#mob .mpill{height:44px;padding:0 18px;border:1px solid #d9cfb7;border-radius:999px;background:#fff;font:600 14px Inter,sans-serif;color:#214a3a;white-space:nowrap}
+#mob .mlbl{font:700 11px Inter,sans-serif;letter-spacing:.16em;color:#6f5b2a;text-transform:uppercase;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+#mob .mlbl span{font-weight:600;letter-spacing:.04em;text-transform:none;font-size:13px;color:#6b6244}
+
+/* passport card */
+#mob .mcard{border-radius:20px;padding:20px 20px 16px;background:linear-gradient(150deg,#2c5d49,#1c4033 70%);color:#f4efdf;box-shadow:0 8px 22px rgba(33,74,58,.25)}
+#mob .mcard .mk{font:700 11px Inter,sans-serif;letter-spacing:.2em;color:#cdb676}
+#mob .mhold{display:flex;gap:16px;align-items:center;margin:14px 0 16px}
+#mob .mav{width:68px;height:68px;border-radius:50%;flex:none;background:#e9d9a3 center/cover;color:#214a3a;display:flex;align-items:center;justify-content:center;font:700 28px 'Source Serif 4',Georgia,serif;border:3px solid rgba(244,227,176,.55)}
+#mob .mhold b{display:block;font:700 22px/1.15 'Source Serif 4',Georgia,serif;overflow-wrap:anywhere}
+#mob .mhold span{display:block;font:400 13.5px/1.35 Inter,sans-serif;color:#d8d2bd;margin-top:3px}
+#mob .mstats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(244,239,223,.2);padding-top:12px}
+#mob .mstats button{border:0;background:none;color:inherit;text-align:left;padding:0;font:inherit;min-height:44px;cursor:pointer}
+#mob .mstats b{display:block;font:700 26px/1 'Source Serif 4',Georgia,serif}
+#mob .mstats span{display:block;font:600 10.5px Inter,sans-serif;letter-spacing:.14em;color:#cdb676;margin-top:5px}
+#mob .mmrz{margin-top:12px;font:400 10px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:rgba(244,239,223,.45);overflow:hidden;white-space:nowrap;text-overflow:clip}
+
+/* live now */
+#mob .mlive{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+#mob .mlive::-webkit-scrollbar{display:none}
+#mob .mlv{flex:none;min-width:150px;display:flex;gap:10px;align-items:center;text-align:left;min-height:56px;padding:8px 12px 8px 8px;border:1px solid #e6dfcc;border-radius:14px;background:#fff;cursor:pointer;font:inherit}
+#mob .mlv .av,#mob .mrowf .av,#mob .mfeed .av{width:38px;height:38px;border-radius:50%;flex:none;color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px Inter,sans-serif;background-size:cover;background-position:center}
+#mob .mlv b{display:block;font:600 15px 'Source Serif 4',Georgia,serif;color:#214a3a}
+#mob .mlv small{display:block;font:400 12.5px/1.25 Inter,sans-serif;color:#5d4a14}
+
+/* next trip */
+#mob .mnext{width:100%;display:flex;gap:14px;align-items:center;text-align:left;min-height:68px;padding:12px 14px;border:1px solid #e0cf9c;border-radius:16px;background:#f3e9c6;cursor:pointer;font:inherit;margin-top:18px;color:#2b3a30}
+#mob .mnext.none{background:#fff;border:1.5px dashed #cdbf9d}
+#mob .mdate{flex:none;width:48px;height:52px;border-radius:10px;background:#214a3a;color:#f4efdf;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#mob .mdate small{font:700 10px Inter,sans-serif;letter-spacing:.12em}
+#mob .mdate b{font:700 20px/1 'Source Serif 4',Georgia,serif}
+#mob .mnext .mt{flex:1;min-width:0}
+#mob .mnext .mt small{display:block;font:700 10.5px Inter,sans-serif;letter-spacing:.14em;color:#6f5b2a}
+#mob .mnext .mt b{display:block;font:700 18px/1.2 'Source Serif 4',Georgia,serif;color:#214a3a;margin:2px 0}
+#mob .mnext .mt span{display:block;font:400 13px Inter,sans-serif;color:#5d4a14}
+
+/* rows (friends, feed) */
+#mob .mfeed{display:flex;flex-direction:column;gap:8px}
+#mob .mrowf{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:60px;padding:10px 12px;border:1px solid #e6dfcc;border-radius:14px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+#mob .mrowf .t{flex:1;min-width:0}
+#mob .mrowf .t b{display:block;font:600 15.5px 'Source Serif 4',Georgia,serif;color:#214a3a}
+#mob .mrowf .t span{display:block;font:400 13px Inter,sans-serif;color:#5d4a14;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mob .mempty{padding:18px 14px;border:1.5px dashed #d9cfb7;border-radius:14px;text-align:center;font:400 14px/1.45 'Source Serif 4',Georgia,serif;color:#6b6244}
+
+/* stamps */
+#mob .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#mob .mgrid .sw{height:auto;min-height:172px;aspect-ratio:1/1.12;border:1px solid #e6dfcc;border-radius:16px;background:#fff}
+#mob .mgrid .sw svg{width:86%;height:auto;max-height:100%;overflow:visible;filter:url(#rough)}
+#mob .mgrid .sw .v3sx{left:8px;top:8px;width:44px;height:44px;border-radius:50%;font-size:22px;line-height:40px;background:transparent;border:0;display:flex;align-items:flex-start;justify-content:flex-start;padding:2px 0 0 4px;box-sizing:border-box}
+#mob .mgrid .sw .v3sx::before{content:"";position:absolute;left:8px;top:8px;width:28px;height:28px;border-radius:50%;border:1px solid #d9cfb7;background:rgba(250,248,241,.95);z-index:-1}
+#mob .mgrid .sw .v3sx{color:#6f5b2a;text-align:center}
+#mob .mgrid .sw .shr{right:8px;top:8px;width:24px;height:24px}
+#mob .madd{min-height:172px;border:1.5px dashed #cdbf9d;border-radius:16px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 11px Inter,sans-serif;letter-spacing:.14em;color:#6f5b2a;cursor:pointer}
+#mob .madd b{font:300 34px/1 'Source Serif 4',serif;letter-spacing:0}
+#mob .mgrid .sw.up .upt{width:90%;height:86%}
+
+/* tab bar */
+#mob .mtabs{position:absolute;left:0;right:0;bottom:0;height:var(--mtab);padding-bottom:env(safe-area-inset-bottom,0px);display:flex;background:#fbf9f3;border-top:1px solid #e6dfcc;pointer-events:auto;z-index:3}
+#mob .mtabs button{flex:1;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#6b6244;font:600 11px Inter,sans-serif;position:relative;min-height:44px}
+#mob .mtabs button.on{color:#214a3a}
+#mob .mtabs button.on span{font-weight:700}
+#mob .mtabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#mob .mtabs .mdot{position:absolute;top:6px;left:calc(50% + 8px);min-width:16px;height:16px;border-radius:8px;background:#c0495e;color:#fff;font:700 10px/16px Inter,sans-serif;text-align:center;padding:0 4px;box-sizing:border-box;display:none}
+#mob .mtabs .mdot.on{display:block}
+
+/* friends screen */
+#mob .mfind{display:flex;gap:8px;margin-top:6px}
+#mob .mfind input{flex:1;min-width:0;height:44px;border:1px solid #cdbf9d;border-radius:999px;padding:0 16px;font:400 16px Inter,sans-serif;background:#fff;color:#2b3a30}
+#mob .mfind button{flex:none;height:44px;padding:0 18px;border:0;border-radius:999px;background:#214a3a;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+#mob .mback2{display:flex;align-items:center;gap:4px;height:44px;border:0;background:none;color:#214a3a;font:600 16px 'Source Serif 4',Georgia,serif;cursor:pointer;padding:0;margin-left:-6px}
+
+/* Explore and Messages reuse the existing screens, made full screen */
+body.mob:not(.obw) #exp,body.mob:not(.obw) #msg{left:0!important;top:0!important;transform:none!important;width:100%!important;height:calc(100dvh - var(--mtab))!important;border-radius:0;box-shadow:none;background:#faf8f1;z-index:4}
+body.mob:not(.obw) #exp::after,body.mob:not(.obw) #msg::after{display:none}
+body.mob:not(.obw) #exp .csr,body.mob:not(.obw) #msg .csl,body.mob:not(.obw) #msg .csr{width:100%;height:100%;padding:14px 16px 12px;overflow-y:auto}
+body.mob:not(.obw) #exp .csl{display:none}
+body.mob:not(.obw) #msg:not(.mth) .csr{display:none}
+body.mob:not(.obw) #msg.mth .csl{display:none}
+body.mob:not(.obw) #mback{display:none}
+body.mob:not(.obw) #msg .mback{display:none}
+body.mob:not(.obw) #msg.mth .mback{display:flex}
+#msg .mback{position:absolute;left:8px;top:10px;width:44px;height:44px;border:0;background:none;align-items:center;justify-content:center;color:#214a3a;font:400 30px/1 'Source Serif 4',serif;cursor:pointer;z-index:2}
+body.mob:not(.obw) #msg.mth .mhead{padding-left:40px;min-height:44px}
+body.mob:not(.obw) .mcomp input{font-size:16px}
+body.mob:not(.obw) .mrow{min-height:56px}
+
+/* a friend's passport opens as its own full-screen layer */
+body.mob:not(.obw) #fvw{display:none;position:fixed;left:0;right:0;top:0;bottom:var(--mtab);z-index:30;background:#faf8f1;overflow-y:auto;padding:12px 16px 24px;box-sizing:border-box;width:auto;align-items:stretch}
+body.mob:not(.obw) #fvw.mshow{display:flex}
+
+/* the existing trip / country / add windows fill the phone */
+body.mob:not(.obw) .detail{align-items:flex-end}
+body.mob:not(.obw) .dcard{width:100vw;max-height:94dvh;border-radius:18px 18px 0 0}
+
+/* notifications drop down across the phone width */
+body.mob:not(.obw) #v3pop{left:10px!important;right:10px!important;width:auto!important;max-width:none!important;top:62px!important}
+#msg .mback{font-size:34px}
