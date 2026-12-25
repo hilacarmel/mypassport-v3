@@ -235,7 +235,7 @@
 
         /* friends */
         var F = cur.friends, n = F.length;
-        h += '<div class="mh2"><b>Friends</b><button type="button" data-a="friends">' + n + (n === 1 ? " friend" : " friends") + ' &middot; ' + (n ? "See all" : "Add") + '</button></div>';
+        h += '<div class="mh2"><b>Friends</b><span class="mcnt">' + n + (n === 1 ? " friend" : " friends") + '</span><button type="button" class="mpill" data-a="friends">' + (n ? "See all" : "+ Add friend") + '</button></div>';
         if (!n) h += '<div class="mnone">No friends yet. Swap passports to add one.</div>';
         else h += '<div class="mfl">' + F.slice(0, 5).map(friendRow).join("") + '</div>';
 
