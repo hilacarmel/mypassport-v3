@@ -220,3 +220,6 @@ body.mob:not(.obw) #fvw .mgrid .mst .both{right:auto;left:50%;top:auto;bottom:-8
 body.mob:not(.obw) #fvw .mfvmore{display:block;margin:14px auto 0;min-height:44px;border:0;background:none;font:400 12px Inter,sans-serif;color:#6b6350}
 body.mob:not(.obw) #fvw .fvh .fvmsg{min-height:36px}
 body.mob:not(.obw) #fvw .fvid:not(.sm) span{text-transform:none;letter-spacing:0}
+
+body.mob:not(.obw) #msg.mth .mhead>div:not(.mact),body.mob:not(.obw) #msg.mth .mhead .av,body.mob:not(.obw) #msg.mth .mhead .ring{cursor:pointer}
+body.mob:not(.obw) #msg.mth .mhead b::after{content:" \203A";color:#7a6228}

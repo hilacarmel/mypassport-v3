@@ -46,13 +46,24 @@
         /* thread back button for Messages */
         var m = $id("msg");
         if (m && !m.querySelector(".mback")) { var b = document.createElement("button"); b.type = "button"; b.className = "mback"; b.setAttribute("aria-label", "Back to messages"); b.innerHTML = "&#8249;"; b.addEventListener("click", function () { m.classList.remove("mth"); }); m.appendChild(b); }
+
+        /* tap the name or photo in a conversation to open that friend's passport */
+        if (m && !m.__mhk) {
+            m.__mhk = true;
+            m.addEventListener("click", function (e) {
+                var h = e.target.closest(".mhead"); if (!h || e.target.closest(".mact") || e.target.closest(".mback")) return;
+                var n = msgSel; if (!n || !FD[n]) return;
+                e.stopPropagation(); e.preventDefault();
+                fvFromMsg = true; fvBack = n; try { msgHide(); } catch (x) {} try { openFriend(n); } catch (x) { console.warn(x); }
+            }, true);
+        }
         if (m) m.addEventListener("click", function (e) { if (e.target.closest(".mrow")) setTimeout(function () { m.classList.add("mth"); }, 0); }, true);
 
         /* a friend's passport: lift it out of the book into its own layer */
         var fv = $id("fvw"), rp = $id("rpg");
         if (fv && rp && !hooked) {
             hooked = true; document.body.appendChild(fv); new MutationObserver(function () { skinFV(); }).observe(fv, { childList: true });
-            var sync = function () { fv.classList.toggle("mshow", rp.classList.contains("showf")); };
+            var sync = function () { var on = rp.classList.contains("showf"); fv.classList.toggle("mshow", on); if (!on && fvFromMsg && fvBack) { var bn = fvBack; fvFromMsg = false; fvBack = null; setTimeout(function () { try { msgShow(bn); } catch (x) {} }, 0); } };
             new MutationObserver(sync).observe(rp, { attributes: true, attributeFilter: ["class"] }); sync();
         }
 
@@ -284,7 +295,7 @@
     }
 
     /* ---------- a friend's passport, in the phone design ---------- */
-    var fvAll = false, fvName = "";
+    var fvAll = false, fvName = "", fvFromMsg = false, fvBack = null;
     function skinFV() {
         var box = $id("fvw");
         if (!box || !document.body.classList.contains("mob")) return;
@@ -325,10 +336,10 @@
             g.parentNode.insertBefore(lab, g);
         }
         Array.prototype.forEach.call(box.querySelectorAll(".fvbody > .sec"), function (x) { if (!x.nextElementSibling) x.parentNode.removeChild(x); });
-        var back = box.querySelector("#fvback"); if (back) back.innerHTML = "&#8249; Friends";
+        var back = box.querySelector("#fvback"); if (back) back.innerHTML = "&#8249; " + (fvFromMsg ? "Messages" : "Friends");
     }
 
-    function closeFriendSafe() { try { if (fopen) closeFriend(); } catch (e) {} }
+    function closeFriendSafe() { try { if (fopen) closeFriend(); } catch (e) {} fvFromMsg = false; fvBack = null; }
     function menu(on) { var m = $id("mmenu"), d = root && root.querySelector(".mdim"); if (m) m.classList.toggle("on", !!on); if (d) d.classList.toggle("on", !!on); }
 
     function onClick(e) {
