@@ -423,3 +423,19 @@
 
     } // with
 })();
+
+/* Show / Hide on the password box of the sign-in and create-account screens (phone only; no sign-in logic is touched) */
+(function () {
+    var ob = document.getElementById("ob"); if (!ob) return;
+    function add() {
+        var pw = document.getElementById("o-pw");
+        if (!pw || pw.getAttribute("data-tg")) return;
+        pw.setAttribute("data-tg", "1");
+        var box = document.createElement("span"); box.className = "pwbox"; box.style.display = "block";
+        pw.parentNode.insertBefore(box, pw); box.appendChild(pw);
+        var b = document.createElement("button"); b.type = "button"; b.className = "pwtog"; b.textContent = "Show"; b.setAttribute("aria-label", "Show or hide password");
+        b.addEventListener("click", function () { var on = pw.type === "password"; pw.type = on ? "text" : "password"; b.textContent = on ? "Hide" : "Show"; });
+        box.appendChild(b);
+    }
+    new MutationObserver(add).observe(ob, { childList: true }); add();
+})();

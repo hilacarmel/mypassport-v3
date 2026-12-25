@@ -223,3 +223,31 @@ body.mob:not(.obw) #fvw .fvid:not(.sm) span{text-transform:none;letter-spacing:0
 
 body.mob:not(.obw) #msg.mth .mhead>div:not(.mact),body.mob:not(.obw) #msg.mth .mhead .av,body.mob:not(.obw) #msg.mth .mhead .ring{cursor:pointer}
 body.mob:not(.obw) #msg.mth .mhead b::after{content:" \203A";color:#7a6228}
+
+/* ---- sign in and onboarding on a phone (same screens, app design) ---- */
+@media (max-width:700px){
+ .ob.solid:not(.welcome){background:#fbf9f3!important;align-items:stretch;justify-content:flex-start;padding:0;text-align:left;overflow-y:auto;animation:none}
+ .ob.solid:not(.welcome) .obcard{width:100%;max-width:none;max-height:none;min-height:100%;box-sizing:border-box;background:transparent;border-radius:0;box-shadow:none;padding:max(10px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:visible}
+ .ob.solid .obdots{margin:6px 0 4px}
+ .ob.solid .obdots i{height:6px;border-radius:3px}
+ .ob.solid .obdots i.on{background:#b8923a}.ob.solid .obdots i.done{background:#214a3a}
+ .ob.solid .obback{align-self:flex-start;min-height:44px;margin-left:-6px;padding:0 6px;background:none;border:0;font:600 14px Inter,sans-serif;color:#214a3a}
+ .ob.solid .obcard h2{margin:6px 0 0;font:700 28px/1.15 'Playfair Display',Georgia,serif;color:#214a3a}
+ .ob.solid .obcard .sub{margin:6px 0 4px;font:400 13px/1.45 Inter,sans-serif;color:#6b6350}
+ .ob.solid .obcard label{margin-top:16px;font:600 12px Inter,sans-serif;letter-spacing:0;color:#214a3a;text-transform:lowercase}
+ .ob.solid .obcard label::first-letter{text-transform:uppercase}
+ .ob.solid .obcard label i{font-style:normal;font-weight:400;color:#6b6350;margin-left:4px}
+ .ob.solid .obcard input{display:block;width:100%;height:48px;box-sizing:border-box;margin-top:6px;border:1.5px solid #cbbf98;border-radius:12px;padding:0 14px;font:400 15px Inter,sans-serif;background:#fff;color:#1f2a24}
+ .ob.solid .obcard input:focus{outline:0;border-color:#214a3a;box-shadow:0 0 0 3px rgba(33,74,58,.14)}
+ .ob.solid .obcard input.bad{border-color:#a3374f}
+ .ob.solid .obcard input[type=date]{min-width:0}
+ .ob.solid .obcard input[hidden],.ob.solid .obcard input[type=file]{display:none!important}
+ .ob.solid .oberr{min-height:18px;margin-top:10px;font:600 12px Inter,sans-serif;color:#a3374f}
+ .ob.solid .obrow{margin-top:auto;padding-top:18px;display:flex;justify-content:center}
+ .ob.solid .obp{width:100%;min-width:0;height:52px;padding:0;border-radius:26px;background:#214a3a;font:700 15px Inter,sans-serif;box-shadow:none}
+ .ob.solid .obs{min-height:44px;font:600 13px Inter,sans-serif;color:#214a3a}
+ .ob.solid .obtwo{display:flex;flex-direction:column;gap:0}
+ .ob.solid .pwbox{position:relative}
+ .ob.solid .pwbox input{padding-right:64px}
+ .ob.solid .pwtog{position:absolute;right:2px;bottom:2px;height:44px;padding:0 12px;border:0;background:none;font:700 12px Inter,sans-serif;color:#214a3a;cursor:pointer}
+}
