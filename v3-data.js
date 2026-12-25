@@ -437,6 +437,7 @@
 
     /* ---------- start: returning visitor with a saved session? ---------- */
     (async function start() {
+        if (window.V3R && V3R.pending()) { V3R.show(); return; }   // opened from a password-reset email
         try {
             var s = await db.auth.getSession();
             var sess = s && s.data && s.data.session;
