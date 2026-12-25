@@ -89,7 +89,7 @@
         gw = document.querySelector(".globewrap"); if (!gw) return;
         lg = gw.querySelector(".legend");
         mgl = document.createElement("div"); mgl.id = "mgl";
-        mgl.innerHTML = '<div class="mgc"><div class="mgslot"></div><div class="mdrag">Drag to spin</div></div>' +
+        mgl.innerHTML = '<div class="mgc"><div class="mgslot"></div><div class="mdrag">Drag to spin<br>Tap a country to explore</div></div>' +
             '<div class="mgs"><b class="mpct" id="mpct"></b><span class="mpl">of the world explored</span><hr>' +
             '<div class="mgn"><b id="mn1"></b><span>countries</span></div><div class="mgn"><b id="mn2"></b><span>destinations</span></div><div class="mgn"><b id="mn3"></b><span>continents</span></div><hr><div class="mlg"></div></div>';
     }
