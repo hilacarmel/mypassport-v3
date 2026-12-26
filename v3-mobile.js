@@ -35,6 +35,7 @@
             '<section class="mscr" id="mS-passport"></section>' +
             '<section class="mscr" id="mS-stamps"></section>' +
             '<section class="mscr" id="mS-friends"></section>' +
+            '<section class="mscr" id="mS-security"></section>' +
             '<nav class="mtabs" aria-label="Main">' +
             ["passport:My Passport", "explore:Explore", "stamps:Stamps", "messages:Messages"].map(function (s) {
                 var a = s.split(":"); return '<button type="button" data-t="' + a[0] + '" aria-label="' + a[1] + '">' + ICON[a[0]] + a[1] + (a[0] === "messages" ? '<i class="mdot" id="mdot"></i>' : '') + '</button>';
@@ -197,6 +198,7 @@
         var mn = $id("mmenu");
         if (mn) mn.innerHTML = '<div class="who"><div class="a"' + (P.photo ? ' style="background-image:url(' + esc(P.photo) + ')"' : "") + '>' + (P.photo ? "" : esc(ini2(name()))) + '</div><div><b>' + esc(name()) + '</b><span>' + (P.user ? "@" + esc(P.user) : "") + '</span></div></div>' +
             '<button type="button" data-a="me"><span>Edit profile</span><span aria-hidden="true">&#8250;</span></button>' +
+            '<button type="button" data-a="security"><span>Password &amp; security</span><span aria-hidden="true">&#8250;</span></button>' +
             '<button type="button" class="out" data-a="logout">Log out</button>';
     }
 
@@ -287,9 +289,115 @@
         $id("mS-friends").innerHTML = h;
     }
 
+
+    /* ---------- Password & security ---------- */
+    var SEC = { loaded: false, uid: "", email: "", vis: "private", row: false, err: "", sent: "", busy: "" };
+    var VISOPT = [["private", "Private", "Only you can view your passport."], ["connections", "Friends", "Only people you have swapped passports with."], ["public", "Public", "Discoverable by other travelers."]];
+    function dbc() { return (typeof passportDB !== "undefined") ? passportDB : window.passportDB; }
+    function errMsg(e) { return (e && (e.message || e.details)) || "Something went wrong."; }
+    function tgl(act, on, label, sub, busy) {
+        return '<button type="button" class="mtgr" data-a="' + act + '" role="switch" aria-checked="' + (on ? "true" : "false") + '"' + (busy ? " disabled" : "") + '><span><b>' + label + '</b><span>' + sub + '</span></span><i class="mtg' + (on ? " on" : "") + '"><u></u></i></button>';
+    }
+    function drawSecurity() {
+        var el = $id("mS-security"); if (!el || sub !== "security") return;
+        var chev = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+        var h = '<div class="msh"><button type="button" class="msb" data-a="secback">' + chev + 'Back</button><div class="mst2">Password &amp; security</div><i></i></div>';
+        /* password */
+        h += '<div class="msc"><div class="mct">Password</div>' +
+            '<div class="mcs">' + (SEC.email ? 'Signed in as <b>' + esc(SEC.email) + '</b>.' : 'You are signed in.') + ' To change your password, we email you a secure link.</div>' +
+            '<button type="button" class="msbtn' + (SEC.sent ? " done" : "") + '" data-a="resetlink"' + (SEC.busy === "reset" || !SEC.email ? " disabled" : "") + '>' + (SEC.sent ? "Reset link sent \u2713 Check your email" : (SEC.busy === "reset" ? "Sending..." : "Email me a reset link")) + '</button>' +
+            (SEC.sentErr ? '<div class="mserr">' + esc(SEC.sentErr) + '</div>' : "") + '</div>';
+        /* privacy */
+        h += '<div class="msc"><div class="mct">Privacy</div>';
+        if (!SEC.loaded) h += '<div class="mcs">Loading...</div>';
+        else {
+            h += '<div class="mcl">Who can see my passport</div><div class="mseg">' + VISOPT.map(function (v) { return '<button type="button" data-a="vis" data-v="' + v[0] + '" class="' + (SEC.vis === v[0] ? "on" : "") + '"' + (SEC.busy === "vis" ? " disabled" : "") + '>' + v[1] + '</button>'; }).join("") + '</div>' +
+                '<div class="mcs" style="margin-top:6px">' + esc((VISOPT.filter(function (v) { return v[0] === SEC.vis; })[0] || VISOPT[0])[2]) + '</div>' +
+                (SEC.err ? '<div class="mserr">' + esc(SEC.err) + '</div>' : "");
+            h += tgl("tglpub", !!PROF.pub, "Show me to other travelers", "Appear in Explore for people who share your places.", SEC.busy === "pub");
+            h += tgl("tgllive", !!PROF.live, "Let friends see where I am", "Friends see the city you are based in, never your exact spot.", SEC.busy === "live");
+            h += '<button type="button" class="mlink" data-a="pvmore"><span>What friends can see</span><span aria-hidden="true">&#8250;</span></button>';
+        }
+        h += '</div>';
+        /* blocked */
+        var bl = Object.keys(BLK || {}).filter(function (k) { return BLK[k]; });
+        h += '<div class="msc"><div class="mct">Blocked people</div>';
+        if (!bl.length) h += '<div class="mcs">No one blocked. Blocked people cannot message you.</div>';
+        else h += '<div class="mbl">' + bl.map(function (n) { return '<div class="mbr"><div class="av" style="background:' + hashPal(n) + '">' + inits(n) + '</div><b>' + esc(n) + '</b><button type="button" data-a="unblock" data-n="' + esc(n) + '"' + (SEC.busy === "ub:" + n ? " disabled" : "") + '>' + (SEC.busy === "ub:" + n ? "Unblocking..." : "Unblock") + '</button></div>'; }).join("") + '</div>';
+        h += '</div>';
+        el.innerHTML = h;
+    }
+    async function loadSec() {
+        var db = dbc();
+        try {
+            var s0 = await db.auth.getSession(), u = s0 && s0.data && s0.data.session && s0.data.session.user;
+            SEC.uid = (u && u.id) || ""; SEC.email = (u && u.email) || "";
+            if (!SEC.uid) throw new Error("Please sign in again.");
+            var r = await db.from("passport_privacy").select("visibility").eq("user_id", SEC.uid).maybeSingle();
+            if (r.error) throw r.error;
+            SEC.row = !!r.data; SEC.vis = (r.data && r.data.visibility) || "private"; SEC.err = "";
+        } catch (e) { SEC.err = "Could not load your privacy settings: " + errMsg(e); }
+        SEC.loaded = true; paint(true);
+    }
+    function openSecurity() {
+        closeFriendSafe(); menu(false); try { closeGC(); } catch (e) {}
+        if (msgOn) msgHide(); if (expOn) expHide();
+        try { if (!$id("detail").hidden) closeDetail(); } catch (e) {}
+        tab = "passport"; sub = "security"; SEC.sent = ""; SEC.sentErr = ""; SEC.busy = ""; paint(true);
+        var sc = $id("mS-security"); if (sc) sc.scrollTop = 0;
+        loadSec();
+    }
+    async function secAct(act, a) {
+        var db = dbc();
+        if (act === "resetlink") {
+            if (!SEC.email || SEC.busy) return;
+            SEC.busy = "reset"; SEC.sentErr = ""; paint(true);
+            try {
+                var r = await db.auth.resetPasswordForEmail(SEC.email, { redirectTo: location.origin + location.pathname });
+                if (r && r.error) throw r.error;
+                SEC.sent = "1";
+            } catch (e) { SEC.sentErr = /rate|seconds|too many/i.test(errMsg(e)) ? "Please wait a minute before asking for another email." : "Could not send the email: " + errMsg(e); }
+            SEC.busy = ""; paint(true);
+        }
+        else if (act === "vis") {
+            var v = a.getAttribute("data-v"); if (!v || v === SEC.vis || SEC.busy || !SEC.uid) return;
+            var old = SEC.vis; SEC.vis = v; SEC.busy = "vis"; SEC.err = ""; paint(true);
+            try {
+                var q = SEC.row ? await db.from("passport_privacy").update({ visibility: v }).eq("user_id", SEC.uid).select("user_id")
+                    : await db.from("passport_privacy").insert({ user_id: SEC.uid, visibility: v, share_stamps: true, share_statistics: false, share_journals: false, share_photos: false, share_recommendations: false, share_future_trips: false, trip_sharing_mode: "selected" }).select("user_id");
+                if (q.error || !(q.data && q.data.length)) throw (q.error || new Error("nothing was changed."));
+                SEC.row = true;
+            } catch (e) { SEC.vis = old; SEC.err = "Could not save: " + errMsg(e); }
+            SEC.busy = ""; paint(true);
+        }
+        else if (act === "tglpub") {
+            if (SEC.busy || !window.V3E || !V3E.set) return;
+            SEC.busy = "pub"; paint(true);
+            try { await V3E.set(!PROF.pub); try { showToast(PROF.pub ? "You now appear to travelers who share your places." : "You are hidden from Explore."); } catch (x) {} }
+            catch (e) { try { showToast("Could not save: " + errMsg(e)); } catch (x) {} }
+            SEC.busy = ""; paint(true);
+        }
+        else if (act === "tgllive") {
+            if (SEC.busy || !window.V3M || !V3M.setLive) return;
+            SEC.busy = "live"; paint(true);
+            try { await V3M.setLive(!PROF.live); try { showToast(PROF.live ? "Friends can now see your city." : "Live location is off."); } catch (x) {} }
+            catch (e) { try { showToast("Could not save: " + errMsg(e)); } catch (x) {} }
+            SEC.busy = ""; paint(true);
+        }
+        else if (act === "pvmore") { var pb = $id("v3priv"); if (pb) pb.click(); else { try { showToast("Privacy options are not ready yet."); } catch (x) {} } }
+        else if (act === "unblock") {
+            var n = a.getAttribute("data-n"); if (!n || SEC.busy || !window.V3M || !V3M.unblock) return;
+            SEC.busy = "ub:" + n; paint(true);
+            try { await V3M.unblock(n); try { showToast(n + " unblocked."); } catch (x) {} }
+            catch (e) { try { showToast(errMsg(e)); } catch (x) {} }
+            SEC.busy = ""; paint(true);
+        }
+    }
+
     /* ---------- actions ---------- */
     function openTab(t) {
         closeFriendSafe(); menu(false); try { closeGC(); } catch (e) {}
+        try { if (!$id("detail").hidden && !$id("pcard").hidden) closeDetail(); } catch (e) {}
         if (t === "messages") { if (!msgOn) msgShow(); }
         else if (t === "explore") { if (msgOn) msgHide(); if (!expOn) expShow(); }
         else { if (msgOn) msgHide(); if (expOn) expHide(); tab = t; sub = null; }
@@ -400,6 +508,9 @@
         if (act === "menu") { menu(!$id("mmenu").classList.contains("on")); }
         else if (act === "menuoff") { menu(false); }
         else if (act === "me") { menu(false); openProfile(); }
+        else if (act === "security") { openSecurity(); }
+        else if (act === "secback") { sub = null; paint(true); }
+        else if (/^(resetlink|vis|tglpub|tgllive|pvmore|unblock)$/.test(act)) { secAct(act, a); }
         else if (act === "logout") {
             menu(false);
             var db = (typeof passportDB !== "undefined") ? passportDB : window.passportDB;
@@ -436,16 +547,16 @@
             /* do not rebuild while someone is typing in a box */
             var ae = document.activeElement;
             if (!(ae && root.contains(ae) && ae.tagName === "INPUT" && !force)) {
-                var ids = ["mS-passport", "mS-stamps", "mS-friends"], keep = {};
+                var ids = ["mS-passport", "mS-stamps", "mS-friends", "mS-security"], keep = {};
                 ids.forEach(function (id) { var el = $id(id); keep[id] = el ? el.scrollTop : 0; });
-                drawHeader(); drawPassport(); drawStamps(); drawFriends();
+                drawHeader(); drawPassport(); drawStamps(); drawFriends(); drawSecurity();
                 ids.forEach(function (id) { var el = $id(id); if (el) el.scrollTop = keep[id]; });
             }
         }
         var cso = $id("cs"), gcv = !!gcopen || !!(cso && cso.classList.contains("on"));
         var active = msgOn ? "messages" : (expOn || gcv) ? "explore" : tab;
-        var show = msgOn || expOn || gcv ? null : (sub === "friends" ? "friends" : tab);
-        ["passport", "stamps", "friends"].forEach(function (k) { var el = $id("mS-" + k); if (el) el.classList.toggle("on", k === show); });
+        var show = msgOn || expOn || gcv ? null : (sub === "friends" || sub === "security" ? sub : tab);
+        ["passport", "stamps", "friends", "security"].forEach(function (k) { var el = $id("mS-" + k); if (el) el.classList.toggle("on", k === show); });
         [].forEach.call(root.querySelectorAll(".mtabs button"), function (b) { b.classList.toggle("on", b.getAttribute("data-t") === active); });
         var mun = 0; try { Object.keys(MUN).forEach(function (k) { mun += MUN[k] || 0; }); } catch (e) {}
         var d = $id("mdot"); if (d) d.classList.toggle("on", mun > 0 && !msgOn);
@@ -499,4 +610,61 @@
         var first = ob.querySelector(".obcard label"); if (first) first.parentNode.insertBefore(box, first); else row.parentNode.insertBefore(box, row.nextSibling);
     }
     new MutationObserver(function () { add(); social(); }).observe(ob, { childList: true }); add(); social();
+})();
+
+/* Edit profile on the phone: the same profile editor (so saving, city and nationality search all keep working),
+   dressed in the app design: Cancel / Edit profile / Save on top, a photo block with Change photo and Remove,
+   and every field on one screen instead of tabs. */
+(function () {
+    var MP = window.MP; if (!MP) return;
+    var pc = document.getElementById("pcard"); if (!pc) return;
+    var mq = window.matchMedia("(max-width:700px)");
+    var built = false, pic = null, rem = null, chg = null, fil = null;
+    var PERSON = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+    function active() { return mq.matches && document.body.classList.contains("mob") && !document.body.classList.contains("obw"); }
+    function toast(m) { try { MP.showToast(m); } catch (e) {} }
+    function emsg(e) { return (e && (e.message || e.details)) || "Something went wrong."; }
+    function fill() {
+        if (!pic) return;
+        var ph = (MP.PROF && MP.PROF.photo) || "";
+        pic.style.backgroundImage = ph ? "url(" + ph + ")" : "";
+        pic.innerHTML = ph ? "" : PERSON;
+        if (rem) rem.style.visibility = ph ? "visible" : "hidden";
+    }
+    function relabel() {
+        var map = { "DISPLAY NAME": "NAME", "USERNAME": "HANDLE", "ABOUT ME": "TAGLINE" };
+        [].forEach.call(pc.querySelectorAll("label"), function (l) {
+            var n = l.firstChild; if (n && n.nodeType === 3) { var t = n.nodeValue.trim(); if (map[t]) n.nodeValue = map[t]; }
+        });
+    }
+    function build() {
+        if (built) return; built = true;
+        var hd = document.createElement("div"); hd.className = "mpeh";
+        hd.innerHTML = '<button type="button" class="mpec"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b6350" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Cancel</button><div class="mpet">Edit profile</div><button type="button" class="mpes">Save</button>';
+        pc.insertBefore(hd, pc.firstChild);
+        var ph = document.createElement("div"); ph.className = "mpeph";
+        ph.innerHTML = '<div class="mpepic"></div><div class="mpebt"><button type="button" class="mpechg">Change photo</button><button type="button" class="mperem">Remove</button><div class="mpenote">A new photo saves as soon as you pick it.</div></div><input type="file" accept="image/*" class="mpef" hidden>';
+        var first = pc.querySelector(".ppan"); pc.insertBefore(ph, first);
+        pic = ph.querySelector(".mpepic"); rem = ph.querySelector(".mperem"); chg = ph.querySelector(".mpechg"); fil = ph.querySelector(".mpef");
+        hd.querySelector(".mpec").addEventListener("click", function () { var x = document.getElementById("px"); if (x) x.click(); });
+        hd.querySelector(".mpes").addEventListener("click", function () { var s = document.getElementById("psave"); if (s) s.click(); });
+        chg.addEventListener("click", function () { fil.click(); });
+        fil.addEventListener("change", async function () {
+            var f = fil.files && fil.files[0]; fil.value = ""; if (!f) return;
+            if (!window.V3D || !V3D.changeAvatar) { toast("Photos are not ready yet."); return; }
+            chg.disabled = true; chg.textContent = "Uploading...";
+            try { await V3D.changeAvatar(f); fill(); toast("Photo updated."); }
+            catch (e) { toast("Could not update your photo: " + emsg(e)); }
+            chg.disabled = false; chg.textContent = "Change photo";
+        });
+        rem.addEventListener("click", async function () {
+            if (!window.V3D || !V3D.removeAvatar) return;
+            rem.disabled = true;
+            try { await V3D.removeAvatar(); fill(); toast("Photo removed."); }
+            catch (e) { toast("Could not remove your photo: " + emsg(e)); }
+            rem.disabled = false;
+        });
+        relabel();
+    }
+    new MutationObserver(function () { if (!pc.hidden && active()) { build(); fill(); var b = pc.querySelector(".mpeph"); pc.scrollTop = 0; } }).observe(pc, { attributes: true, attributeFilter: ["hidden"] });
 })();

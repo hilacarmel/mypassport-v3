@@ -188,6 +188,19 @@
 
     /* ---------- start ---------- */
     window.V3M = {
+        setLive: async function (on) {   // used by the phone Password & security screen
+            PROF.live = !!on; syncLive();
+            await pushOwnLive(false);
+            return PROF.live;
+        },
+        unblock: async function (n) {
+            var fid = (FD[n] || {}).fid; if (!fid || !ME) throw new Error("Could not find that person.");
+            var r = await db.from("user_blocks").delete().eq("blocker_id", ME.id).eq("blocked_id", fid).select("blocked_id");
+            if (r.error) throw r.error;
+            if (!(r.data && r.data.length)) throw new Error("Could not unblock right now.");
+            delete BLK[n]; SIG[n] = null;
+            try { loadMsgs(); } catch (e) {}
+        },
         start: function (user) {
             ME = user;
             if (started) return;

@@ -84,6 +84,12 @@
     }, true);
 
     window.V3E = {
+        set: async function (want) {   // used by the phone Password & security screen
+            var r = await db.from("explore_optin").upsert({ user_id: ME.id, enabled: !!want, updated_at: new Date().toISOString() });
+            if (r.error) throw r.error;
+            PROF.pub = !!want; XC = {};
+            try { renderExp(); } catch (e) {}
+        },
         start: async function (u) {
             ME = u;
             try {

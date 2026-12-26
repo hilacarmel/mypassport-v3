@@ -346,6 +346,19 @@
         return path;
     }
 
+    /* change or remove the profile photo from the phone Edit profile screen (own row only, same storage folder as sign-up) */
+    async function setAvatarPath(path) {
+        var r = await db.from("profiles").update({ avatar_url: path }).eq("id", ME.id).select("id");
+        if (r.error) throw r.error;
+        if (!(r.data && r.data.length)) throw new Error("Nothing was changed. Please sign in again.");
+        if (PR) PR.avatar_url = path;
+        PROF.photo = path ? await signedPhoto(path) : "";
+        try { renderId(); } catch (e) {}
+        return PROF.photo;
+    }
+    window.V3D.changeAvatar = async function (file) { return setAvatarPath(await uploadAvatar(file)); };
+    window.V3D.removeAvatar = async function () { return setAvatarPath(null); };
+
     async function saveNew() {
         var row = {
             id: ME.id,
