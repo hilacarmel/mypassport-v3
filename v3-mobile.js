@@ -412,6 +412,7 @@
         var n = fopen, d = FD[n]; if (!d) return;
         if (fvName !== n) { fvName = n; fvAll = false; }
         var cm = cmp(d.c), card = box.querySelector(".fvid"), sp = card.querySelector("span");
+        try { card.style.setProperty("--cv", FCOV(n)[2]); } catch (e) {}
         if (sp) sp.textContent = "@" + d.u;
         var live = d.now && d.now.live ? "In " + d.now.city + " now" : "";
         var info = card.querySelector("div"); if (live && info) { var lv = document.createElement("em"); lv.className = "mfvlive"; lv.textContent = "\u25CF " + live; info.appendChild(lv); }
