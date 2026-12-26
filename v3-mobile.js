@@ -197,7 +197,6 @@
         else { b.style.backgroundImage = ""; b.textContent = ini2(name()); }
         var mn = $id("mmenu");
         if (mn) mn.innerHTML = '<div class="who"><div class="a"' + (P.photo ? ' style="background-image:url(' + esc(P.photo) + ')"' : "") + '>' + (P.photo ? "" : esc(ini2(name()))) + '</div><div><b>' + esc(name()) + '</b><span>' + (P.user ? "@" + esc(P.user) : "") + '</span></div></div>' +
-            '<button type="button" data-a="me"><span>Edit profile</span><span aria-hidden="true">&#8250;</span></button>' +
             '<button type="button" data-a="security"><span>Password &amp; security</span><span aria-hidden="true">&#8250;</span></button>' +
             '<button type="button" class="out" data-a="logout">Log out</button>';
     }
