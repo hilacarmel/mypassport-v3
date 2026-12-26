@@ -98,7 +98,7 @@
                 if (g.error) throw g.error;
                 var d = g.data || {}, hidden = d.status !== "available" || (d.sharing && d.sharing.stamps === false);
                 SPS[q.u] = hidden ? { priv: true } : { priv: false, c: dedupe((d.stamps || []).map(function (x) { return x.country_name; })), cover: d.cover_color || null };
-            } else if (st === "private") SPS[q.u] = { priv: true };
+            } else if (st === "private" || st === "exchange_required") SPS[q.u] = { priv: true };
             else SPS[q.u] = { err: "That passport could not be found." };
         } catch (e) { console.warn("stranger", e); SPS[q.u] = { err: "Could not load this passport right now." }; }
         SPL[q.u] = 0;
