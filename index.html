@@ -6,7 +6,7 @@
 <meta name="claude:search" content="An interactive preview of a travel passport that opens like a physical book: the cover hinges open, the first page turns, and it settles into a two-page spread. Click the cover to open, click the left arrow to close. Built as one page with real 3D CSS, a green leather cover and cream paper, with no sparkle effects. Also called a passport opening animation prototype.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="v3-mobile.css?v=20261226g">
+<link rel="stylesheet" href="v3-mobile.css?v=20261226i">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--W:410px;--H:580px;--k:1;--green:#214a3a;--gold:#a58b50;--paper:#fbf9f3;--ink:#1f2a25;--fit:1}
@@ -1360,7 +1360,7 @@ function renderFV(){if(fstr&&fstr.n===fopen){renderStranger();return}var n=fopen
  h+='<div class="fvh"><button class="fvback" id="fvback" tabindex="-1">&#8249; '+(ftrip?esc(shortC(ftrip.country)):(fcountry?'Passport':'Friends'))+'</button><span class="badge"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#8a7440" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>FRIENDS ONLY</span>'+(fcountry||ftrip?'':'<button type="button" class="fvrep fvmsg" id="fvmsg" tabindex="-1">Message</button>')+'<button type="button" class="fvrep" id="fvrep" tabindex="-1">'+(ftrip?'Report photos':'Report')+'</button></div>';
  h+='<div class="fvid'+(fcountry?' sm':'')+'" style="background-color:'+FCOV(n)[2]+';background-image:linear-gradient(135deg,'+FCOV(n)[1]+' 0%,'+FCOV(n)[2]+' 50%,'+FCOV(n)[3]+' 100%)">'+avEl(n,f[2])+'<div><b>'+esc(n)+'</b><span>@'+esc(d.u)+' &middot; '+d.c.length+' countries</span></div>'+''+'</div>';
  if(fcountry){h+='<div class="fvbody">'+(ftrip?fTripHtml():fCountryHtml())+'</div>';$('fvw').innerHTML=h;$('rpg').classList.add('showf');return}
- if(isLive(n)){var nw=d.now;h+='<div class="fnow" id="fnow"><svg width="16" height="16" viewBox="0 0 24 24" fill="#c2566b"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><div class="t">Now in '+esc(nw.city)+', '+esc(shortC(nw.country))+'<small>CHECKED IN '+esc(nw.ago.toUpperCase().replace(' AGO',''))+' AGO &middot; '+(nw.live?'SHARING LIVE LOCATION':'STORY')+'</small></div><em>Watch &#8250;</em></div>'}
+ if(isLive(n)){var nw=d.now;h+='<div class="fnow" id="fnow"><svg width="16" height="16" viewBox="0 0 24 24" fill="#c2566b"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><div class="t">Now in '+esc(nw.city)+', '+esc(shortC(nw.country))+'<small>CHECKED IN '+esc(nw.ago.toUpperCase().replace(' AGO',''))+(/NOW/.test(nw.ago.toUpperCase())?'':' AGO')+' &middot; '+(nw.live?'SHARING LIVE LOCATION':'STORY')+'</small></div><em>Watch &#8250;</em></div>'}
  h+='<div class="fvtabs"><div class="fvtab'+(fvt==='stamps'?' on':'')+'" data-t="stamps">Passport</div><div class="fvtab'+(fvt==='compare'?' on':'')+'" data-t="compare">Compare</div></div><div class="fvbody">';
  if(fvt==='stamps'){h+='<div class="mgrid">'+d.c.slice(0,6).map(function(x,i){var both=c.both.indexOf(x)>-1;return '<div class="mst" data-c="'+esc(x)+'">'+stamp([x,'STAMPED','SINCE '+(2018+(x.length+i)%8)],30+i)+(both?'<span class="both">YOU BOTH</span>':'')+'</div>'}).join('')+'</div>';
   if(d.c.length>6)h+='<div class="more">+ '+(d.c.length-6)+' more countries</div>';
@@ -2052,18 +2052,18 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="v3-friends.js?v=20261226g"></script>
-<script src="v3-stamps.js?v=20261226g"></script>
-<script src="v3-ftrips.js?v=20261226g"></script>
-<script src="v3-msgs.js?v=20261226g"></script>
-<script src="v3-itin.js?v=20261226g"></script>
-<script src="v3-explore.js?v=20261226g"></script>
-<script src="v3-upcoming.js?v=20261226g"></script>
-<script src="v3-manage.js?v=20261226g"></script>
-<script src="v3-mobile.js?v=20261226g"></script>
-<script src="v3-privacy.js?v=20261226g"></script>
-<script src="v3-session.js?v=20261226g"></script>
-<script src="v3-reset.js?v=20261226g"></script>
-<script src="v3-data.js?v=20261226g"></script>
+<script src="v3-friends.js?v=20261226i"></script>
+<script src="v3-stamps.js?v=20261226i"></script>
+<script src="v3-ftrips.js?v=20261226i"></script>
+<script src="v3-msgs.js?v=20261226i"></script>
+<script src="v3-itin.js?v=20261226i"></script>
+<script src="v3-explore.js?v=20261226i"></script>
+<script src="v3-upcoming.js?v=20261226i"></script>
+<script src="v3-manage.js?v=20261226i"></script>
+<script src="v3-mobile.js?v=20261226i"></script>
+<script src="v3-privacy.js?v=20261226i"></script>
+<script src="v3-session.js?v=20261226i"></script>
+<script src="v3-reset.js?v=20261226i"></script>
+<script src="v3-data.js?v=20261226i"></script>
 </body>
 </html>

@@ -527,7 +527,7 @@
         try { card.style.setProperty("--cv", FCOV(n)[2]); } catch (e) {}
         if (sp) sp.textContent = "@" + d.u;
         var live = d.now && d.now.live ? "In " + d.now.city + " now" : "";
-        var info = card.querySelector("div"); if (live && info) { var lv = document.createElement("em"); lv.className = "mfvlive"; lv.textContent = "\u25CF " + live; info.appendChild(lv); }
+        var info = card.querySelector(":scope > div:not(.ring):not(.av):not(.mfvc)"); if (live && info) { var lv = document.createElement("em"); lv.className = "mfvlive"; lv.textContent = "\u25CF " + live; info.appendChild(lv); }
         var st = document.createElement("div"); st.className = "mfvc";
         st.innerHTML = '<div><b>' + d.c.length + '</b><small>COUNTRIES</small></div><div><b>' + cm.both.length + '</b><small>IN COMMON</small></div>';
         card.appendChild(st);

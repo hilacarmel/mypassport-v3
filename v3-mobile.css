@@ -196,8 +196,7 @@ body.mob:not(.obw) #fvw .fvh .fvrep{order:3;margin-left:0;border:0;background:no
 body.mob:not(.obw) #fvw .fvid:not(.sm){display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:0;padding:16px;border-radius:16px;color:#f5f0df}
 body.mob:not(.obw) #fvw .fvid:not(.sm) .av{width:64px;height:64px;border-radius:32px;font-size:20px;flex:none;box-shadow:0 0 0 3px var(--cv,#2d5f4a),0 0 0 5px #d1a444}
 body.mob:not(.obw) #fvw .fvid:not(.sm)>div:not(.mfvc):not(.av):not(.ring){min-width:0;flex:1}
-body.mob:not(.obw) #fvw .fvid:not(.sm)>.ring{flex:none;width:74px;height:74px;display:flex;align-items:center;justify-content:center}
-body.mob:not(.obw) #fvw .fvid:not(.sm)>.ring .av{box-shadow:none}
+body.mob:not(.obw) #fvw .fvid:not(.sm)>.ring{flex:none;width:64px;height:64px;padding:0!important;background:none!important;animation:none!important;display:flex;align-items:center;justify-content:center;margin:0 5px}
 body.mob:not(.obw) #fvw .fvid b{display:block;font:700 26px/1.1 'Playfair Display',Georgia,serif;color:#f5f0df}
 body.mob:not(.obw) #fvw .fvid span{display:block;margin-top:2px;font:400 13px Inter,sans-serif;color:#f5f0df;opacity:.9}
 body.mob:not(.obw) #fvw .mfvlive{display:block;margin-top:4px;font:600 12px Inter,sans-serif;font-style:normal;color:#ffc9d3}
