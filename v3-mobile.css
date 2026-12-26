@@ -443,3 +443,21 @@ body.mob:not(.obw) #msetup.on{display:block;position:absolute;inset:0;z-index:40
 #msetup .msrow.dn b{color:#6b6350}
 #msetup .msrow em{display:block;font-style:normal;font-size:12px;color:#6b6350}
 #msetup .mslater{min-height:44px;border:0;background:transparent;font:700 13px Inter,sans-serif;color:#6b6350;text-decoration:underline;cursor:pointer}
+
+/* ---- Add friends: Find / Scan to swap ---- */
+#mob .mftabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:22px;background:#f3eedd;margin:4px 0 8px}
+#mob .mftabs button{height:40px;border:0;border-radius:18px;background:transparent;color:#214a3a;font:700 14px Inter,sans-serif;cursor:pointer}
+#mob .mftabs button.on{background:#214a3a;color:#fbf9f3}
+#mob .mscan{display:flex;flex-direction:column;align-items:center;gap:14px;padding:8px 0 20px}
+#mob .msct{margin:0;font-size:13px;line-height:1.5;color:#6b6350;text-align:center}
+#mob .mqrbox{width:196px;height:196px;border-radius:16px;background:#fff;border:1px solid #ece6d6;box-shadow:0 2px 10px rgba(60,50,20,.06);padding:14px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+#mob .mqrbox svg{width:100%;height:100%;display:block}
+#mob .mqrnm{text-align:center}
+#mob .mqrnm b{display:block;font:700 20px 'Playfair Display',Georgia,serif;color:#214a3a}
+#mob .mqrnm span{font-size:12px;color:#6b6350}
+#mob .mscbtn{width:100%;height:52px;border:0;border-radius:26px;background:#214a3a;color:#fbf9f3;font:700 15px Inter,sans-serif;cursor:pointer;flex:none}
+#mob .mscbtn.alt{background:#fff;color:#214a3a;border:1.5px solid #2f6a53}
+#mob .mcam{position:relative;width:100%;aspect-ratio:1;max-height:300px;border-radius:16px;overflow:hidden;background:#1f2a24;flex:none}
+#mob .mcam video{width:100%;height:100%;object-fit:cover;display:block}
+#mob .mcam i{position:absolute;left:50%;top:50%;width:58%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid #e6cd8a;border-radius:14px;box-shadow:0 0 0 999px rgba(31,42,36,.35)}
+#mob .mscmsg{width:100%;box-sizing:border-box;border:1.5px dashed #cbbf98;border-radius:14px;padding:14px;text-align:center;font-size:13px;line-height:1.5;color:#6b6350}

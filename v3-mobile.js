@@ -324,8 +324,12 @@
 
     /* ---------- Add friends ---------- */
     function drawFriends() {
+        if (SC.on && ftab === "scan") { if ($id("mscv")) return; }   /* keep the camera running */
+        else scStop();
         var F = cur.friends, n = F.length;
         var h = '<button type="button" class="mbk" data-a="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Add friends</button>';
+        h += '<div class="mftabs" role="tablist"><button type="button" role="tab" class="' + (ftab === "find" ? "on" : "") + '" data-a="ftab" data-t="find">Find</button><button type="button" role="tab" class="' + (ftab === "scan" ? "on" : "") + '" data-a="ftab" data-t="scan">Scan to swap</button></div>';
+        if (ftab === "scan") { $id("mS-friends").innerHTML = h + scanPanel(); return; }
         h += '<div class="mk" style="margin-top:2px">FIND BY USERNAME</div><div class="mfind"><input id="mfu" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="@username" aria-label="Their username"></div><div id="mfres"></div>';
         var og = (window.V3F && V3F.outgoing) ? V3F.outgoing() : [];
         if (og.length) h += '<div class="mh2"><b>Requests you sent</b><span>' + og.length + ' waiting</span></div><div class="mfl">' + og.map(function (x) { return '<div class="mrq"><div class="av" style="background:' + hashPal(x.username) + '">' + esc(inis(x.name)) + '</div><div class="t"><b>' + esc(x.name) + '</b><span>@' + esc(x.username) + ' &middot; waiting</span></div><button type="button" class="mlcancel" data-u="' + esc(x.username) + '">Cancel</button></div>'; }).join("") + '</div>';
@@ -334,6 +338,67 @@
         $id("mS-friends").innerHTML = h;
     }
 
+
+
+    /* ---------- Scan to swap ---------- */
+    var ftab = "find", SC = { on: false, stream: null, raf: 0, msg: "" };
+    function scanPanel() {
+        var qr = ""; try { qr = qrSvg(168); } catch (e) {}
+        var P = PROF || {};
+        var h = '<div class="mscan"><p class="msct">Meet someone in person? Show your code, or scan theirs. You&rsquo;ll swap passports once they accept.</p>' +
+            '<div class="mqrbox" role="img" aria-label="Your QR code">' + qr + '</div>' +
+            '<div class="mqrnm"><b>' + esc(name()) + '</b>' + (P.user ? '<span>@' + esc(P.user) + '</span>' : "") + '</div>';
+        if (SC.on) h += '<div class="mcam"><video id="mscv" playsinline muted></video><i></i></div><button type="button" class="mscbtn alt" data-a="scanstop">Cancel</button>';
+        else h += '<button type="button" class="mscbtn" data-a="scanstart">Scan their code</button>';
+        if (SC.msg) h += '<div class="mscmsg">' + esc(SC.msg) + '</div>';
+        return h + '</div>';
+    }
+    function scStop() {
+        SC.on = false; if (SC.raf) cancelAnimationFrame(SC.raf); SC.raf = 0;
+        if (SC.stream) { try { SC.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} SC.stream = null; }
+    }
+    function loadJsQR() {
+        if (window.jsQR) return Promise.resolve();
+        return new Promise(function (res, rej) {
+            var s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";
+            s.onload = res; s.onerror = function () { rej(new Error("scanner")); }; document.head.appendChild(s);
+        });
+    }
+    function swapUser(txt) {
+        txt = String(txt || "").trim(); var m = /[?&]swap=([^&#\s]+)/.exec(txt), u = m ? decodeURIComponent(m[1]) : txt.replace(/^@/, "");
+        return /^[A-Za-z0-9_.]{3,20}$/.test(u) ? u : "";
+    }
+    async function scStart() {
+        SC.msg = "";
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { SC.msg = "The camera isn\u2019t available here. Ask them for their @username and use Find."; paint(true); return; }
+        try {
+            SC.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+            await loadJsQR();
+        } catch (e) {
+            scStop(); SC.msg = (e && e.message === "scanner") ? "The scanner couldn\u2019t load. Check your connection, or use Find." : "Camera access was blocked. Allow it in your browser settings, or use Find.";
+            paint(true); return;
+        }
+        SC.on = true; paint(true);
+        var v = $id("mscv"); if (!v) { scStop(); return; }
+        v.srcObject = SC.stream; try { await v.play(); } catch (e) {}
+        var cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+        (function tick() {
+            if (!SC.on) return;
+            if (v.readyState >= 2 && v.videoWidth) {
+                var w = Math.min(640, v.videoWidth), hh = Math.round(w * v.videoHeight / v.videoWidth); cv.width = w; cv.height = hh;
+                cx.drawImage(v, 0, 0, w, hh);
+                var r = window.jsQR && jsQR(cx.getImageData(0, 0, w, hh).data, w, hh);
+                var u = r && swapUser(r.data);
+                if (u) { scFound(u); return; }
+                if (r && !u) { SC.msg = "That QR code isn\u2019t a MyPassport code."; }
+            }
+            SC.raf = requestAnimationFrame(tick);
+        })();
+    }
+    function scFound(u) {
+        scStop(); SC.msg = ""; ftab = "find"; paint(true);
+        var inp = $id("mfu"); if (inp) { inp.value = "@" + u; inp.dispatchEvent(new Event("input", { bubbles: true })); }
+    }
 
     /* ---------- Password & security ---------- */
     var SEC = { loaded: false, uid: "", email: "", vis: "private", row: false, err: "", sent: "", busy: "" };
@@ -441,6 +506,7 @@
 
     /* ---------- actions ---------- */
     function openTab(t) {
+        if (SC.on) { scStop(); ftab = "find"; }
         closeFriendSafe(); menu(false); try { closeGC(); } catch (e) {}
         try { if (!$id("detail").hidden && !$id("pcard").hidden) closeDetail(); } catch (e) {}
         if (t === "messages") { if (!msgOn) msgShow(); }
@@ -586,6 +652,9 @@
             var db = (typeof passportDB !== "undefined") ? passportDB : window.passportDB;
             Promise.resolve(db && db.auth && db.auth.signOut ? db.auth.signOut() : 0).catch(function () {}).then(function () { location.reload(); });
         }
+        else if (act === "ftab") { var tt = a.getAttribute("data-t"); if (tt !== ftab) { ftab = tt; SC.msg = ""; paint(true); } }
+        else if (act === "scanstart") { scStart(); }
+        else if (act === "scanstop") { scStop(); SC.msg = ""; paint(true); }
         else if (act === "setupopen") { setupOpen(true); }
         else if (act === "setupclose") { setupOpen(false); }
         else if (act === "setupgo") {
@@ -597,7 +666,7 @@
         }
         else if (act === "gotostamps") { openTab("stamps"); }
         else if (act === "friends") { sub = "friends"; tab = "passport"; paint(true); var sc = $id("mS-friends"); if (sc) sc.scrollTop = 0; }
-        else if (act === "back") { sub = null; paint(true); }
+        else if (act === "back") { scStop(); ftab = "find"; SC.msg = ""; sub = null; paint(true); }
         else if (act === "add") { openAdd(); }
         else if (act === "badges") { try { openBadges(); } catch (x) { console.warn(x); } }
         else if (act === "plan") { var ix = +a.getAttribute("data-i"); if (ix >= 0) openUpcoming(ix); }
