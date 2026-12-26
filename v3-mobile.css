@@ -345,3 +345,39 @@ body.mob:not(.obw) #msg.mth .mhead b::after{content:" \203A";color:#7a6228}
 #mob .mbr button{height:34px;padding:0 14px;border:1.5px solid #cbbf98;border-radius:17px;background:#fff;color:#5c4a1c;font:700 12.5px Inter,sans-serif;cursor:pointer}
 #pcard .mpef,#pcard input[type=file]{display:none!important}
 #pcard .mpechg{white-space:nowrap}
+
+/* ===== a friend's country and trip screens (phone): the app design instead of the old red banner ===== */
+body.mob:not(.obw) #fvw .fvid.sm{background:none!important;box-shadow:none;border-radius:0;padding:2px 0;margin:0;gap:12px;display:flex;align-items:center;color:#1f2a24}
+body.mob:not(.obw) #fvw .fvid.sm .av{width:44px;height:44px;font-size:14px;flex:none;box-shadow:0 0 0 2px #fbf9f3,0 0 0 4px #d1a444}
+body.mob:not(.obw) #fvw .fvid.sm b{font:700 16px Inter,sans-serif;color:#1f2a24}
+body.mob:not(.obw) #fvw .fvid.sm span{font:400 12px Inter,sans-serif;color:#6b6350;opacity:1;letter-spacing:0;text-transform:none;margin-top:1px}
+body.mob:not(.obw) #fvw .mfcard{position:relative;width:min(320px,100%);box-sizing:border-box;margin:16px auto 8px;padding:26px 16px 22px;border:3px solid var(--c);border-radius:20px;background:#fff;box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 8px var(--c);color:var(--c);text-align:center}
+body.mob:not(.obw) #fvw .mfcard small{display:block;font:700 12px Inter,sans-serif;letter-spacing:.22em}
+body.mob:not(.obw) #fvw .mfcard b{display:block;margin:4px 0 2px;font:700 38px/1.05 'Playfair Display',Georgia,serif}
+body.mob:not(.obw) #fvw .mfcard.lg b{font-size:30px}
+body.mob:not(.obw) #fvw .mfcard span{display:block;font:400 14px Inter,sans-serif;letter-spacing:0;text-transform:none}
+body.mob:not(.obw) #fvw .mfcard .chip{position:absolute;top:-12px;right:18px;font:700 10px Inter,sans-serif;font-style:normal;letter-spacing:.12em;background:#f2e8c9;color:#5c4a1c;border:1px solid #d9c27a;border-radius:10px;padding:3px 10px}
+body.mob:not(.obw) #fvw .ftrow{background:#fff;border:1px solid #ece6d6;border-radius:12px;box-shadow:none;padding:12px 12px 12px 14px;margin-top:10px}
+body.mob:not(.obw) #fvw .ftrow b{font:700 17px 'Playfair Display',Georgia,serif;color:#214a3a}
+body.mob:not(.obw) #fvw .ftrow .t span{font:400 12px Inter,sans-serif;letter-spacing:0;color:#6b6350;margin-top:2px}
+body.mob:not(.obw) #fvw .ftrow .go{color:#9a917a}
+body.mob:not(.obw) #fvw .fchips i{font:700 9.5px Inter,sans-serif;letter-spacing:.1em;background:#f2e8c9;color:#5c4a1c;padding:3px 8px}
+body.mob:not(.obw) #fvw .fchips i.off{background:#f0ebdb;color:#85784f}
+body.mob:not(.obw) #fvw .fnote{margin-top:14px;font:400 12px Inter,sans-serif;letter-spacing:0;text-transform:none;color:#6b6350}
+body.mob:not(.obw) #fvw .flock{border-radius:14px;border-color:#e0d8c2;font:400 14px/1.4 Inter,sans-serif;color:#6b6350;background:#fff}
+body.mob:not(.obw) #fvw .fttl{margin-top:6px}
+body.mob:not(.obw) #fvw .fttl b{font:700 24px/1.1 'Playfair Display',Georgia,serif;color:#214a3a}
+body.mob:not(.obw) #fvw .fttl span{font:600 11px Inter,sans-serif;letter-spacing:.1em;color:#7a6228}
+body.mob:not(.obw) #fvw .fttabs{background:none;border-radius:0;padding:0;margin-top:12px;border-bottom:1px solid #ece6d6}
+body.mob:not(.obw) #fvw .ftt{height:40px;display:flex;align-items:center;justify-content:center;padding:0;border-radius:0;border-bottom:2.5px solid transparent;margin-bottom:-1px;font:500 13px Inter,sans-serif;color:#6b6350;background:none}
+body.mob:not(.obw) #fvw .ftt.on{background:none;color:#214a3a;font-weight:700;border-bottom-color:#214a3a}
+body.mob:not(.obw) #fvw .fplay{margin-top:14px;border-radius:14px}
+body.mob:not(.obw) #fvw .fplay b{font-family:'Playfair Display',Georgia,serif}
+body.mob:not(.obw) #fvw .fpg{gap:4px;margin:12px 0 0;width:100%}
+body.mob:not(.obw) #fvw .fph{border-radius:8px;box-shadow:none}
+body.mob:not(.obw) #fvw .fday{margin-top:14px}
+body.mob:not(.obw) #fvw .fday .sec{margin-bottom:4px}
+body.mob:not(.obw) #fvw .fstop{font:400 14px/1.35 Inter,sans-serif;color:#1f2a24;border-bottom:1px solid #efe9d9;padding:10px 0}
+body.mob:not(.obw) #fvw .fstop span{color:#7a6228;width:60px}
+body.mob:not(.obw) #fvw .fblog{margin-top:14px;font:400 14px/1.6 Inter,sans-serif;color:#4a4636}
+body.mob:not(.obw) #fvw .fblog b{font:700 21px/1.2 'Playfair Display',Georgia,serif;color:#214a3a}

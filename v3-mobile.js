@@ -63,7 +63,7 @@
         /* a friend's passport: lift it out of the book into its own layer */
         var fv = $id("fvw"), rp = $id("rpg");
         if (fv && rp && !hooked) {
-            hooked = true; document.body.appendChild(fv); new MutationObserver(function () { skinFV(); }).observe(fv, { childList: true });
+            hooked = true; document.body.appendChild(fv); new MutationObserver(function () { skinFV(); skinFC(); }).observe(fv, { childList: true });
             var sync = function () { var on = rp.classList.contains("showf"); fv.classList.toggle("mshow", on); if (!on && fvFromMsg && fvBack) { var bn = fvBack; fvFromMsg = false; fvBack = null; setTimeout(function () { try { msgShow(bn); } catch (x) {} }, 0); } };
             new MutationObserver(sync).observe(rp, { attributes: true, attributeFilter: ["class"] }); sync();
         }
@@ -446,6 +446,22 @@
         }
         Array.prototype.forEach.call(box.querySelectorAll(".fvbody > .sec"), function (x) { if (!x.nextElementSibling) x.parentNode.removeChild(x); });
         var back = box.querySelector("#fvback"); if (back) back.innerHTML = "&#8249; " + (fvFromMsg ? "Messages" : "Friends");
+    }
+
+
+    /* a friend's country screen: coloured stamp card in place of the rough stamp, same colour as the tile on their passport */
+    function skinFC() {
+        var box = $id("fvw");
+        if (!box || !document.body.classList.contains("mob")) return;
+        var ct = box.querySelector(".fvbody > .fct"); if (!ct || !fcountry) return;
+        var n = fopen, d = FD[n]; if (!d) return;
+        var nm = (ct.querySelector("b") || {}).textContent || fcountry, sub = (ct.querySelector("span") || {}).textContent || "";
+        var iso = (CISO[fcountry] || fcountry.replace(/[^A-Za-z]/g, "").slice(0, 3)).toUpperCase(), both = false;
+        try { both = cmp(d.c).both.indexOf(fcountry) > -1; } catch (e) {}
+        var card = document.createElement("div"); card.className = "mfcard" + (nm.length > 13 ? " lg" : ""); card.style.setProperty("--c", hashPal(fcountry));
+        card.innerHTML = (both ? '<i class="chip">YOU BOTH</i>' : "") + '<small>' + esc(iso) + '</small><b>' + esc(nm) + '</b><span>' + esc(sub) + '</span>';
+        ct.parentNode.replaceChild(card, ct);
+        var vid = box.querySelector(".fvid.sm span"); if (vid && d.u) vid.textContent = "@" + d.u + " \u00b7 " + d.c.length + (d.c.length === 1 ? " country" : " countries");
     }
 
     function closeFriendSafe() { try { if (fopen) closeFriend(); } catch (e) {} fvFromMsg = false; fvBack = null; }
