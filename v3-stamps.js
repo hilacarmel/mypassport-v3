@@ -609,14 +609,45 @@
         }
     });
 
+    /* ---------- my own stories (any trip, or none) ---------- */
+    var MYS = [];
+    async function loadMine() {
+        if (!ME) return;
+        var r = await db.from("stories").select("*").eq("user_id", ME.id).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: true });
+        if (r.error) { console.warn("my stories", r.error); return; }
+        var rows = r.data || [], urls = await resolveUrls(rows, { story: true });
+        MYS = rows.map(function (rec) { return { src: urls[rec.id] || PLACEHOLDER, cap: rec.caption || "", rec: rec, grad: GRAD }; });
+        try { window.dispatchEvent(new Event("v3-mystories")); } catch (e) {}
+    }
+    function postStory(files) {
+        files = Array.prototype.slice.call(files || []); if (!files.length || !ME) return;
+        toast("Adding to your story...");
+        files.forEach(function (file, i) {
+            uploadChain = uploadChain.then(async function () {
+                try {
+                    var pid = await cloudUpload(file);
+                    var ins = await db.from("stories").insert({ user_id: ME.id, trip_id: null, storage_provider: "cloudinary", cloudinary_public_id: pid, storage_path: "cloudinary:" + pid }).select("*").single();
+                    if (ins.error || !ins.data) { try { await cloudAction({ action: "delete", publicId: pid }); } catch (x) {} throw ins.error || new Error("Could not save the story photo."); }
+                    toast(files.length > 1 ? "Story photo " + (i + 1) + " of " + files.length + " added" : "Added to your story");
+                    await loadMine();
+                } catch (err) {
+                    var m = errText(err);
+                    toast(/could not be decoded|source image|Failed to execute/i.test(m) ? "That photo format is not supported yet. Try a JPG or PNG." : "Could not add to your story: " + m);
+                }
+            });
+        });
+    }
     window.V3S = {
+        myCount: function () { return MYS.length; },
+        openMine: function () { if (MYS.length) openStoryList(MYS.slice(), "Your story", true); },
+        postStory: postStory, loadMine: loadMine,
         lightbox: function (list, i, ro) { lbOpen(list, i, ro); },
         openShared: function (pid) { return openShared(pid); },
         setMode: function (m) { ACCT_MODE = m || "selected"; try { cur.places.forEach(function (pl) { applyShare(pl, pl.shr); }); } catch (e) { console.warn(e); } },
         resolve: resolveUrls, lastError: function () { return resolveUrls.lastError; },
         ensureTrip: function (pl) { return ensureTrip(pl); },
         cloudDelete: function (pid) { return cloudAction({ action: "delete", publicId: pid }); },
-        start: function (user) { ME = user; },
+        start: function (user) { ME = user; setTimeout(function () { loadMine().catch(function (e) { console.warn(e); }); }, 1500); },
         load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }).then(function () { return loadSharing(places); }).then(function () { return loadStories(places); }).catch(function (e) { console.warn("story load failed", e); }); }
     };
 

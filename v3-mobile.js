@@ -156,6 +156,10 @@
         });
         return rows.slice(0, 6);
     }
+    function wavatar(r) {
+        var d = FD[r.n] || {}, a = '<div class="av" style="background:' + r.c + '">' + inits(r.n) + '</div>';
+        return d.stories && d.stories.length ? '<div class="ring v3st' + (d.storySeen ? " seen" : "") + '" data-v3n="' + esc(r.n) + '">' + a + '</div>' : a;
+    }
     function drawFW() {
         if (!mfw) {
             mfw = document.createElement("div"); mfw.id = "mfw";
@@ -171,7 +175,7 @@
         var h = '<div class="mk" style="margin:18px 2px 8px">WHERE YOUR FRIENDS ARE</div>';
         if (!rows.length) h += '<div class="mwempty">' + (cur.friends.length ? "Your friends have not stamped anywhere yet." : "Add friends to see where they are in the world.") + (cur.friends.length ? "" : '<button type="button" class="mwadd">Add a friend</button>') + '</div>';
         else h += rows.map(function (r) {
-            return '<button type="button" class="mwr" data-k="' + esc(r.k || "") + '"><div class="av" style="background:' + r.c + '">' + inits(r.n) + '</div><div class="t"><b>' + esc(r.n) + '</b><span>' + esc(r.t) + '</span></div>' +
+            return '<button type="button" class="mwr" data-k="' + esc(r.k || "") + '">' + wavatar(r) + '<div class="t"><b>' + esc(r.n) + '</b><span>' + esc(r.t) + '</span></div>' +
                 (r.live ? '<em class="lv"><u></u>Live now</em>' : '<em>' + esc(r.s) + '</em>') + '</button>';
         }).join("");
         mfw.innerHTML = h;
@@ -202,14 +206,17 @@
             '<button type="button" class="out" data-a="logout">Log out</button>';
     }
 
+    window.addEventListener("v3-mystories", function () { try { paint(true); } catch (e) {} });
+
     /* ---------- My Passport ---------- */
     function drawPassport() {
         var P = PROF, nm = name(), nx = null, live = {};
         try { nx = nextTrip(); } catch (e) {}
         cur.friends.forEach(function (f) { var d = FD[f[0]]; if (d && d.now && d.now.live) live[f[0]] = d.now; });
         var nat = ""; try { nat = P.nat ? natShow(P.nat) : ""; } catch (e) { nat = P.nat || ""; }
+        var myst = !!(window.V3S && V3S.myCount && V3S.myCount());
         var h = '<div class="mholder"><button type="button" class="medit" data-a="me" aria-label="Edit profile"><span>' + PEN + 'Edit</span></button>' +
-            '<div class="mrow1"><div class="mph"' + (P.photo ? ' style="background-image:url(' + esc(P.photo) + ')"' : "") + '>' + (P.photo ? "" : PERSON) + '</div>' +
+            '<div class="mrow1"><div class="mphw' + (myst ? " has" : "") + '"><div class="mph"' + (myst ? ' data-a="storyopen"' : "") + (P.photo ? ' style="background-image:url(' + esc(P.photo) + ')"' : "") + '>' + (P.photo ? "" : PERSON) + '</div><button type="button" class="mstadd" data-a="storyadd" aria-label="Add to your story">+</button></div>' +
             '<div class="mid"><div class="mk">PASSPORT HOLDER</div><div class="nm">' + esc(nm) + '</div>' +
             (P.about ? '<div class="tg">' + esc(P.about) + '</div>' : "") + (P.user ? '<div class="un">@' + esc(P.user) + '</div>' : "") +
             '<div class="mmeta"><div><div class="mk">NATIONALITY</div><div>' + (nat ? esc(nat) : "Add nationality") + '</div></div>' +
@@ -295,7 +302,9 @@
     function friendRow(f) {
         var d = FD[f[0]] || {}, w = d.now && d.now.live ? d.now : null, k = (d.c && d.c.length) || 0;
         var st = w ? '<span class="lv">In ' + esc(w.city) + ' now</span>' : '<span>' + k + (k === 1 ? " country" : " countries") + '</span>';
-        return '<div class="mfr"><div class="av' + (w ? " live" : "") + '" style="background-color:' + f[2] + '">' + inits(f[0]) + '</div>' +
+        var avh = '<div class="av' + (w ? " live" : "") + '" style="background-color:' + f[2] + '">' + inits(f[0]) + '</div>';
+        if (d.stories && d.stories.length) avh = '<div class="ring v3st' + (d.storySeen ? " seen" : "") + '" data-v3n="' + esc(f[0]) + '">' + avh + '</div>';
+        return '<div class="mfr">' + avh +
             '<button type="button" class="t" data-a="friend" data-n="' + esc(f[0]) + '"><b>' + esc(f[0]) + '</b>' + st + '</button>' +
             '<button type="button" class="mic a" data-a="friend" data-n="' + esc(f[0]) + '" aria-label="See passport"><span>' + PASSP + '</span></button>' +
             '<button type="button" class="mic b" data-a="msg" data-n="' + esc(f[0]) + '" aria-label="Message"><span>' + CHAT + '</span></button></div>';
@@ -652,6 +661,8 @@
             var db = (typeof passportDB !== "undefined") ? passportDB : window.passportDB;
             Promise.resolve(db && db.auth && db.auth.signOut ? db.auth.signOut() : 0).catch(function () {}).then(function () { location.reload(); });
         }
+        else if (act === "storyadd") { var sf = $id("mstf"); if (!sf) { sf = document.createElement("input"); sf.type = "file"; sf.id = "mstf"; sf.accept = "image/*"; sf.multiple = true; sf.hidden = true; sf.addEventListener("change", function () { var fl = sf.files; if (fl && fl.length && window.V3S) V3S.postStory(fl); sf.value = ""; }); $id("mob").appendChild(sf); } sf.click(); }
+        else if (act === "storyopen") { if (window.V3S) V3S.openMine(); }
         else if (act === "ftab") { var tt = a.getAttribute("data-t"); if (tt !== ftab) { ftab = tt; SC.msg = ""; paint(true); } }
         else if (act === "scanstart") { scStart(); }
         else if (act === "scanstop") { scStop(); SC.msg = ""; paint(true); }
@@ -683,7 +694,7 @@
     function sig() {
         var P = PROF || {};
         return JSON.stringify([tab, sub, msgOn, expOn, P.name, P.user, P.base, P.photo, P.about, P.nat, cur.visited.length, cur.places.length, cur.friends.length, (window.V3F && V3F.outgoing ? V3F.outgoing().map(function (x) { return x.username; }).join(",") : ""),
-            countries.map(function (c) { return c.name + c.trips.length + c.since + (anyShared(c) ? "s" : ""); }), UPT.length, UPT.map(function (t) { return t[0] + (t.range || ""); }),
+            countries.map(function (c) { return c.name + c.trips.length + c.since + (anyShared(c) ? "s" : ""); }), (window.V3S && V3S.myCount ? V3S.myCount() : 0), cur.friends.map(function (f) { var d = FD[f[0]]; return d && d.stories ? d.stories.length + (d.storySeen ? "s" : "") : 0; }), UPT.length, UPT.map(function (t) { return t[0] + (t.range || ""); }),
             cur.friends.map(function (f) { var d = FD[f[0]]; return f[0] + (d && d.now ? d.now.city + d.now.live : "") + (d && d.c ? d.c.length : 0); })]);
     }
 
