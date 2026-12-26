@@ -461,6 +461,7 @@
         var card = document.createElement("div"); card.className = "mfcard" + (nm.length > 13 ? " lg" : ""); card.style.setProperty("--c", hashPal(fcountry));
         card.innerHTML = (both ? '<i class="chip">YOU BOTH</i>' : "") + '<small>' + esc(iso) + '</small><b>' + esc(nm) + '</b><span>' + esc(sub) + '</span>';
         ct.parentNode.replaceChild(card, ct);
+        var av = box.querySelector(".fvid.sm .av"); if (av) { av.style.setProperty("background", col(n), "important"); av.style.setProperty("color", "#fff", "important"); }
         var vid = box.querySelector(".fvid.sm span"); if (vid && d.u) vid.textContent = "@" + d.u + " \u00b7 " + d.c.length + (d.c.length === 1 ? " country" : " countries");
     }
 
