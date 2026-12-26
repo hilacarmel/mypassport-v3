@@ -64,7 +64,7 @@
         var fv = $id("fvw"), rp = $id("rpg");
         if (fv && rp && !hooked) {
             hooked = true; document.body.appendChild(fv); new MutationObserver(function () { skinFV(); skinFC(); }).observe(fv, { childList: true });
-            var sync = function () { var on = rp.classList.contains("showf"); fv.classList.toggle("mshow", on); if (!on && fvFromMsg && fvBack) { var bn = fvBack; fvFromMsg = false; fvBack = null; setTimeout(function () { try { msgShow(bn); } catch (x) {} }, 0); } };
+            var sync = function () { var on = rp.classList.contains("showf"); fv.classList.toggle("mshow", on); if (!on && window.__xback) { window.__xback = false; setTimeout(function () { try { expShow(); } catch (x) {} }, 0); } if (!on && fvFromMsg && fvBack) { var bn = fvBack; fvFromMsg = false; fvBack = null; setTimeout(function () { try { msgShow(bn); } catch (x) {} }, 0); } };
             new MutationObserver(sync).observe(rp, { attributes: true, attributeFilter: ["class"] }); sync();
         }
 
@@ -186,6 +186,7 @@
 
     function inits(n) { return esc(inis(n)); }
     function col(n) { var f = cur.friends.filter(function (x) { return x[0] === n; })[0]; return f ? f[2] : "#5f8a74"; }
+    window.V3MobPal = function (s) { return hashPal(s); };
     function hashPal(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return PAL[h % PAL.length]; }
     function name() { return ((PROF.name || "My account") + "").trim() || "My account"; }
     function ini2(n) { var p = n.split(/\s+/).filter(Boolean); return ((p[0] || "?").charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : (p[0] || "").charAt(1))).toUpperCase(); }
@@ -466,7 +467,7 @@
         var vid = box.querySelector(".fvid.sm span"); if (vid && d.u) vid.textContent = "@" + d.u + " \u00b7 " + d.c.length + (d.c.length === 1 ? " country" : " countries");
     }
 
-    function closeFriendSafe() { try { if (fopen) closeFriend(); } catch (e) {} fvFromMsg = false; fvBack = null; }
+    function closeFriendSafe() { window.__xback = false; try { if (fopen) closeFriend(); } catch (e) {} fvFromMsg = false; fvBack = null; }
     function menu(on) { var m = $id("mmenu"), d = root && root.querySelector(".mdim"); if (m) m.classList.toggle("on", !!on); if (d) d.classList.toggle("on", !!on); }
 
 

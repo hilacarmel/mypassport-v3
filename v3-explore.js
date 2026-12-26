@@ -18,7 +18,7 @@
     function strangerCard(q) {
         TRV[q.n] = q;
         var pend = SWREQ[q.n] || (window.V3F && V3F.pendingTo && V3F.pendingTo(q.u));
-        return '<div class="xt"><span class="xav" style="background:' + q.col + '">' + esc(inis(q.n)) + '</span><div class="xm"><b>' + esc(q.n) + '</b><i>@' + esc(q.u) + '</i>' +
+        return '<div class="xt" data-n="' + esc(q.n) + '"><span class="xav" style="background:' + q.col + '">' + esc(inis(q.n)) + '</span><div class="xm"><b>' + esc(q.n) + '</b><i>@' + esc(q.u) + '</i>' +
             '<div class="xs">' + (q.when ? 'Stamped here \u00b7 ' + esc(q.when) : 'Been here') + '</div>' +
             '<div class="xc">' + q.cnt + (q.cnt === 1 ? ' country' : ' countries') + ' stamped</div></div>' +
             '<div class="xbtns">' + (pend ? '<button type="button" class="xreq done" disabled>Requested \u2713</button>' : '<button type="button" class="xreq" data-n="' + esc(q.n) + '">Request swap</button>') + '</div></div>';
@@ -81,6 +81,84 @@
         PROF.pub = want; XC = {};
         renderExp();
         toast(want ? "You now appear to travelers who share your places." : "You are hidden from Explore.");
+    }, true);
+
+
+    /* ---------- a stranger's passport (phone): real, from lookup_passport and get_shared_passport ---------- */
+    var SPS = {}, SPL = {}, SPALL = {};
+    function dedupe(a) { var o = [], seen = {}; a.forEach(function (x) { if (x && !seen[x]) { seen[x] = 1; o.push(x); } }); return o; }
+    async function loadStranger(q) {
+        SPL[q.u] = 1;
+        try {
+            var r = await db.rpc("lookup_passport", { requested_username: q.u });
+            if (r.error) throw r.error;
+            var st = r.data && r.data.status;
+            if (st === "available") {
+                var g = await db.rpc("get_shared_passport", { requested_username: q.u });
+                if (g.error) throw g.error;
+                var d = g.data || {}, hidden = d.status !== "available" || (d.sharing && d.sharing.stamps === false);
+                SPS[q.u] = hidden ? { priv: true } : { priv: false, c: dedupe((d.stamps || []).map(function (x) { return x.country_name; })), cover: d.cover_color || null };
+            } else if (st === "private") SPS[q.u] = { priv: true };
+            else SPS[q.u] = { err: "That passport could not be found." };
+        } catch (e) { console.warn("stranger", e); SPS[q.u] = { err: "Could not load this passport right now." }; }
+        SPL[q.u] = 0;
+        try { if (fstr && fstr.u === q.u && fopen === q.n) renderFV(); } catch (e) {}
+    }
+    function pendingTo(q) { return !!(SWREQ[q.n] || (window.V3F && V3F.pendingTo && V3F.pendingTo(q.u))); }
+    function drawStranger() {
+        var q = fstr, S = SPS[q.u], pre = q.n.split(" ")[0], both = [], h;
+        if (!S && !SPL[q.u]) loadStranger(q);
+        var pend = pendingTo(q);
+        var sw = '<button type="button" class="sxsw' + (pend ? " done" : "") + '" data-a="xsw"' + (pend || !S || S.err ? " disabled" : "") + '>' + (pend ? "Requested \u2713" : "Swap passports") + '</button>';
+        var cover = "#2d5f4a"; try { if (S && S.cover) cover = covShades(S.cover.charAt(0) === "#" ? S.cover : "#" + S.cover)[2] || cover; } catch (e) {}
+        h = '<div class="fvh"><button class="fvback" id="fvback" tabindex="-1">&#8249; Explore</button>' + sw + '</div>';
+        h += '<div class="sxid" style="background:' + cover + '"><div class="av" style="background:' + q.col + '">' + esc(inis(q.n)) + '</div><div><b>' + esc(q.n) + '</b><span>@' + esc(q.u) + ' &middot; ' + (q.cnt || 0) + ((q.cnt || 0) === 1 ? " country" : " countries") + '</span></div></div>';
+        if (!S) h += '<div class="sxmsg">Loading&hellip;</div>';
+        else if (S.err) h += '<div class="sxmsg">' + esc(S.err) + '</div>';
+        else if (S.priv) h += '<div class="sxpriv"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7a6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><b>' + esc(pre) + '&rsquo;s passport is private</b><p>Swap passports to see their stamps. They&rsquo;ll see yours too, once they accept.</p>' +
+            '<button type="button" class="sxbig' + (pend ? " done" : "") + '" data-a="xsw"' + (pend ? " disabled" : "") + '>' + (pend ? "Requested \u2713" : "Swap passports") + '</button></div>';
+        else {
+            try { both = cmp(S.c).both; } catch (e) {}
+            var list = S.c, show = SPALL[q.u] ? list : list.slice(0, 9);
+            h += '<div class="sxban"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a6228" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div>' + (both.length ? 'You have <b>' + both.length + (both.length === 1 ? ' country' : ' countries') + '</b> in common' : 'No countries in common yet') + '</div></div>';
+            h += '<div class="mfvh"><b>' + esc(pre) + '&rsquo;s stamps</b><span>Public</span></div>';
+            if (!list.length) h += '<div class="sxmsg">' + esc(pre) + ' has no stamps yet.</div>';
+            else {
+                h += '<div class="mgrid">' + show.map(function (x) {
+                    var iso = (CISO[x] || x.slice(0, 3)).toUpperCase();
+                    return '<div class="mst" style="--c:' + (window.V3MobPal ? V3MobPal(x) : "#214a3a") + '"><small>' + esc(iso) + '</small><b>' + esc(shortC(x)) + '</b>' + (both.indexOf(x) > -1 ? '<span class="both">YOU BOTH</span>' : "") + '</div>';
+                }).join("") + '</div>';
+                if (list.length > 9) h += '<button type="button" class="mfvmore" data-a="xmore">' + (SPALL[q.u] ? "Show fewer" : "+ " + (list.length - 9) + " more countries") + '</button>';
+            }
+        }
+        $id2("fvw").innerHTML = h; $id2("rpg").classList.add("showf");
+    }
+    function $id2(i) { return document.getElementById(i); }
+    var _rfv = renderFV;
+    renderFV = function () {
+        if (fstr && fstr.n === fopen && document.body.classList.contains("mob")) { drawStranger(); return; }
+        return _rfv.apply(this, arguments);
+    };
+    function openStranger(n) {
+        var q = TRV[n]; if (!q || q.fr) return;
+        try { closeGC(); } catch (e) {} try { expHide(); } catch (e) {}
+        window.__xback = true; fstr = q; fopen = n; fcountry = null; ftrip = null; renderFV();
+    }
+    addEventListener("click", function (e) {
+        if (!document.body.classList.contains("mob")) return;
+        var t = e.target; if (!t || !t.closest) return;
+        var sw = t.closest("#fvw [data-a=xsw]");
+        if (sw && fstr) {
+            e.stopPropagation(); e.preventDefault();
+            if (sw.disabled || !window.V3F) return;
+            var q = fstr; sw.disabled = true;
+            V3F.requestSwap(q.u, q.n).then(function () { SWREQ[q.n] = 1; if (fstr === q) renderFV(); }).catch(function (err) { sw.disabled = false; toast("Could not send the request: " + errText(err)); });
+            return;
+        }
+        var mo = t.closest("#fvw [data-a=xmore]");
+        if (mo && fstr) { e.stopPropagation(); e.preventDefault(); SPALL[fstr.u] = !SPALL[fstr.u]; renderFV(); return; }
+        var xt = t.closest(".xt");
+        if (xt && !t.closest("button")) { var nm = xt.getAttribute("data-n"); if (nm && TRV[nm] && !TRV[nm].fr) { e.stopPropagation(); e.preventDefault(); openStranger(nm); } }
     }, true);
 
     window.V3E = {
