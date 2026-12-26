@@ -112,11 +112,13 @@
         var pend = pendingTo(q);
         var sw = '<button type="button" class="sxsw' + (pend ? " done" : "") + '" data-a="xsw"' + (pend || !S || S.err ? " disabled" : "") + '>' + (pend ? "Requested \u2713" : "Swap passports") + '</button>';
         var cover = "#2d5f4a"; try { if (S && S.cover) cover = covShades(S.cover.charAt(0) === "#" ? S.cover : "#" + S.cover)[2] || cover; } catch (e) {}
-        h = '<div class="fvh"><button class="fvback" id="fvback" tabindex="-1">&#8249; ' + (window.__xback === "friends" ? "Add friends" : "Explore") + '</button>' + sw + '</div>';
-        h += '<div class="sxid" style="background:' + cover + '"><div class="av" style="background:' + q.col + '">' + esc(inis(q.n)) + '</div><div><b>' + esc(q.n) + '</b><span>@' + esc(q.u) + ' &middot; ' + cntTxt(q, S) + '</span></div></div>';
+        var isPriv = !!(S && S.priv);
+        h = '<div class="fvh"><button class="fvback" id="fvback" tabindex="-1">&#8249; ' + (window.__xback === "friends" ? "Add friends" : "Explore") + '</button>' + (isPriv ? "" : sw) + '</div>';
+        if (!isPriv) h += '<div class="sxid" style="background:' + cover + '"><div class="av" style="background:' + q.col + '">' + esc(inis(q.n)) + '</div><div><b>' + esc(q.n) + '</b><span>@' + esc(q.u) + ' &middot; ' + cntTxt(q, S) + '</span></div></div>';
         if (!S) h += '<div class="sxmsg">Loading&hellip;</div>';
         else if (S.err) h += '<div class="sxmsg">' + esc(S.err) + '</div>';
-        else if (S.priv) h += '<div class="sxpriv"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7a6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><b>' + esc(pre) + '&rsquo;s passport is private</b><p>Swap passports to see their stamps. They&rsquo;ll see yours too, once they accept.</p>' +
+        else if (S.priv) h += '<div class="sxcov"><div class="sxbk"><i></i><small>PASSPORT</small><span class="sxem"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#d1a444" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>' + esc(q.n) + '</b><em>@' + esc(q.u) + '</em></div></div>' +
+            '<div class="sxpriv"><b>' + esc(pre) + '&rsquo;s passport is private</b><p>Swap passports to see their stamps. They&rsquo;ll see yours too, once they accept.</p>' +
             '<button type="button" class="sxbig' + (pend ? " done" : "") + '" data-a="xsw"' + (pend ? " disabled" : "") + '>' + (pend ? "Requested \u2713" : "Swap passports") + '</button></div>';
         else {
             try { both = cmp(S.c).both; } catch (e) {}
