@@ -411,3 +411,35 @@ body.mob:not(.obw) #fvw .sxem{width:68px;height:68px;border-radius:34px;border:1
 body.mob:not(.obw) #fvw .sxbk b{font:700 24px/1.1 'Playfair Display',Georgia,serif;color:#f5ecc9;word-break:break-word}
 body.mob:not(.obw) #fvw .sxbk em{font:400 12.5px Inter,sans-serif;font-style:normal;color:#e9d9a6;opacity:.85}
 body.mob:not(.obw) #fvw .sxpriv{border:0;background:none;padding:16px 8px 8px;gap:8px}
+
+/* ---- Finish setting up ---- */
+#mob .msetpill{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;border:1px solid #e6d9a8;background:#fbf4dc;border-radius:20px;padding:0 14px;margin:0 0 12px;font:600 13px Inter,sans-serif;color:#5c4a1c;cursor:pointer;text-align:left}
+#mob .msetpill i{width:8px;height:8px;border-radius:4px;background:#c2566b;flex:none}
+#mob .msetpill span{flex:1}
+#mob .msetpill b{font-size:12px;color:#214a3a}
+#mob .msetpill u{text-decoration:none;color:#9a917a;font-size:18px;line-height:1}
+#msetup{display:none}
+body.mob:not(.obw) #msetup.on{display:block;position:absolute;inset:0;z-index:40;pointer-events:auto}
+#msetup .msdim{position:absolute;inset:0;background:rgba(31,42,36,.45)}
+#msetup .msdlg{position:absolute;left:16px;right:16px;top:72px;background:#fff;border-radius:22px;box-shadow:0 20px 50px rgba(31,42,36,.35);padding:18px 18px 10px;display:flex;flex-direction:column;gap:10px;max-height:calc(100% - 100px);overflow-y:auto}
+#msetup .msh{display:flex;justify-content:space-between;align-items:flex-start}
+#msetup .mk{font-size:10px;font-weight:600;letter-spacing:.14em;color:#7a6228}
+#msetup h2{margin:2px 0 0;font:700 24px/1.15 'Playfair Display',serif;color:#214a3a}
+#msetup .msx{width:44px;height:44px;margin:-8px -10px 0 0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#msetup .msban{display:flex;align-items:center;gap:12px;border-radius:14px;background:#fbf4dc;border:1px solid #e6d9a8;padding:10px 12px}
+#msetup .msban .st{width:40px;height:40px;border-radius:20px;background:#c9a84e;display:flex;align-items:center;justify-content:center;flex:none}
+#msetup .msban b{display:block;font-size:13px;font-weight:700;color:#5c4a1c}
+#msetup .msban span:not(.st){font-size:12px;color:#7a6228}
+#msetup .msbar{display:flex;align-items:center;gap:12px}
+#msetup .msbar>div{flex:1;height:8px;border-radius:4px;background:#f3eedd;overflow:hidden}
+#msetup .msbar i{display:block;height:100%;background:#c9a84e;border-radius:4px}
+#msetup .msbar b{font-size:12px;color:#214a3a}
+#msetup .msl{display:flex;flex-direction:column}
+#msetup .msrow{display:flex;align-items:center;gap:12px;min-height:50px;border:0;border-top:1px solid #efe9d9;background:none;padding:0;text-align:left;font-family:inherit;cursor:pointer;color:inherit}
+#msetup .msrow .ck{width:22px;height:22px;border-radius:11px;flex:none;box-sizing:border-box;border:1.5px solid #b8923a;display:flex;align-items:center;justify-content:center}
+#msetup .msrow.dn .ck{background:#2f6a53;border-color:#2f6a53}
+#msetup .msrow .tx{flex:1;min-width:0}
+#msetup .msrow b{display:block;font-size:14px;font-weight:600;color:#1f2a24}
+#msetup .msrow.dn b{color:#6b6350}
+#msetup .msrow em{display:block;font-style:normal;font-size:12px;color:#6b6350}
+#msetup .mslater{min-height:44px;border:0;background:transparent;font:700 13px Inter,sans-serif;color:#6b6350;text-decoration:underline;cursor:pointer}

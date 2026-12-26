@@ -244,7 +244,52 @@
         /* swap card */
         var qr = ""; try { qr = qrSvg(48); } catch (e) {}
         h += '<div class="mswap"><div class="q" aria-hidden="true">' + qr + '</div><div class="tx"><div class="k">SWAP PASSPORTS</div><div>Meet a traveler? Add them by username.</div></div><button type="button" data-a="friends">Add</button></div>';
+        var stp = setupSteps(), sdone = stp.filter(function (x) { return x.done; }).length;
+        if (sdone < stp.length) h = '<button type="button" class="msetpill" data-a="setupopen"><i></i><span>Finish setting up</span><b>' + sdone + ' of ' + stp.length + '</b><u aria-hidden="true">&#8250;</u></button>' + h;
         $id("mS-passport").innerHTML = h;
+        drawSetup(stp, sdone, nxm);
+    }
+
+    /* ---------- Finish setting up ---------- */
+    var CHK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+    var CHV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9a917a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+    function setupKey() { return "v3setup_" + (PROF && PROF.user || name()); }
+    function setupSteps() {
+        var nc = cur.visited.length, up = 0; try { up = UPT.length; } catch (e) {}
+        return [
+            { id: "acct", done: true, t: "Create your account", s: "Done" },
+            { id: "stamps", done: nc > 0, t: "Add your first stamps", s: nc > 0 ? nc + (nc === 1 ? " place added" : " places added") : "Add a country you have visited" },
+            { id: "photo", done: !!(PROF && PROF.photo), t: "Add a profile photo", s: "So friends recognise you" },
+            { id: "trip", done: up > 0, t: "Plan your first trip", s: "Search any country or city" },
+            { id: "friend", done: cur.friends.length > 0, t: "Add your first friend", s: "Swap passports or find them by username" }
+        ];
+    }
+    function drawSetup(stp, sdone, nxm) {
+        var el = $id("msetup");
+        if (!el) { el = document.createElement("div"); el.id = "msetup"; $id("mob").appendChild(el); }
+        if (sdone >= stp.length) { el.innerHTML = ""; el.className = ""; return; }
+        var first = ""; try { first = (name() || "").split(" ")[0]; } catch (e) {}
+        var rows = stp.map(function (x) {
+            return '<button type="button" class="msrow' + (x.done ? " dn" : "") + '" data-a="setupgo" data-s="' + x.id + '"' + (x.done ? " disabled" : "") + '><span class="ck">' + (x.done ? CHK : "") + '</span><span class="tx"><b>' + esc(x.t) + '</b><em>' + esc(x.s) + '</em></span>' + (x.done ? "" : CHV) + '</button>';
+        }).join("");
+        el.innerHTML = '<div class="msdim" data-a="setupclose"></div><div class="msdlg" role="dialog" aria-label="Finish setting up">' +
+            '<div class="msh"><div><div class="mk">WELCOME' + (first ? ", " + esc(first.toUpperCase()) : "") + '</div><h2>Finish setting up</h2></div><button type="button" class="msx" data-a="setupclose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+            '<div class="msban"><span class="st"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.4 4.1 1.2 6L12 16.4 6.6 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span><div><b>Finish all ' + stp.length + ' to complete your passport</b>' + (nxm ? '<span>Next badge: ' + esc(nxm[1]) + '</span>' : "") + '</div></div>' +
+            '<div class="msbar"><div><i style="width:' + Math.round(sdone / stp.length * 100) + '%"></i></div><b>' + sdone + ' of ' + stp.length + '</b></div>' +
+            '<div class="msl">' + rows + '</div><button type="button" class="mslater" data-a="setupclose">Maybe later</button></div>';
+        el.className = SETUP_OPEN ? "on" : "";
+    }
+    var SETUP_OPEN = false, SETUP_SEEN = false;
+    function setupOpen(v) {
+        SETUP_OPEN = v; var el = $id("msetup"); if (el) el.className = v ? "on" : "";
+        if (!v) { try { localStorage.setItem(setupKey(), "1"); } catch (e) {} }
+    }
+    function setupAuto() {
+        if (SETUP_SEEN || tab !== "passport" || sub) return;
+        if (!PROF || !(PROF.user || PROF.name)) return;
+        SETUP_SEEN = true;
+        var seen = false; try { seen = !!localStorage.getItem(setupKey()); } catch (e) {}
+        if (!seen) setTimeout(function () { var stp = setupSteps(); if (stp.some(function (x) { return !x.done; })) setupOpen(true); }, 900);
     }
 
     function friendRow(f) {
@@ -541,6 +586,15 @@
             var db = (typeof passportDB !== "undefined") ? passportDB : window.passportDB;
             Promise.resolve(db && db.auth && db.auth.signOut ? db.auth.signOut() : 0).catch(function () {}).then(function () { location.reload(); });
         }
+        else if (act === "setupopen") { setupOpen(true); }
+        else if (act === "setupclose") { setupOpen(false); }
+        else if (act === "setupgo") {
+            var si = a.getAttribute("data-s"); setupOpen(false);
+            if (si === "photo") openProfile();
+            else if (si === "friend") { sub = "friends"; tab = "passport"; paint(true); }
+            else if (si === "trip") { openAdd(); try { addMode = "plan"; drawAdd(); } catch (x) {} }
+            else openAdd();
+        }
         else if (act === "gotostamps") { openTab("stamps"); }
         else if (act === "friends") { sub = "friends"; tab = "passport"; paint(true); var sc = $id("mS-friends"); if (sc) sc.scrollTop = 0; }
         else if (act === "back") { sub = null; paint(true); }
@@ -574,7 +628,7 @@
             if (!(ae && root.contains(ae) && ae.tagName === "INPUT" && !force)) {
                 var ids = ["mS-passport", "mS-stamps", "mS-friends", "mS-security"], keep = {};
                 ids.forEach(function (id) { var el = $id(id); keep[id] = el ? el.scrollTop : 0; });
-                drawHeader(); drawPassport(); drawStamps(); drawFriends(); drawSecurity();
+                drawHeader(); drawPassport(); drawStamps(); drawFriends(); drawSecurity(); setupAuto();
                 ids.forEach(function (id) { var el = $id(id); if (el) el.scrollTop = keep[id]; });
             }
         }
