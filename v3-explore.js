@@ -105,14 +105,15 @@
         try { if (fstr && fstr.u === q.u && fopen === q.n) renderFV(); } catch (e) {}
     }
     function pendingTo(q) { return !!(SWREQ[q.n] || (window.V3F && V3F.pendingTo && V3F.pendingTo(q.u))); }
+    function cntTxt(q, S) { var n = q.cnt || (S && S.c ? S.c.length : 0); return n ? n + (n === 1 ? " country" : " countries") : (S && S.priv ? "Private passport" : ""); }
     function drawStranger() {
         var q = fstr, S = SPS[q.u], pre = q.n.split(" ")[0], both = [], h;
         if (!S && !SPL[q.u]) loadStranger(q);
         var pend = pendingTo(q);
         var sw = '<button type="button" class="sxsw' + (pend ? " done" : "") + '" data-a="xsw"' + (pend || !S || S.err ? " disabled" : "") + '>' + (pend ? "Requested \u2713" : "Swap passports") + '</button>';
         var cover = "#2d5f4a"; try { if (S && S.cover) cover = covShades(S.cover.charAt(0) === "#" ? S.cover : "#" + S.cover)[2] || cover; } catch (e) {}
-        h = '<div class="fvh"><button class="fvback" id="fvback" tabindex="-1">&#8249; Explore</button>' + sw + '</div>';
-        h += '<div class="sxid" style="background:' + cover + '"><div class="av" style="background:' + q.col + '">' + esc(inis(q.n)) + '</div><div><b>' + esc(q.n) + '</b><span>@' + esc(q.u) + ' &middot; ' + (q.cnt || 0) + ((q.cnt || 0) === 1 ? " country" : " countries") + '</span></div></div>';
+        h = '<div class="fvh"><button class="fvback" id="fvback" tabindex="-1">&#8249; ' + (window.__xback === "friends" ? "Add friends" : "Explore") + '</button>' + sw + '</div>';
+        h += '<div class="sxid" style="background:' + cover + '"><div class="av" style="background:' + q.col + '">' + esc(inis(q.n)) + '</div><div><b>' + esc(q.n) + '</b><span>@' + esc(q.u) + ' &middot; ' + cntTxt(q, S) + '</span></div></div>';
         if (!S) h += '<div class="sxmsg">Loading&hellip;</div>';
         else if (S.err) h += '<div class="sxmsg">' + esc(S.err) + '</div>';
         else if (S.priv) h += '<div class="sxpriv"><i><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7a6228" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><b>' + esc(pre) + '&rsquo;s passport is private</b><p>Swap passports to see their stamps. They&rsquo;ll see yours too, once they accept.</p>' +
@@ -139,11 +140,13 @@
         if (fstr && fstr.n === fopen && document.body.classList.contains("mob")) { drawStranger(); return; }
         return _rfv.apply(this, arguments);
     };
-    function openStranger(n) {
-        var q = TRV[n]; if (!q || q.fr) return;
+    function openStranger(n, qq, from) {
+        var q = qq || TRV[n]; if (!q || q.fr) return;
         try { closeGC(); } catch (e) {} try { expHide(); } catch (e) {}
-        window.__xback = true; fstr = q; fopen = n; fcountry = null; ftrip = null; renderFV();
+        q.cnt = q.cnt || 0; if (!q.c) q.c = []; if (!q.style) q.style = [];
+        window.__xback = from || true; fstr = q; fopen = q.n; fcountry = null; ftrip = null; renderFV();
     }
+    window.V3X = { open: function (q, from) { if (q) openStranger(q.n, q, from || "friends"); } };
     addEventListener("click", function (e) {
         if (!document.body.classList.contains("mob")) return;
         var t = e.target; if (!t || !t.closest) return;

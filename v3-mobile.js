@@ -64,7 +64,7 @@
         var fv = $id("fvw"), rp = $id("rpg");
         if (fv && rp && !hooked) {
             hooked = true; document.body.appendChild(fv); new MutationObserver(function () { skinFV(); skinFC(); }).observe(fv, { childList: true });
-            var sync = function () { var on = rp.classList.contains("showf"); fv.classList.toggle("mshow", on); if (!on && window.__xback) { window.__xback = false; setTimeout(function () { try { expShow(); } catch (x) {} }, 0); } if (!on && fvFromMsg && fvBack) { var bn = fvBack; fvFromMsg = false; fvBack = null; setTimeout(function () { try { msgShow(bn); } catch (x) {} }, 0); } };
+            var sync = function () { var on = rp.classList.contains("showf"); fv.classList.toggle("mshow", on); if (!on && window.__xback) { var xb = window.__xback; window.__xback = false; setTimeout(function () { try { if (xb === "friends") { tab = "passport"; sub = "friends"; paint(true); } else expShow(); } catch (x) {} }, 0); } if (!on && fvFromMsg && fvBack) { var bn = fvBack; fvFromMsg = false; fvBack = null; setTimeout(function () { try { msgShow(bn); } catch (x) {} }, 0); } };
             new MutationObserver(sync).observe(rp, { attributes: true, attributeFilter: ["class"] }); sync();
         }
 
@@ -495,7 +495,7 @@
         if (f.connection_status === "accepted") act = '<em>Friends &#10003;</em>';
         else if (f.connection_status === "pending") act = '<em>Requested &#10003;</em><button type="button" class="mlcancel" data-u="' + esc(f.username) + '">Cancel</button>';
         else act = '<button type="button" class="mlswap" data-u="' + esc(f.username) + '" data-n="' + esc(nm) + '">Send request</button>';
-        lookRender('<div class="mlr"><div class="av" style="background:' + hashPal(f.username) + '">' + esc(inis(nm)) + '</div><div class="t"><b>' + esc(nm) + '</b><span>@' + esc(f.username) + '</span></div>' + act + '</div>');
+        lookRender('<div class="mlr" data-op="' + esc(f.username) + '" data-opn="' + esc(nm) + '" data-opf="' + (f.connection_status === "accepted" ? "1" : "") + '"><div class="av" style="background:' + hashPal(f.username) + '">' + esc(inis(nm)) + '</div><div class="t"><b>' + esc(nm) + '</b><span>@' + esc(f.username) + '</span></div>' + act + '</div>');
     }
     document.addEventListener("input", function (e) { if (e.target && e.target.id === "mfu") onLookupInput(e); });
     document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && e.target.id === "mfu") { e.preventDefault(); var b = document.querySelector("#mfres .mlswap"); if (b && !b.disabled) b.click(); } });
@@ -513,6 +513,13 @@
         if (cb) {
             var cu = cb.getAttribute("data-u"); cb.disabled = true; cb.textContent = "Cancelling...";
             if (window.V3F && V3F.cancelRequest) { Promise.resolve(V3F.cancelRequest(cu)).then(function () { mlv++; lookupUser(cu, mlv); paint(true); }).catch(function (x) { cb.disabled = false; cb.textContent = "Cancel"; try { showToast((x && x.message) || "Something went wrong."); } catch (y) {} }); }
+            return;
+        }
+        var ml = e.target.closest(".mlr[data-op]");
+        if (ml && !e.target.closest("button")) {
+            var on_ = ml.getAttribute("data-opn"), ou_ = ml.getAttribute("data-op");
+            if (ml.getAttribute("data-opf") && FD[on_]) { try { openFriend(on_); } catch (x) { console.warn(x); } }
+            else if (window.V3X && V3X.open) V3X.open({ n: on_, u: ou_, col: hashPal(ou_) }, "friends");
             return;
         }
         var sb = e.target.closest(".mlswap");

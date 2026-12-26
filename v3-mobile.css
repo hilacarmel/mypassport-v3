@@ -399,3 +399,4 @@ body.mob:not(.obw) #fvw .sxpriv b{font:700 22px 'Playfair Display',Georgia,serif
 body.mob:not(.obw) #fvw .sxpriv p{margin:0;font:400 14px/1.45 Inter,sans-serif;color:#4a4636}
 body.mob:not(.obw) #fvw .sxbig{height:44px;padding:0 24px;margin-top:4px;border:0;border-radius:22px;background:#214a3a;color:#fbf9f3;font:700 14px Inter,sans-serif;cursor:pointer}
 body.mob:not(.obw) #fvw .sxbig.done,body.mob:not(.obw) #fvw .sxbig:disabled{background:#e7e1cf;color:#6b6350}
+#mob .mlr[data-op]{cursor:pointer}
