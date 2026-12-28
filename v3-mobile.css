@@ -289,7 +289,8 @@ body.mob:not(.obw) #msg.mth .mhead b::after{content:" \203A";color:#7a6228}
 @media (max-width:700px){
  body.mob:not(.obw) .detail:has(#pcard:not([hidden])){top:var(--mhd);bottom:var(--mtab);left:0;right:0;inset:var(--mhd) 0 var(--mtab) 0;background:#fbf9f3;align-items:stretch;justify-content:stretch}
  body.mob:not(.obw) #pcard{width:100%;max-height:none;height:100%;border-radius:0;box-shadow:none;padding:0 0 24px;background:#fbf9f3;overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;display:flex;flex-direction:column}
- body.mob:not(.obw) #pcard:not([hidden]) > *{flex:none}
+ body.mob:not(.obw) #pcard[hidden]{display:none}
+body.mob:not(.obw) #pcard:not([hidden]) > *{flex:none}
  body.mob:not(.obw) #pcard > .dx,body.mob:not(.obw) #pcard > h2,body.mob:not(.obw) #pcard > .sub,body.mob:not(.obw) #pcard > .ptabs,body.mob:not(.obw) #psave,body.mob:not(.obw) #v3out,body.mob:not(.obw) #v3priv{display:none!important}
  body.mob:not(.obw) #pcard .ppan[data-p="1"],body.mob:not(.obw) #pcard .ppan[data-p="2"]{display:block!important;padding:0 20px}
  body.mob:not(.obw) #pcard .ppan[data-p="3"]{display:none!important}
