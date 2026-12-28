@@ -498,3 +498,23 @@ body.mob #cs .v3city em.lv u{width:7px;height:7px;border-radius:50%;background:#
 body.mob #cs .v3here{margin-top:6px}
 body.mob #cs .v3lv .v3lvd{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c2566b;margin-right:6px;vertical-align:1px}
 body.mob #cs .xall{display:block;margin:8px 0 0;padding:0;border:0;background:none;color:#2d5f4a;font:600 13px Inter,sans-serif;text-decoration:underline;text-underline-offset:2px}
+
+/* ---------- Explore: events posted by travelers ---------- */
+body.mob #cs .v3postbtn{display:block;width:100%;margin:8px 0 6px;padding:11px 14px;border:1px dashed #cbbf98;border-radius:12px;background:#fff;color:#2d5f4a;font:600 13.5px Inter,sans-serif;text-align:center;cursor:pointer}
+body.mob #cs .v3pf{margin:8px 0 10px;padding:14px;border:1px solid #ece6d6;border-radius:14px;background:#fff;display:flex;flex-direction:column;gap:9px}
+body.mob #cs .v3pft{font:600 13px Inter,sans-serif;color:#6b6350}
+body.mob #cs .v3pft b{color:#1f2a24}
+body.mob #cs .v3pi{width:100%;box-sizing:border-box;border:1px solid #cbbf98;border-radius:10px;padding:11px 12px;font:15px Inter,sans-serif;color:#1f2a24;background:#fbf9f3}
+body.mob #cs .v3pfr{display:flex;gap:8px}
+body.mob #cs .v3pfr label{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font:600 11px Inter,sans-serif;color:#7a6228;letter-spacing:.04em;text-transform:uppercase}
+body.mob #cs .v3pvis{display:flex;background:#f2e8c9;border-radius:99px;padding:3px}
+body.mob #cs .v3pvis button{flex:1;border:0;background:none;border-radius:99px;padding:8px 6px;font:600 13px Inter,sans-serif;color:#7a6f45}
+body.mob #cs .v3pvis button.on{background:#214a3a;color:#fff}
+body.mob #cs .v3pnote{font:12.5px Inter,sans-serif;color:#6b6350}
+body.mob #cs .v3pferr{font:600 13px Inter,sans-serif;color:#a3374f}
+body.mob #cs .v3pfb{display:flex;gap:8px}
+body.mob #cs .v3psv{flex:1;border:0;border-radius:99px;padding:12px;background:#214a3a;color:#fff;font:600 14px Inter,sans-serif}
+body.mob #cs .v3psv:disabled{opacity:.6}
+body.mob #cs .v3pcx{border:1px solid #cbbf98;background:#fff;color:#6b6350;border-radius:99px;padding:12px 18px;font:600 14px Inter,sans-serif}
+body.mob #cs .gcgo.arm{background:#a3374f;color:#fff;border-color:#a3374f}
+body.mob #cs .v3pfr .v3pi{min-width:0;max-width:100%;padding:10px 8px;font-size:14px}

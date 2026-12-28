@@ -204,6 +204,7 @@
             if (window.V3U) { V3U.start(ME); }
             if (window.V3M) V3M.start(ME);
             if (window.V3E) V3E.start(ME);
+            if (window.V3EV) V3EV.start(ME);
             if (window.V3F) V3F.start(ME);
         } else {
             // Account exists but setup was not finished: run the "make it yours" steps.
@@ -317,6 +318,7 @@
             if (window.V3S) V3S.start(ME);
             if (window.V3M) V3M.start(ME);
             if (window.V3E) V3E.start(ME);
+            if (window.V3EV) V3EV.start(ME);
             if (window.V3F) V3F.start(ME);
         };
     }
