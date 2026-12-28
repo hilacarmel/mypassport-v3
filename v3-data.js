@@ -423,6 +423,7 @@
             var tr = await db.from("trips").insert({ user_id: ME.id, destination_id: dest.id, title: pl[0], dates: pl[2], cities: city }).select().maybeSingle();
             if (tr.error) throw tr.error;
             pl.did = dest.id; pl.tid = tr.data && tr.data.id;
+            try { if (window.V3S && V3S.offerStories) setTimeout(function () { V3S.offerStories(pl); }, 600); } catch (x) {}
         } catch (e) {
             msg("Could not save to your account: " + errText(e));
         } finally { pl._saving = false; }

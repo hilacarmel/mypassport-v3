@@ -637,9 +637,90 @@
             });
         });
     }
+    /* ---------- Save a story photo to a stamp ---------- */
+    var MINEOPEN = false;
+    function svFrame() { return $id("svframe"); }
+    function closeSheet() { var o = $id("v3svsheet"); if (o) o.remove(); }
+    function mineItem() { var i = 0; try { i = svI; } catch (e) {} return MYS[i]; }
+    function ensureSaveBtn() {
+        var f = svFrame(); if (!f) return null;
+        var b = $id("v3svsave");
+        if (!b) {
+            b = document.createElement("button"); b.type = "button"; b.id = "v3svsave"; b.textContent = "Save to a stamp";
+            b.style.cssText = "position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:6;padding:10px 18px;border:0;border-radius:999px;background:rgba(255,255,255,.95);color:#214a3a;font:700 13px Inter,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3)";
+            f.appendChild(b);
+            b.addEventListener("click", function (e) { e.stopPropagation(); e.preventDefault(); openSheet(); });
+        }
+        return b;
+    }
+    function openSheet() {
+        var it = mineItem(); if (!it || !it.rec) return;
+        closeSheet();
+        try { $id("svcap").focus(); } catch (e) {}   /* pauses the story timer */
+        var o = document.createElement("div"); o.id = "v3svsheet";
+        o.style.cssText = "position:absolute;left:0;right:0;bottom:0;z-index:8;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px 20px;max-height:70%;overflow-y:auto;font-family:Inter,sans-serif;color:#1f2a24;box-shadow:0 -8px 30px rgba(0,0,0,.35)";
+        var pls = (cur.places || []).filter(function (pl) { return pl && pl.did; });
+        var rows = pls.map(function (pl, i) {
+            var sub = (pl[0] !== pl[1] ? pl[1] : "") + (pl[2] ? (pl[0] !== pl[1] ? " \u00b7 " : "") + pl[2] : "");
+            return '<button type="button" data-i="' + i + '" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:52px;padding:8px 4px;border:0;border-top:1px solid #efe9d9;background:none;text-align:left;font-family:inherit;cursor:pointer"><b style="font-size:15px">' + esc(pl[0]) + '</b>' + (sub ? '<span style="font-size:12px;color:#6b6350">' + esc(sub) + '</span>' : "") + '</button>';
+        }).join("");
+        o.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font:700 20px \'Playfair Display\',Georgia,serif;color:#214a3a">Save to a stamp</b><button type="button" data-x="1" aria-label="Close" style="border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:#214a3a;padding:4px 8px">&times;</button></div>' +
+            '<div style="font-size:12.5px;color:#6b6350;margin-bottom:6px">This keeps the photo in the stamp after the story expires.</div>' +
+            (rows || '<div style="padding:14px 0;font-size:13px;color:#6b6350;line-height:1.5">You have no stamps yet. Add the country to your stamps first, then save this photo to it.</div>');
+        o.addEventListener("click", async function (e) {
+            e.stopPropagation();
+            if (e.target.closest("[data-x]")) { closeSheet(); return; }
+            var bt = e.target.closest("[data-i]"); if (!bt) return;
+            var pl = pls[+bt.getAttribute("data-i")], item = it;
+            bt.disabled = true; bt.style.opacity = ".5";
+            try { var msg = await saveToStamp(pl, item); closeSheet(); toast(msg); }
+            catch (err) { bt.disabled = false; bt.style.opacity = ""; toast("Could not save it: " + errText(err)); }
+        });
+        svFrame().appendChild(o);
+    }
+    async function saveToStamp(pl, item) {
+        var st = ST[key(pl)]; if (!st) throw new Error("That stamp is not ready yet.");
+        var pid = item.rec.cloudinary_public_id;
+        if ((st.photosList || []).some(function (x) { return x.rec && x.rec.cloudinary_public_id === pid; })) return "Already in " + pl[0];
+        var tid = await ensureTrip(pl);
+        var row = { user_id: ME.id, trip_id: tid, storage_provider: "cloudinary", cloudinary_public_id: pid, storage_path: "cloudinary:" + pid, sort_order: (st.photosList || []).length };
+        if (item.rec.caption) row.caption = item.rec.caption;
+        var ins = await db.from("photos").insert(row).select("*").single();
+        if (ins.error || !ins.data) throw ins.error || new Error("Could not save the photo.");
+        st.photosList = st.photosList || [];
+        st.photosList.push({ src: item.src, cap: ins.data.caption || "", rec: ins.data, grad: GRAD });
+        try { redraw(); } catch (e) {}
+        return "Saved to " + pl[0];
+    }
+    (function () {
+        var sv = $id("sv"); if (!sv) return;
+        new MutationObserver(function () {
+            if (sv.hidden) { MINEOPEN = false; closeSheet(); var b = $id("v3svsave"); if (b) b.style.display = "none"; }
+        }).observe(sv, { attributes: true, attributeFilter: ["hidden"] });
+    })();
+    function offerStories(pl) {
+        var st = ST[key(pl)]; if (!st || !MYS.length) return;
+        var d = new Date(pl[2]); if (!isNaN(d) && Math.abs(Date.now() - d.getTime()) > 45 * 86400000) return;
+        var todo = MYS.filter(function (it) { return it.rec && !(st.photosList || []).some(function (x) { return x.rec && x.rec.cloudinary_public_id === it.rec.cloudinary_public_id; }); });
+        if (!todo.length) return;
+        var old = $id("v3offer"); if (old) old.remove();
+        var o = document.createElement("div"); o.id = "v3offer";
+        o.style.cssText = "position:fixed;left:16px;right:16px;bottom:96px;z-index:9999;max-width:420px;margin:0 auto;background:#fff;border:1px solid #e6d9a8;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(31,42,36,.3);font-family:Inter,sans-serif;color:#1f2a24";
+        o.innerHTML = '<div style="font-size:14px;font-weight:700;margin-bottom:2px">You have ' + todo.length + (todo.length === 1 ? " story photo" : " story photos") + ' from today</div><div style="font-size:12.5px;color:#6b6350;margin-bottom:10px">Add ' + (todo.length === 1 ? "it" : "them") + ' to ' + esc(pl[0]) + ' so ' + (todo.length === 1 ? "it stays" : "they stay") + ' after the story expires?</div><div style="display:flex;gap:8px"><button type="button" data-y="1" style="flex:1;height:40px;border:0;border-radius:20px;background:#214a3a;color:#fbf9f3;font:700 13px Inter,sans-serif;cursor:pointer">Add to stamp</button><button type="button" data-n="1" style="flex:1;height:40px;border:1.5px solid #cbbf98;border-radius:20px;background:#fff;color:#5c4a1c;font:700 13px Inter,sans-serif;cursor:pointer">Not now</button></div>';
+        o.addEventListener("click", async function (e) {
+            if (e.target.closest("[data-n]")) { o.remove(); return; }
+            if (!e.target.closest("[data-y]")) return;
+            o.remove(); var ok = 0;
+            for (var i = 0; i < todo.length; i++) { try { await saveToStamp(pl, todo[i]); ok++; } catch (err) { toast("Could not save one: " + errText(err)); } }
+            if (ok) toast("Added " + ok + (ok === 1 ? " photo" : " photos") + " to " + pl[0]);
+        });
+        document.body.appendChild(o);
+        setTimeout(function () { if (o.parentNode) o.remove(); }, 20000);
+    }
     window.V3S = {
+        offerStories: offerStories,
         myCount: function () { return MYS.length; },
-        openMine: function () { if (MYS.length) openStoryList(MYS.slice(), "Your story", true); },
+        openMine: function () { if (!MYS.length) return; openStoryList(MYS.slice(), "Your story", true); MINEOPEN = true; var b = ensureSaveBtn(); if (b) b.style.display = ""; },
         postStory: postStory, loadMine: loadMine,
         lightbox: function (list, i, ro) { lbOpen(list, i, ro); },
         openShared: function (pid) { return openShared(pid); },
