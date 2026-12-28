@@ -26,6 +26,27 @@
         if (b.y === a.y && b.m === a.m) return a.d + "-" + b.d + " " + MON[a.m];
         return a.d + " " + MON[a.m] + " - " + b.d + " " + MON[b.m];
     }
+    function evWhen(iso) { var a = pd(iso); return a ? a.d + " " + MON[a.m] + " " + a.y : ""; }
+    /* itinerary: the event becomes a regular stop on the upcoming trip for that city (created if needed) */
+    function tripFor(name, city) { return UPT.filter(function (x) { return String(x[0]).toLowerCase() === String(city).toLowerCase() && x[1] === name; })[0] || null; }
+    function addToItin(name, city, title, startsOn) {
+        if (findStop(name, city, title)) return;
+        var ref = addUpPlan(name, city, evWhen(startsOn), title);
+        if (ref && ref.stop) ref.stop.t = "";   // a normal stop, not a "Plan" card: the event card already shows it
+        syncUpLegend();
+    }
+    function findStop(name, city, title) {
+        var t = tripFor(name, city); if (!t) return null;
+        var days = (upState(t).days || []);
+        for (var i = 0; i < days.length; i++) for (var j = 0; j < days[i].stops.length; j++) {
+            if (days[i].stops[j].x === title) return { trip: t, day: days[i], stop: days[i].stops[j], time: days[i].d < 9e15 ? days[i].d : null };
+        }
+        return null;
+    }
+    function removeFromItin(name, city, title) {
+        var ref = findStop(name, city, title); if (!ref) return;
+        delUpPlan(ref); syncUpLegend();
+    }
     function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 
     async function loadEvents(name, force) {
@@ -52,7 +73,7 @@
                 going.forEach(function (gr) { if (gr.event_id !== x.id) return; if (gr.user_id === ME.id) iGo = true; else if (byId[gr.user_id] && names.indexOf(byId[gr.user_id]) < 0) names.push(byId[gr.user_id]); });
                 var poster = mine ? "Yours" : (byId[x.user_id] ? byId[x.user_id].split(" ")[0] + "\u2019s event" : "Traveler event");
                 var key = name + "|" + t;
-                DBK[key] = { id: x.id, mine: mine, going: iGo, cnt: counts[x.id] || 0, fr: names.length };
+                DBK[key] = { id: x.id, mine: mine, going: iGo, cnt: counts[x.id] || 0, fr: names.length, city: x.city, title: x.title, starts: x.starts_on };
                 if (iGo && !mine) GOING[key] = 1;
                 return [t, x.city, fmtEv(x.starts_on, x.ends_on), poster, names, mine, { evid: x.id }];
             });
@@ -80,6 +101,7 @@
             ARM.k = ""; clearTimeout(ARM.tm);
             db.from("events").delete().eq("id", d.id).then(function (r) {
                 if (r.error) { toast("Could not remove it: " + errText(r.error)); return; }
+                try { removeFromItin(cn, d.city, d.title); } catch (e3) {}
                 toast("Event removed"); loadEvents(cn, true);
             });
             return;
@@ -89,7 +111,11 @@
         var q = want ? db.from("event_going").insert({ event_id: d.id, user_id: ME.id }) : db.from("event_going").delete().eq("event_id", d.id).eq("user_id", ME.id);
         q.then(function (r) {
             if (r.error) { d.going = !want; if (d.going) GOING[key] = 1; else delete GOING[key]; d.cnt = Math.max(0, d.cnt + (want ? -1 : 1)); paint(); toast("Could not save: " + errText(r.error)); return; }
-            toast(want ? "Added to your plans" : "Removed from your plans"); loadEvents(cn, true);
+            try {
+                if (want) { addToItin(cn, d.city, d.title, d.starts); toast("Added to your " + d.city + " itinerary"); }
+                else { removeFromItin(cn, d.city, d.title); toast("Removed from your itinerary"); }
+            } catch (e3) { console.warn("itinerary", e3); toast(want ? "You\u2019re going, but it could not be added to your itinerary." : "Removed"); }
+            loadEvents(cn, true);
         });
     };
     function paint() { try { if (gcopen && gcfeat) renderGC(gcfeat); } catch (e) {} }
@@ -121,6 +147,7 @@
             var r = await db.from("events").insert({ user_id: ME.id, country_name: dbName(name), city: c, title: t, starts_on: f.s, ends_on: f.e || null, visibility: f.vis }).select("id").single();
             if (r.error) throw r.error;
             try { await db.from("event_going").insert({ event_id: r.data.id, user_id: ME.id }); } catch (e2) {}
+            try { addToItin(name, c, t, f.s); } catch (e2) { console.warn("itinerary", e2); }
             PF = { open: 0, busy: 0, err: "", f: { t: "", c: "", s: "", e: "", vis: f.vis } };
             toast("Event posted");
             await loadEvents(name, true); paint();
@@ -142,11 +169,14 @@
                 tmp.innerHTML = PF.open ? formHtml(c.n) : '<button type="button" class="v3postbtn" data-v3="post">+ Post an event for other travelers</button>';
                 sec.parentNode.insertBefore(tmp.firstChild, sec.nextSibling);
             }
+            var none = L.querySelector(".gcnone");
+            if (none && /No listings for/i.test(none.textContent)) none.innerHTML = "No events here yet. Post one so friends and other travelers can join.";
             var gn = L.querySelector(".gcnote");
             if (gn && /Sample listings/i.test(gn.textContent)) gn.innerHTML = "Posted by friends and other travelers &middot; &#9679; = your trips";
             L.querySelectorAll(".gcev .gcgo[data-k]").forEach(function (b) {
                 var k = b.getAttribute("data-k"), d = DBK[k]; if (!d) return;
                 if (d.mine && ARM.k === k) { b.textContent = "Tap again"; b.classList.add("arm"); }
+                else if (!d.mine) { b.classList.add("v3it"); b.innerHTML = d.going ? "&#10003; In itinerary" : "+ Add to itinerary"; }
                 var shown = d.fr + (d.going ? 1 : 0), more = d.cnt - shown;
                 if (d.cnt > 0 && more > 0) {
                     var box = b.parentNode.querySelector(".t"); if (!box) return;

@@ -6,7 +6,7 @@
 <meta name="claude:search" content="An interactive preview of a travel passport that opens like a physical book: the cover hinges open, the first page turns, and it settles into a two-page spread. Click the cover to open, click the left arrow to close. Built as one page with real 3D CSS, a green leather cover and cream paper, with no sparkle effects. Also called a passport opening animation prototype.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="v3-mobile.css?v=20261228d">
+<link rel="stylesheet" href="v3-mobile.css?v=20261228f">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--W:410px;--H:580px;--k:1;--green:#214a3a;--gold:#a58b50;--paper:#fbf9f3;--ink:#1f2a25;--fit:1}
@@ -1313,7 +1313,7 @@ function renderGC(c){var name=c.n,disp=name==='United States of America'?'United
  if(been.length){var ordered=been.slice().sort(function(a,b){return (lv.some(function(q){return q[5]===b[0]})?1:0)-(lv.some(function(q){return q[5]===a[0]})?1:0)});
   h+='<div class="gcrow">'+ordered.slice(0,5).map(function(f){var nowHere=FD[f[0]].now&&FD[f[0]].now.country===name,n=ftrips(f[0],name).length;return '<div class="gcf" data-n="'+esc(f[0])+'">'+avEl(f[0],f[2])+'<b>'+esc(f[0].split(' ')[0])+'</b>'+(nowHere?'<small class="nowt">&#9679; NOW</small>':'<small>'+n+(n===1?' TRIP':' TRIPS')+'</small>')+'</div>'}).join('')+'</div>'}
  else h+='<div class="gcnone">None of your friends have been here yet. Be the first to stamp it.</div>';
- var evs=(USEREV[name]||[]).concat(EV[name]||[]),mx=(places.length||UPT.some(function(x){return x[1]===name}))?2:3,ge=gcEvents(name,evs,mx);
+ var evs=(USEREV[name]||[]).concat(EV[name]||[]),mx=body.classList.contains('mob')?8:((places.length||UPT.some(function(x){return x[1]===name}))?2:3),ge=gcEvents(name,evs,mx);
  if(places.length){h+='<div class="sec" style="margin-top:12px"><span>YOUR TRIPS</span></div>'+places.slice(0,(UPT.some(function(x){return x[1]===name})||ge.chips.length)?1:2).map(function(p){return '<div class="gctr">'+esc(p[0])+'<span>'+esc(p[2])+'</span></div>'}).join('')}
  var ups=UPT.filter(function(x){return x[1]===name});
  if(ups.length){h+='<div class="sec" style="margin-top:10px"><span>UPCOMING</span></div>'+ups.map(function(t){var st=ST[key(t)],n=st?st.days.reduce(function(a,d){return a+d.stops.length},0):0;return '<div class="gctr gcup" data-i="'+UPT.indexOf(t)+'">'+esc(t[0])+'<span>'+esc(t.range||'DATES TBD')+' &middot; '+n+(n===1?' PLAN':' PLANS')+' &#8250;</span></div>'}).join('')}
@@ -1958,6 +1958,8 @@ Object.defineProperty(window.MP,'gcfeat',{get:function(){return gcfeat},set:func
 Object.defineProperty(window.MP,'EV',{get:function(){return EV},set:function(v){EV=v},enumerable:true});
 Object.defineProperty(window.MP,'GOING',{get:function(){return GOING},set:function(v){GOING=v},enumerable:true});
 Object.defineProperty(window.MP,'toggleGoing',{get:function(){return toggleGoing},set:function(v){toggleGoing=v},enumerable:true});
+Object.defineProperty(window.MP,'addUpPlan',{get:function(){return addUpPlan},set:function(v){addUpPlan=v},enumerable:true});
+Object.defineProperty(window.MP,'delUpPlan',{get:function(){return delUpPlan},set:function(v){delUpPlan=v},enumerable:true});
 Object.defineProperty(window.MP,'gcPlace',{get:function(){return gcPlace},set:function(v){gcPlace=v},enumerable:true});
 Object.defineProperty(window.MP,'gcopen',{get:function(){return gcopen},set:function(v){gcopen=v},enumerable:true});
 Object.defineProperty(window.MP,'renderExp',{get:function(){return renderExp},set:function(v){renderExp=v},enumerable:true});
@@ -2055,20 +2057,20 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="v3-friends.js?v=20261228d"></script>
-<script src="v3-stamps.js?v=20261228d"></script>
-<script src="v3-ftrips.js?v=20261228d"></script>
-<script src="v3-msgs.js?v=20261228d"></script>
-<script src="v3-itin.js?v=20261228d"></script>
-<script src="v3-explore.js?v=20261228d"></script>
-<script src="v3-cities.js?v=20261228d"></script>
-<script src="v3-events.js?v=20261228d"></script>
-<script src="v3-upcoming.js?v=20261228d"></script>
-<script src="v3-manage.js?v=20261228d"></script>
-<script src="v3-mobile.js?v=20261228d"></script>
-<script src="v3-privacy.js?v=20261228d"></script>
-<script src="v3-session.js?v=20261228d"></script>
-<script src="v3-reset.js?v=20261228d"></script>
-<script src="v3-data.js?v=20261228d"></script>
+<script src="v3-friends.js?v=20261228f"></script>
+<script src="v3-stamps.js?v=20261228f"></script>
+<script src="v3-ftrips.js?v=20261228f"></script>
+<script src="v3-msgs.js?v=20261228f"></script>
+<script src="v3-itin.js?v=20261228f"></script>
+<script src="v3-explore.js?v=20261228f"></script>
+<script src="v3-cities.js?v=20261228f"></script>
+<script src="v3-events.js?v=20261228f"></script>
+<script src="v3-upcoming.js?v=20261228f"></script>
+<script src="v3-manage.js?v=20261228f"></script>
+<script src="v3-mobile.js?v=20261228f"></script>
+<script src="v3-privacy.js?v=20261228f"></script>
+<script src="v3-session.js?v=20261228f"></script>
+<script src="v3-reset.js?v=20261228f"></script>
+<script src="v3-data.js?v=20261228f"></script>
 </body>
 </html>

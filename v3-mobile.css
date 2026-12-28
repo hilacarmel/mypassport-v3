@@ -518,3 +518,5 @@ body.mob #cs .v3psv:disabled{opacity:.6}
 body.mob #cs .v3pcx{border:1px solid #cbbf98;background:#fff;color:#6b6350;border-radius:99px;padding:12px 18px;font:600 14px Inter,sans-serif}
 body.mob #cs .gcgo.arm{background:#a3374f;color:#fff;border-color:#a3374f}
 body.mob #cs .v3pfr .v3pi{min-width:0;max-width:100%;padding:10px 8px;font-size:14px}
+body.mob #cs #gcadd{display:none!important}
+body.mob #cs .gcgo.v3it{min-width:0;padding:7px 11px;white-space:nowrap;font-size:11.5px}
