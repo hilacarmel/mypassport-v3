@@ -485,3 +485,16 @@ body.mob:not(.obw) #fvw .fvid:not(.sm)>.ring.v3st .av{box-shadow:0 0 0 2px var(-
 #mob .mslnk{display:block;width:100%;min-height:44px;margin-top:4px;border:0;background:none;font:600 13px Inter,sans-serif;color:#214a3a;text-decoration:underline;cursor:pointer}
 #mob .mslnk:disabled{opacity:.55}
 #mob .mspok{margin-top:10px;padding:10px 12px;border-radius:12px;background:#e8f1ea;color:#1f6b4a;font:700 13px Inter,sans-serif}
+
+/* ---------- Explore: cities to explore + travelers here now ---------- */
+body.mob #cs .v3cities{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+body.mob #cs .v3city{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #ece6d6;border-radius:14px;padding:12px 14px;font-family:Inter,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.mob #cs .v3city .t{flex:1;min-width:0}
+body.mob #cs .v3city .t b{display:block;font-size:15px;font-weight:600;color:#1f2a24}
+body.mob #cs .v3city .t span{display:block;font-size:12.5px;color:#6b6350;margin-top:2px}
+body.mob #cs .v3city i{font-style:normal;font-size:22px;color:#a79a6d;line-height:1}
+body.mob #cs .v3city em.lv{font-style:normal;display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#a3374f}
+body.mob #cs .v3city em.lv u{width:7px;height:7px;border-radius:50%;background:#c2566b;display:inline-block}
+body.mob #cs .v3here{margin-top:6px}
+body.mob #cs .v3lv .v3lvd{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c2566b;margin-right:6px;vertical-align:1px}
+body.mob #cs .xall{display:block;margin:8px 0 0;padding:0;border:0;background:none;color:#2d5f4a;font:600 13px Inter,sans-serif;text-decoration:underline;text-underline-offset:2px}
