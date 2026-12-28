@@ -410,7 +410,7 @@
     }
 
     /* ---------- Password & security ---------- */
-    var SEC = { loaded: false, uid: "", email: "", vis: "private", row: false, err: "", sent: "", busy: "" };
+    var SEC = { f: { cur: "", nw: "", cf: "" }, pwOpen: false, pwErr: "", pwOk: "", oauth: "", loaded: false, uid: "", email: "", vis: "private", row: false, err: "", sent: "", busy: "" };
     var VISOPT = [["private", "Private", "Only you can view your passport."], ["connections", "Friends", "Only people you have swapped passports with."], ["public", "Public", "Discoverable by other travelers."]];
     function dbc() { return (typeof passportDB !== "undefined") ? passportDB : window.passportDB; }
     function errMsg(e) { return (e && (e.message || e.details)) || "Something went wrong."; }
@@ -422,10 +422,25 @@
         var chev = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214a3a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
         var h = '<div class="msh"><button type="button" class="msb" data-a="secback">' + chev + 'Back</button><div class="mst2">Password &amp; security</div><i></i></div>';
         /* password */
-        h += '<div class="msc"><div class="mct">Password</div>' +
-            '<div class="mcs">' + (SEC.email ? 'Signed in as <b>' + esc(SEC.email) + '</b>.' : 'You are signed in.') + ' To change your password, we email you a secure link.</div>' +
-            '<button type="button" class="msbtn' + (SEC.sent ? " done" : "") + '" data-a="resetlink"' + (SEC.busy === "reset" || !SEC.email ? " disabled" : "") + '>' + (SEC.sent ? "Reset link sent \u2713 Check your email" : (SEC.busy === "reset" ? "Sending..." : "Email me a reset link")) + '</button>' +
-            (SEC.sentErr ? '<div class="mserr">' + esc(SEC.sentErr) + '</div>' : "") + '</div>';
+        h += '<div class="msc"><div class="mct">Password</div>';
+        if (SEC.loaded && SEC.oauth) {
+            h += '<div class="mcs">You sign in with ' + esc(SEC.oauth) + ', so there is no MyPassport password to change.</div>';
+        } else {
+            h += '<div class="mcs">' + (SEC.email ? 'Signed in as <b>' + esc(SEC.email) + '</b>.' : 'You are signed in.') + '</div>';
+            if (SEC.pwOk) h += '<div class="mspok">' + esc(SEC.pwOk) + '</div>';
+            if (!SEC.pwOpen) h += '<button type="button" class="msbtn" data-a="pwopen"' + (SEC.email ? "" : " disabled") + '>Change password</button>';
+            else {
+                var F = SEC.f;
+                var fld = function (id, lbl, ac, ph) { return '<label class="mspl" for="' + id + '">' + lbl + '</label><input class="mspi" id="' + id + '" type="password" autocomplete="' + ac + '" placeholder="' + ph + '" value="' + esc(F[id.slice(3)] || "") + '">'; };
+                h += '<div class="mspf">' + fld("mspcur", "Current password", "current-password", "Your current password") + fld("mspnw", "New password", "new-password", "At least 8 characters") + fld("mspcf", "Confirm new password", "new-password", "Type it again") + '</div>' +
+                    (SEC.pwErr ? '<div class="mserr">' + esc(SEC.pwErr) + '</div>' : "") +
+                    '<button type="button" class="msbtn pri" data-a="pwsave"' + (SEC.busy === "pw" ? " disabled" : "") + '>' + (SEC.busy === "pw" ? "Updating..." : "Update password") + '</button>' +
+                    '<button type="button" class="mslnk" data-a="pwcancel">Cancel</button>';
+            }
+            h += '<button type="button" class="mslnk" data-a="resetlink"' + (SEC.busy === "reset" || !SEC.email ? " disabled" : "") + '>' + (SEC.sent ? "Reset link sent \u2713 Check your email" : (SEC.busy === "reset" ? "Sending..." : "Forgot your password? Email me a reset link")) + '</button>' +
+                (SEC.sentErr ? '<div class="mserr">' + esc(SEC.sentErr) + '</div>' : "");
+        }
+        h += '</div>';
         /* privacy */
         h += '<div class="msc"><div class="mct">Privacy</div>';
         if (!SEC.loaded) h += '<div class="mcs">Loading...</div>';
@@ -451,6 +466,8 @@
         try {
             var s0 = await db.auth.getSession(), u = s0 && s0.data && s0.data.session && s0.data.session.user;
             SEC.uid = (u && u.id) || ""; SEC.email = (u && u.email) || "";
+            var ids = (u && u.identities) || []; SEC.oauth = "";
+            if (ids.length && !ids.some(function (x) { return x.provider === "email"; })) SEC.oauth = ids[0].provider === "apple" ? "Apple" : ids[0].provider === "google" ? "Google" : ids[0].provider;
             if (!SEC.uid) throw new Error("Please sign in again.");
             var r = await db.from("passport_privacy").select("visibility").eq("user_id", SEC.uid).maybeSingle();
             if (r.error) throw r.error;
@@ -462,10 +479,14 @@
         closeFriendSafe(); menu(false); try { closeGC(); } catch (e) {}
         if (msgOn) msgHide(); if (expOn) expHide();
         try { if (!$id("detail").hidden) closeDetail(); } catch (e) {}
-        tab = "passport"; sub = "security"; SEC.sent = ""; SEC.sentErr = ""; SEC.busy = ""; paint(true);
+        tab = "passport"; sub = "security"; SEC.sent = ""; SEC.sentErr = ""; SEC.busy = ""; SEC.pwOpen = false; SEC.pwErr = ""; SEC.pwOk = ""; SEC.f = { cur: "", nw: "", cf: "" }; paint(true);
         var sc = $id("mS-security"); if (sc) sc.scrollTop = 0;
         loadSec();
     }
+    document.addEventListener("input", function (e) {
+        var t = e.target; if (!t || !t.id || t.id.indexOf("msp") !== 0) return;
+        SEC.f[t.id.slice(3)] = t.value; if (SEC.pwErr) { SEC.pwErr = ""; var er = t.closest(".msc").querySelector(".mserr"); if (er) er.remove(); }
+    });
     async function secAct(act, a) {
         var db = dbc();
         if (act === "resetlink") {
@@ -476,6 +497,22 @@
                 if (r && r.error) throw r.error;
                 SEC.sent = "1";
             } catch (e) { SEC.sentErr = /rate|seconds|too many/i.test(errMsg(e)) ? "Please wait a minute before asking for another email." : "Could not send the email: " + errMsg(e); }
+            SEC.busy = ""; paint(true);
+        }
+        else if (act === "pwopen") { SEC.pwOpen = true; SEC.pwErr = ""; SEC.pwOk = ""; paint(true); }
+        else if (act === "pwcancel") { SEC.pwOpen = false; SEC.pwErr = ""; SEC.f = { cur: "", nw: "", cf: "" }; paint(true); }
+        else if (act === "pwsave") {
+            if (SEC.busy || !SEC.email) return;
+            var F = SEC.f, bad = !F.cur ? "Enter your current password." : F.nw.length < 8 ? "Your new password needs at least 8 characters." : F.nw === F.cur ? "Your new password must be different from the current one." : F.nw !== F.cf ? "The new passwords do not match." : "";
+            if (bad) { SEC.pwErr = bad; paint(true); return; }
+            SEC.busy = "pw"; SEC.pwErr = ""; paint(true);
+            try {
+                var chk = await db.auth.signInWithPassword({ email: SEC.email, password: F.cur });
+                if (chk && chk.error) throw Object.assign(new Error(/invalid|credentials/i.test(errMsg(chk.error)) ? "That is not your current password." : errMsg(chk.error)), { stop: 1 });
+                var up = await db.auth.updateUser({ password: F.nw });
+                if (up && up.error) throw up.error;
+                SEC.pwOk = "Password updated \u2713"; SEC.pwOpen = false; SEC.f = { cur: "", nw: "", cf: "" };
+            } catch (e) { SEC.pwErr = /rate|seconds|too many/i.test(errMsg(e)) ? "Too many tries. Please wait a minute and try again." : errMsg(e); }
             SEC.busy = ""; paint(true);
         }
         else if (act === "vis") {
@@ -655,7 +692,7 @@
         else if (act === "me") { menu(false); openProfile(); }
         else if (act === "security") { openSecurity(); }
         else if (act === "secback") { sub = null; paint(true); }
-        else if (/^(resetlink|vis|tglpub|tgllive|pvmore|unblock)$/.test(act)) { secAct(act, a); }
+        else if (/^(resetlink|pwopen|pwcancel|pwsave|vis|tglpub|tgllive|pvmore|unblock)$/.test(act)) { secAct(act, a); }
         else if (act === "logout") {
             menu(false);
             var db = (typeof passportDB !== "undefined") ? passportDB : window.passportDB;

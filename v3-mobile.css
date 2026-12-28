@@ -474,3 +474,14 @@ body.mob:not(.obw) #msetup.on{display:block;position:absolute;inset:0;z-index:40
 body.mob:not(.obw) #fvw .fvid:not(.sm)>.ring.v3st{width:auto;height:auto;padding:3px!important;background:#d1a444!important;margin:0}
 body.mob:not(.obw) #fvw .fvid:not(.sm)>.ring.v3st.seen{background:#d6cdb3!important}
 body.mob:not(.obw) #fvw .fvid:not(.sm)>.ring.v3st .av{box-shadow:0 0 0 2px var(--cv,#2d5f4a)!important}
+
+/* ---- change password form ---- */
+#mob .mspf{display:flex;flex-direction:column;margin-top:10px}
+#mob .mspl{font:600 12px Inter,sans-serif;color:#5c4a1c;margin:10px 0 5px}
+#mob .mspi{height:46px;box-sizing:border-box;border:1.5px solid #cbbf98;border-radius:12px;padding:0 14px;font:400 16px Inter,sans-serif;background:#fff;color:#1f2a24;width:100%}
+#mob .mspi:focus{outline:none;border-color:#2f6a53}
+#mob .msbtn.pri{background:#214a3a;color:#fbf9f3;border-color:#214a3a}
+#mob .msbtn:disabled{opacity:.55;cursor:default}
+#mob .mslnk{display:block;width:100%;min-height:44px;margin-top:4px;border:0;background:none;font:600 13px Inter,sans-serif;color:#214a3a;text-decoration:underline;cursor:pointer}
+#mob .mslnk:disabled{opacity:.55}
+#mob .mspok{margin-top:10px;padding:10px 12px;border-radius:12px;background:#e8f1ea;color:#1f6b4a;font:700 13px Inter,sans-serif}
