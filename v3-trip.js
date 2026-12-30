@@ -37,7 +37,7 @@
   function reorder(on) { tc.classList.toggle("v3reorder", on); pill.textContent = on ? "Done" : "Edit"; }
   function open() {
     var up = isUp();
-    menu.innerHTML = (up ? "" : '<button type="button" data-a="reorder">Reorder photos</button>') + '<button type="button" data-a="edit">' + (up ? "Edit plan" : "Edit trip") + '</button><button type="button" data-a="del" class="d">' + (up ? "Delete plan" : "Delete trip") + "</button>";
+    menu.innerHTML = '<button type="button" data-a="edit">' + (up ? "Edit plan" : "Edit trip") + '</button><button type="button" data-a="del" class="d">' + (up ? "Delete plan" : "Delete trip") + "</button>";
     menu.hidden = false;
   }
   document.addEventListener("click", function (e) {
@@ -46,9 +46,10 @@
     var b = t.closest("#v3editmenu button");
     if (b) {
       e.stopPropagation(); e.preventDefault(); close();
-      if (b.getAttribute("data-a") === "reorder") {
+      if (b.getAttribute("data-a") === "edit" && !isUp()) {
         var ps = tc.querySelector('.ttab[data-t="story"]'); if (ps) ps.click();
         reorder(true);
+        try { MP.showToast("Use the arrows to reorder photos. Tap Done when finished."); } catch (x) {}
         var gr = document.getElementById("pgrid"); if (gr) { try { gr.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) {} }
       } else if (b.getAttribute("data-a") === "edit") {
         var tab = tc.querySelector('.ttab[data-t="' + (isUp() ? "itin" : "blog") + '"]') || tc.querySelector(".ttab:last-child");
