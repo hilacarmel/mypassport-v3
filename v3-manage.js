@@ -34,6 +34,7 @@
         var x = L.splice(from, 1)[0]; L.splice(to, 0, x);
         persistOrder(st); drawDetail();
     }
+    window.V3M = window.V3M || {}; window.V3M.movePhoto = movePhoto;
     function decorate() {
         var st = curStamp && !curStamp.up ? ST[key(curStamp)] : null;
         if (!st || st.photosList.length < 2) return;

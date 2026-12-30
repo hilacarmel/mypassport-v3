@@ -49,7 +49,7 @@
       if (b.getAttribute("data-a") === "edit" && !isUp()) {
         var ps = tc.querySelector('.ttab[data-t="story"]'); if (ps) ps.click();
         reorder(true);
-        try { MP.showToast("Use the arrows to reorder photos. Tap Done when finished."); } catch (x) {}
+        try { MP.showToast("Tap a photo, then tap where it should go. Tap Done when finished."); } catch (x) {}
         var gr = document.getElementById("pgrid"); if (gr) { try { gr.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) {} }
       } else if (b.getAttribute("data-a") === "edit") {
         var tab = tc.querySelector('.ttab[data-t="' + (isUp() ? "itin" : "blog") + '"]') || tc.querySelector(".ttab:last-child");
@@ -130,4 +130,23 @@
     }
   }
   new MutationObserver(fix).observe(g.parentNode, { childList: true, subtree: true }); fix();
+})();
+
+
+/* Edit mode: tap a photo to pick it up, tap another spot to move it there. */
+(function () {
+  var tc = document.getElementById("tcard"); if (!tc) return;
+  var pick = -1;
+  function clear() { pick = -1; var o = tc.querySelectorAll("#pgrid .ptile.v3pick"); for (var i = 0; i < o.length; i++) o[i].classList.remove("v3pick"); }
+  window.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest || !tc.classList.contains("v3reorder")) return;
+    var tile = t.closest("#pgrid .ptile"); if (!tile) return;
+    e.stopPropagation(); e.preventDefault();
+    var i = +tile.getAttribute("data-i"); if (isNaN(i)) return;
+    if (pick < 0) { pick = i; tile.classList.add("v3pick"); return; }
+    if (pick === i) { clear(); return; }
+    var from = pick; clear();
+    try { if (window.V3M && V3M.movePhoto) V3M.movePhoto(from, i); } catch (x) { console.warn(x); }
+  }, true);
+  new MutationObserver(function () { if (!tc.classList.contains("v3reorder")) clear(); }).observe(tc, { attributes: true, attributeFilter: ["class"] });
 })();

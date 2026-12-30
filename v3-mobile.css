@@ -588,6 +588,9 @@ body.mob:not(.obw) #tcard #tp-story > .dh .lbl{display:none}
 body.mob:not(.obw) #tcard #tp-story > .dh{justify-content:flex-end;margin-bottom:8px}
 
 /* photo reorder arrows only show in "Reorder photos" mode */
-body.mob:not(.obw) #tcard:not(.v3reorder) #pgrid .v3mv{display:none!important}
+body.mob:not(.obw) #tcard #pgrid .v3mv{display:none!important}
 body.mob:not(.obw) #tcard.v3reorder #pgrid .v3mv button{width:30px!important;height:30px!important;font-size:18px!important;line-height:30px!important}
 body.mob:not(.obw) #tcard.v3reorder #v3editpill{background:#214a3a;border-color:#214a3a;color:#fff}
+body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile{cursor:pointer;animation:v3jig .5s ease-in-out infinite alternate}
+body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3pick{animation:none;transform:scale(1.05);box-shadow:0 0 0 3px #d1a444,0 10px 24px rgba(31,42,36,.3);z-index:3;position:relative}
+@keyframes v3jig{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
