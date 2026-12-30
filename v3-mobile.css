@@ -534,8 +534,9 @@ body.mob:not(.obw) #tcard .dcard.up #dstamp .v3plus,body.mob:not(.obw) #tcard.up
 
 /* ---------- trip page: Edit pill + menu; delete link only shows once Delete is chosen ---------- */
 #v3editpill,#v3editmenu{display:none}
-body.mob:not(.obw) #tcard #v3editpill{display:block;position:absolute;right:54px;top:12px;z-index:3;height:30px;padding:0 14px;border:1px solid #cbbf98;border-radius:999px;background:#fff;color:#6b5a2c;font:600 13px Inter,sans-serif;cursor:pointer}
-body.mob:not(.obw) #tcard #v3editmenu:not([hidden]){display:block;position:absolute;right:54px;top:48px;z-index:4;min-width:150px;padding:6px;border:1px solid #ece6d6;border-radius:14px;background:#fff;box-shadow:0 10px 28px rgba(31,42,36,.18)}
+body.mob:not(.obw) #tcard #v3editpill{display:block;position:absolute;right:16px;top:12px;z-index:3;height:30px;padding:0 14px;border:1px solid #cbbf98;border-radius:999px;background:#fff;color:#6b5a2c;font:600 13px Inter,sans-serif;cursor:pointer}
+body.mob:not(.obw) #tcard #v3editmenu:not([hidden]){display:block;position:absolute;right:16px;top:48px;z-index:4;min-width:150px;padding:6px;border:1px solid #ece6d6;border-radius:14px;background:#fff;box-shadow:0 10px 28px rgba(31,42,36,.18)}
 body.mob:not(.obw) #tcard #v3editmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:9px;font:500 15px Inter,sans-serif;color:#1f2a24;cursor:pointer}
 body.mob:not(.obw) #tcard #v3editmenu button.d{color:#a3374f}
 body.mob:not(.obw) #tcard #v3dmg:not(:has(#v3dgo)){display:none}
+body.mob:not(.obw) #tcard > #dx{display:none}
