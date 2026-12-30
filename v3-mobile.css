@@ -566,3 +566,23 @@ body.mob:not(.obw) #tcard.v3full textarea.blog{min-height:calc(100dvh - 380px)}
 /* blog page: the blog title field is the page title, so the header title and the BLOG label row go away */
 body.mob:not(.obw) #tcard.v3blog .dleft h2,body.mob:not(.obw) #tcard.v3blog #tp-blog .dh{display:none!important}
 body.mob:not(.obw) #tcard.v3blog #tp-blog .btitle{margin-top:4px}
+
+/* ---------- trip page (Photos tab): small ringed stamp on the left, title beside it, compact sharing ---------- */
+body.mob:not(.obw) #tcard:not(.v3full) .dleft{display:grid;grid-template-columns:92px 1fr;column-gap:16px;align-items:center;justify-items:start;text-align:left;padding:8px 20px 14px}
+body.mob:not(.obw) #tcard:not(.v3full) .tback{grid-column:1/-1;margin:0 0 6px -6px}
+body.mob:not(.obw) #tcard:not(.v3full) #dstamp{grid-column:1;grid-row:2/5;width:92px;height:92px;display:flex;align-items:center;justify-content:center;margin:0}
+body.mob:not(.obw) #tcard:not(.v3full) #dstamp > svg{width:64px;height:auto;max-height:64px}
+body.mob:not(.obw) #tcard:not(.v3full) #dstamp.v3sr::before{inset:0;border-radius:50%}
+body.mob:not(.obw) #tcard:not(.v3full) #dstamp.v3sr.on::before{box-shadow:0 0 0 2px #f4efe2,0 0 0 4px #d1a444}
+body.mob:not(.obw) #tcard:not(.v3full) #dstamp .v3plus{right:0;bottom:2px;width:24px;height:24px;font-size:16px;line-height:20px}
+body.mob:not(.obw) #tcard:not(.v3full) #dtitle{grid-column:2;margin:0;font-size:22px;line-height:1.15;text-align:left;align-self:end}
+body.mob:not(.obw) #tcard:not(.v3full) #ddate{grid-column:2;margin:3px 0 0;text-align:left}
+body.mob:not(.obw) #tcard:not(.v3full) #dglobe{grid-column:2;margin:8px 0 0;padding:5px 13px;font-size:12px;align-self:start}
+body.mob:not(.obw) #tcard:not(.v3full) .trips{display:none}
+body.mob:not(.obw) #tcard:not(.v3full) #dwent{grid-column:1/-1;justify-self:stretch;margin:12px 0 0}
+body.mob:not(.obw) #tcard:not(.v3full) .dshare{grid-column:1/-1;justify-self:stretch;margin-top:14px;padding-top:10px}
+body.mob:not(.obw) #tcard:not(.v3full) .dshare > .lbl{display:none}
+body.mob:not(.obw) #tcard:not(.v3full) .dshare .sw-note{margin-top:4px;font-size:12px;line-height:1.3}
+body.mob:not(.obw) #tcard:not(.v3full) .dright{padding-top:6px}
+body.mob:not(.obw) #tcard #tp-story > .dh .lbl{display:none}
+body.mob:not(.obw) #tcard #tp-story > .dh{justify-content:flex-end;margin-bottom:8px}

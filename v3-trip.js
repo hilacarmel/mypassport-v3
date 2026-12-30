@@ -103,3 +103,24 @@
   new MutationObserver(function () { if (tc.hidden) tc.classList.remove("v3full", "v3blog"); else sync(); }).observe(tc, { attributes: true, attributeFilter: ["hidden"] });
   sync();
 })();
+
+/* "Story" is now the stamp ring, so the tab and the share toggle for the photos say "Photos". */
+(function () {
+  var t = document.querySelector('#tcard .ttab[data-t="story"]'); if (t) t.textContent = "Photos";
+  var s = document.querySelector("#t-photos"); if (s && s.parentNode) { var sp = s.parentNode.querySelector("span"); if (sp) sp.textContent = "Photos"; }
+})();
+
+/* phone wording: the + on the stamp adds to the story */
+(function () {
+  var g = document.getElementById("pgrid"); if (!g) return;
+  function fix() {
+    if (!document.body.classList.contains("mob")) return;
+    var n = g.parentNode && g.parentNode.querySelector(".pnote,.sample.note,.note");
+    var els = g.parentNode ? g.parentNode.querySelectorAll("div,p,span") : [];
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.children.length === 0 && /Use Add to story/.test(e.textContent)) e.textContent = "Photos here stay on your trip. Tap the + on your stamp for photos that disappear after 24 hours.";
+    }
+  }
+  new MutationObserver(fix).observe(g.parentNode, { childList: true, subtree: true }); fix();
+})();
