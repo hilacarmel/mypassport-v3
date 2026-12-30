@@ -24,3 +24,38 @@
   }, true);
   sync();
 })();
+
+/* Phone trip page: "Edit" pill (top right, beside the X) with an Edit / Delete menu. The old delete link is hidden until Delete is chosen. */
+(function () {
+  var MP = window.MP; if (!MP) return;
+  var tc = document.getElementById("tcard"); if (!tc) return;
+  var pill = document.createElement("button"); pill.type = "button"; pill.id = "v3editpill"; pill.textContent = "Edit";
+  var menu = document.createElement("div"); menu.id = "v3editmenu"; menu.hidden = true;
+  tc.appendChild(pill); tc.appendChild(menu);
+  function isUp() { try { return !!(MP.curStamp && MP.curStamp.up); } catch (e) { return false; } }
+  function close() { menu.hidden = true; }
+  function open() {
+    var up = isUp();
+    menu.innerHTML = '<button type="button" data-a="edit">' + (up ? "Edit plan" : "Edit trip") + '</button><button type="button" data-a="del" class="d">' + (up ? "Delete plan" : "Delete trip") + "</button>";
+    menu.hidden = false;
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest || !document.body.classList.contains("mob")) return;
+    if (t.closest("#v3editpill")) { e.stopPropagation(); e.preventDefault(); if (menu.hidden) open(); else close(); return; }
+    var b = t.closest("#v3editmenu button");
+    if (b) {
+      e.stopPropagation(); e.preventDefault(); close();
+      if (b.getAttribute("data-a") === "edit") {
+        var tab = tc.querySelector('.ttab[data-t="' + (isUp() ? "itin" : "blog") + '"]') || tc.querySelector(".ttab:last-child");
+        if (tab) tab.click();
+        var r = tc.querySelector(".dright"); if (r) { try { r.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) {} }
+      } else {
+        var d = document.getElementById("v3dt"); if (d) d.click();
+        setTimeout(function () { var p = document.getElementById("v3dmg"); if (p) { try { p.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (x) {} } }, 50);
+      }
+      return;
+    }
+    if (!menu.hidden) close();
+  }, true);
+  new MutationObserver(close).observe(tc.querySelector("#dstamp") || tc, { childList: true });
+})();
