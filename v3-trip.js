@@ -34,18 +34,23 @@
   tc.appendChild(pill); tc.appendChild(menu);
   function isUp() { try { return !!(MP.curStamp && MP.curStamp.up); } catch (e) { return false; } }
   function close() { menu.hidden = true; }
+  function reorder(on) { tc.classList.toggle("v3reorder", on); pill.textContent = on ? "Done" : "Edit"; }
   function open() {
     var up = isUp();
-    menu.innerHTML = '<button type="button" data-a="edit">' + (up ? "Edit plan" : "Edit trip") + '</button><button type="button" data-a="del" class="d">' + (up ? "Delete plan" : "Delete trip") + "</button>";
+    menu.innerHTML = (up ? "" : '<button type="button" data-a="reorder">Reorder photos</button>') + '<button type="button" data-a="edit">' + (up ? "Edit plan" : "Edit trip") + '</button><button type="button" data-a="del" class="d">' + (up ? "Delete plan" : "Delete trip") + "</button>";
     menu.hidden = false;
   }
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t || !t.closest || !document.body.classList.contains("mob")) return;
-    if (t.closest("#v3editpill")) { e.stopPropagation(); e.preventDefault(); if (menu.hidden) open(); else close(); return; }
+    if (t.closest("#v3editpill")) { e.stopPropagation(); e.preventDefault(); if (tc.classList.contains("v3reorder")) { reorder(false); return; } if (menu.hidden) open(); else close(); return; }
     var b = t.closest("#v3editmenu button");
     if (b) {
       e.stopPropagation(); e.preventDefault(); close();
-      if (b.getAttribute("data-a") === "edit") {
+      if (b.getAttribute("data-a") === "reorder") {
+        var ps = tc.querySelector('.ttab[data-t="story"]'); if (ps) ps.click();
+        reorder(true);
+        var gr = document.getElementById("pgrid"); if (gr) { try { gr.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) {} }
+      } else if (b.getAttribute("data-a") === "edit") {
         var tab = tc.querySelector('.ttab[data-t="' + (isUp() ? "itin" : "blog") + '"]') || tc.querySelector(".ttab:last-child");
         if (tab) tab.click();
         var r = tc.querySelector(".dright"); if (r) { try { r.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) {} }
@@ -57,7 +62,8 @@
     }
     if (!menu.hidden) close();
   }, true);
-  new MutationObserver(close).observe(tc.querySelector("#dstamp") || tc, { childList: true });
+  new MutationObserver(function () { close(); }).observe(tc.querySelector("#dstamp") || tc, { childList: true });
+  new MutationObserver(function () { var on = tc.querySelector(".ttab.on"); if (on && on.getAttribute("data-t") !== "story") reorder(false); if (tc.hidden) reorder(false); }).observe(tc, { attributes: true, subtree: true, attributeFilter: ["class", "hidden"] });
 })();
 
 /* Phone country page: back button instead of the X, plus an Edit pill (Remove stamp). */

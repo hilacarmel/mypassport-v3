@@ -586,3 +586,8 @@ body.mob:not(.obw) #tcard:not(.v3full) .dshare .sw-note{margin-top:4px;font-size
 body.mob:not(.obw) #tcard:not(.v3full) .dright{padding-top:6px}
 body.mob:not(.obw) #tcard #tp-story > .dh .lbl{display:none}
 body.mob:not(.obw) #tcard #tp-story > .dh{justify-content:flex-end;margin-bottom:8px}
+
+/* photo reorder arrows only show in "Reorder photos" mode */
+body.mob:not(.obw) #tcard:not(.v3reorder) #pgrid .v3mv{display:none!important}
+body.mob:not(.obw) #tcard.v3reorder #pgrid .v3mv button{width:30px!important;height:30px!important;font-size:18px!important;line-height:30px!important}
+body.mob:not(.obw) #tcard.v3reorder #v3editpill{background:#214a3a;border-color:#214a3a;color:#fff}
