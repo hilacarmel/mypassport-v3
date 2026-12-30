@@ -562,3 +562,4 @@ body.mob:not(.obw) #tcard.v3full{min-height:calc(100dvh - 64px)}
 body.mob:not(.obw) #tcard.v3full .dleft{flex:none!important;height:auto!important}
 body.mob:not(.obw) #tcard.v3full .dright{flex:1 1 auto!important}
 body.mob:not(.obw) #tcard.v3full{grid-template-rows:auto 1fr!important;align-content:start}
+body.mob:not(.obw) #tcard.v3full textarea.blog{min-height:calc(100dvh - 380px)}

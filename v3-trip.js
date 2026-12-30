@@ -90,13 +90,13 @@
   new MutationObserver(function () { if (cc.hidden) close(); }).observe(cc, { attributes: true, attributeFilter: ["hidden"] });
 })();
 
-/* Phone trip page: the Itinerary tab is a full page (header collapses to back + title). */
+/* Phone trip page: the Itinerary and Blog tabs are full pages (header collapses to back + title). */
 (function () {
   var tc = document.getElementById("tcard"); if (!tc) return;
   var tabs = tc.querySelector(".ttabs"); if (!tabs) return;
   function sync() {
     var on = tabs.querySelector(".ttab.on");
-    tc.classList.toggle("v3full", !!on && on.getAttribute("data-t") === "itin");
+    tc.classList.toggle("v3full", !!on && (on.getAttribute("data-t") === "itin" || on.getAttribute("data-t") === "blog"));
   }
   new MutationObserver(sync).observe(tabs, { attributes: true, attributeFilter: ["class"], subtree: true });
   new MutationObserver(function () { if (tc.hidden) tc.classList.remove("v3full"); else sync(); }).observe(tc, { attributes: true, attributeFilter: ["hidden"] });
