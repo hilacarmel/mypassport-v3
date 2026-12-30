@@ -183,12 +183,13 @@
                 t.disabled = true; t.textContent = "Removing...";
                 try {
                     await purge(c.trips.slice());
-                    closeConfirm(); refreshStats(); try { renderStamps(); } catch (x) {}
+                    closeConfirm(); refreshStats(); try { renderStamps(); } catch (x) {} try { closeDetail(); } catch (x) {}
                     toast(c.name + " stamp removed.");
                 } catch (err) { t.disabled = false; t.textContent = "Remove stamp"; toast("Could not remove the stamp: " + errText(err)); }
             }
         });
     }
+    window.V3M = window.V3M || {}; window.V3M.askRemove = askRemove;
     addEventListener("click", function (e) {
         if (cf) return;
         var x = hitAt(e, ".v3sx");

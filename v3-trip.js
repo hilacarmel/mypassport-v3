@@ -59,3 +59,33 @@
   }, true);
   new MutationObserver(close).observe(tc.querySelector("#dstamp") || tc, { childList: true });
 })();
+
+/* Phone country page: back button instead of the X, plus an Edit pill (Remove stamp). */
+(function () {
+  var MP = window.MP; if (!MP) return;
+  var cc = document.getElementById("ccard"); if (!cc) return;
+  var left = cc.querySelector(".dleft"); if (!left) return;
+  var back = document.createElement("button"); back.type = "button"; back.id = "v3cback"; back.className = "tback"; back.innerHTML = "&#8249; Stamps";
+  left.insertBefore(back, left.firstChild);
+  var pill = document.createElement("button"); pill.type = "button"; pill.id = "v3ceditpill"; pill.textContent = "Edit";
+  var menu = document.createElement("div"); menu.id = "v3ceditmenu"; menu.hidden = true;
+  cc.appendChild(pill); cc.appendChild(menu);
+  function close() { menu.hidden = true; }
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest || !document.body.classList.contains("mob") || cc.hidden) return;
+    if (t.closest("#v3cback")) { e.stopPropagation(); e.preventDefault(); var x = document.getElementById("cx"); if (x) x.click(); return; }
+    if (t.closest("#v3ceditpill")) {
+      e.stopPropagation(); e.preventDefault();
+      if (menu.hidden) { menu.innerHTML = '<button type="button" data-a="rm" class="d">Remove stamp</button>'; menu.hidden = false; } else close();
+      return;
+    }
+    var b = t.closest("#v3ceditmenu button");
+    if (b) {
+      e.stopPropagation(); e.preventDefault(); close();
+      { try { var c = MP.curCountry; if (c && window.V3M) V3M.askRemove(c); } catch (x) { console.warn(x); } }
+      return;
+    }
+    if (!menu.hidden) close();
+  }, true);
+  new MutationObserver(function () { if (cc.hidden) close(); }).observe(cc, { attributes: true, attributeFilter: ["hidden"] });
+})();
