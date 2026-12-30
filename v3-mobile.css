@@ -594,3 +594,16 @@ body.mob:not(.obw) #tcard.v3reorder #v3editpill{background:#214a3a;border-color:
 body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile{cursor:pointer;animation:v3jig .5s ease-in-out infinite alternate}
 body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3pick{animation:none;transform:scale(1.05);box-shadow:0 0 0 3px #d1a444,0 10px 24px rgba(31,42,36,.3);z-index:3;position:relative}
 @keyframes v3jig{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+
+/* Edit trip: name/date fields and the picked-photo bar */
+#v3tform{display:none}
+body.mob:not(.obw) #tcard.v3reorder:not(.v3full) .dleft #dtitle,body.mob:not(.obw) #tcard.v3reorder:not(.v3full) .dleft #ddate{display:none}
+body.mob:not(.obw) #tcard.v3reorder:not(.v3full) #v3tform{display:block;grid-column:2;width:100%}
+body.mob:not(.obw) #v3tform label{display:block;font:600 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7d6a33;margin:0 0 6px}
+body.mob:not(.obw) #v3tform input{display:block;box-sizing:border-box;width:100%;margin-top:3px;padding:7px 10px;border:1px solid #cbbf98;border-radius:9px;background:#fff;color:#1f2a24;font:500 15px Inter,sans-serif;letter-spacing:0;text-transform:none}
+body.mob:not(.obw) #v3tform .v3terr{color:#a3374f;font:500 12px Inter,sans-serif;min-height:0}
+body.mob:not(.obw) #tcard.v3reorder #dglobe{display:none}
+body.mob:not(.obw) #v3pbar{position:sticky;bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:14px;background:#214a3a;color:#fff;box-shadow:0 8px 24px rgba(31,42,36,.3);z-index:5;font:500 13px Inter,sans-serif}
+body.mob:not(.obw) #v3pbar span{flex:1 1 100%}
+body.mob:not(.obw) #v3pbar button{border:0;border-radius:999px;padding:7px 14px;background:#fff;color:#214a3a;font:600 13px Inter,sans-serif;cursor:pointer}
+body.mob:not(.obw) #v3pbar button[data-a=cancel]{background:rgba(255,255,255,.18);color:#fff}

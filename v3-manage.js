@@ -68,6 +68,31 @@
     });
     document.addEventListener("dragend", function () { dragFrom = -1; });
 
+    /* ---------- edit a trip's name and date (Edit trip on the phone) ---------- */
+    async function saveTripEdit(name, iso) {
+        var pl = curStamp; if (!pl || pl.up || !pl.tid) return { err: "This trip is not saved yet." };
+        name = String(name || "").trim().slice(0, 70);
+        if (!name) return { err: "Give the trip a name." };
+        var d = iso ? new Date(iso + "T12:00:00") : null;
+        if (iso && isNaN(d)) return { err: "That date is not valid." };
+        var newDate = d ? fmtD(d) : pl[2];
+        if (name === pl[0] && newDate === pl[2]) return { same: true };
+        var me = await uid(); if (!me) return { err: "Please sign in again." };
+        var r = await db.from("trips").update({ title: name, cities: name === pl[1] ? "" : name, dates: newDate }).eq("id", pl.tid).eq("user_id", me).select("id");
+        if (r.error) return { err: errText(r.error) };
+        if (!r.data || !r.data.length) return { err: "Nothing was saved." };
+        var ok = key(pl), st = ST[ok]; delete ST[ok];
+        var oldName = pl[0], oldDate = pl[2];
+        pl[0] = name; pl[2] = newDate;
+        if (ST[key(pl)]) { pl.uk = "#" + pl.tid; }
+        ST[key(pl)] = st;
+        try { refreshStats(); } catch (e) {}
+        try { renderStamps(); } catch (e) {}
+        try { drawDetail(); } catch (e) {}
+        return { ok: true };
+    }
+    window.V3M = window.V3M || {}; window.V3M.saveTripEdit = saveTripEdit;
+
     /* ---------- delete a trip or a plan ---------- */
     var panel = null, armed = false;
     function ensurePanel() {

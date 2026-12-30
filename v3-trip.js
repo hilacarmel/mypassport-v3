@@ -34,7 +34,32 @@
   tc.appendChild(pill); tc.appendChild(menu);
   function isUp() { try { return !!(MP.curStamp && MP.curStamp.up); } catch (e) { return false; } }
   function close() { menu.hidden = true; }
-  function reorder(on) { tc.classList.toggle("v3reorder", on); pill.textContent = on ? "Done" : "Edit"; }
+  function iso(pl) { var d = new Date(pl && pl[2]); if (isNaN(d)) return ""; return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function showForm() {
+    var pl = MP.curStamp, left = tc.querySelector(".dleft"); if (!pl || !left) return;
+    var f = document.getElementById("v3tform"); if (f) f.remove();
+    f = document.createElement("div"); f.id = "v3tform";
+    f.innerHTML = '<label>Trip name<input id="v3tname" maxlength="70" autocomplete="off"></label><label>Date<input id="v3tdate" type="date"></label><div class="v3terr" id="v3terr"></div>';
+    var g = left.querySelector("#dglobe"); left.insertBefore(f, g);
+    document.getElementById("v3tname").value = pl[0]; document.getElementById("v3tdate").value = iso(pl);
+  }
+  async function finish() {
+    var f = document.getElementById("v3tform");
+    if (f && window.V3M && V3M.saveTripEdit) {
+      var res; pill.disabled = true; pill.textContent = "Saving...";
+      try { res = await V3M.saveTripEdit(document.getElementById("v3tname").value, document.getElementById("v3tdate").value); } catch (x) { res = { err: (x && x.message) || String(x) }; }
+      pill.disabled = false;
+      if (res && res.err) { pill.textContent = "Done"; var er = document.getElementById("v3terr"); if (er) er.textContent = res.err; return; }
+      if (res && res.ok) { try { MP.showToast("Trip updated."); } catch (x) {} }
+    }
+    reorder(false);
+  }
+  function reorder(on) {
+    tc.classList.toggle("v3reorder", on); pill.textContent = on ? "Done" : "Edit";
+    var f = document.getElementById("v3tform"); if (f && !on) f.remove();
+    var bar = document.getElementById("v3pbar"); if (bar && !on) bar.remove();
+    if (on) showForm();
+  }
   function open() {
     var up = isUp();
     menu.innerHTML = '<button type="button" data-a="edit">' + (up ? "Edit plan" : "Edit trip") + '</button><button type="button" data-a="del" class="d">' + (up ? "Delete plan" : "Delete trip") + "</button>";
@@ -42,14 +67,14 @@
   }
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t || !t.closest || !document.body.classList.contains("mob")) return;
-    if (t.closest("#v3editpill")) { e.stopPropagation(); e.preventDefault(); if (tc.classList.contains("v3reorder")) { reorder(false); return; } if (menu.hidden) open(); else close(); return; }
+    if (t.closest("#v3editpill")) { e.stopPropagation(); e.preventDefault(); if (tc.classList.contains("v3reorder")) { finish(); return; } if (menu.hidden) open(); else close(); return; }
     var b = t.closest("#v3editmenu button");
     if (b) {
       e.stopPropagation(); e.preventDefault(); close();
       if (b.getAttribute("data-a") === "edit" && !isUp()) {
         var ps = tc.querySelector('.ttab[data-t="story"]'); if (ps) ps.click();
         reorder(true);
-        try { MP.showToast("Tap a photo, then tap where it should go. Tap Done when finished."); } catch (x) {}
+        try { MP.showToast("Edit the name or date, tap a photo to move it, caption it or delete it. Tap Done when finished."); } catch (x) {}
         var gr = document.getElementById("pgrid"); if (gr) { try { gr.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) {} }
       } else if (b.getAttribute("data-a") === "edit") {
         var tab = tc.querySelector('.ttab[data-t="' + (isUp() ? "itin" : "blog") + '"]') || tc.querySelector(".ttab:last-child");
@@ -137,13 +162,28 @@
 (function () {
   var tc = document.getElementById("tcard"); if (!tc) return;
   var pick = -1;
-  function clear() { pick = -1; var o = tc.querySelectorAll("#pgrid .ptile.v3pick"); for (var i = 0; i < o.length; i++) o[i].classList.remove("v3pick"); }
+  function bar(show) {
+    var b = document.getElementById("v3pbar");
+    if (!show) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement("div"); b.id = "v3pbar";
+    b.innerHTML = '<span>Tap another spot to move it</span><button type="button" data-a="open">Caption / delete</button><button type="button" data-a="cancel">Cancel</button>';
+    var r = tc.querySelector(".dright"); if (r) r.appendChild(b);
+  }
+  function clear() { pick = -1; var o = tc.querySelectorAll("#pgrid .ptile.v3pick"); for (var i = 0; i < o.length; i++) o[i].classList.remove("v3pick"); bar(false); }
   window.addEventListener("click", function (e) {
     var t = e.target; if (!t || !t.closest || !tc.classList.contains("v3reorder")) return;
+    var pb = t.closest("#v3pbar button");
+    if (pb) {
+      e.stopPropagation(); e.preventDefault();
+      var tl = tc.querySelector("#pgrid .ptile.v3pick");
+      if (pb.getAttribute("data-a") === "open" && tl && tl.onclick) { var go = tl; clear(); go.onclick(); } else clear();
+      return;
+    }
     var tile = t.closest("#pgrid .ptile"); if (!tile) return;
     e.stopPropagation(); e.preventDefault();
     var i = +tile.getAttribute("data-i"); if (isNaN(i)) return;
-    if (pick < 0) { pick = i; tile.classList.add("v3pick"); return; }
+    if (pick < 0) { pick = i; tile.classList.add("v3pick"); bar(true); return; }
     if (pick === i) { clear(); return; }
     var from = pick; clear();
     try { if (window.V3M && V3M.movePhoto) V3M.movePhoto(from, i); } catch (x) { console.warn(x); }
