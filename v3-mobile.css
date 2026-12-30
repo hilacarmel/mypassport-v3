@@ -549,3 +549,16 @@ body.mob:not(.obw) #ccard #v3ceditpill{display:block;position:absolute;right:16p
 body.mob:not(.obw) #ccard #v3ceditmenu:not([hidden]){display:block;position:absolute;right:16px;top:48px;z-index:4;min-width:150px;padding:6px;border:1px solid #ece6d6;border-radius:14px;background:#fff;box-shadow:0 10px 28px rgba(31,42,36,.18)}
 body.mob:not(.obw) #ccard #v3ceditmenu button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-radius:9px;font:500 15px Inter,sans-serif;color:#1f2a24;cursor:pointer}
 body.mob:not(.obw) #ccard #v3ceditmenu button.d{color:#a3374f}
+
+/* ---------- trip page: Itinerary tab = full page ---------- */
+body.mob:not(.obw) #tcard.v3full .dleft{padding-bottom:6px}
+body.mob:not(.obw) #tcard.v3full .dleft > :not(.tback):not(h2):not(#dwent){display:none!important}
+body.mob:not(.obw) #tcard.v3full .dleft h2{margin:2px 0 0;font-size:24px;text-align:left}
+body.mob:not(.obw) #tcard.v3full .dleft{align-items:flex-start;text-align:left}
+body.mob:not(.obw) #tcard.v3full .dleft #dwent{margin-top:10px}
+body.mob:not(.obw) #tcard.v3full #v3dmg{display:none}
+body.mob:not(.obw) #tcard.v3full .dright{padding-top:6px}
+body.mob:not(.obw) #tcard.v3full{min-height:calc(100dvh - 64px)}
+body.mob:not(.obw) #tcard.v3full .dleft{flex:none!important;height:auto!important}
+body.mob:not(.obw) #tcard.v3full .dright{flex:1 1 auto!important}
+body.mob:not(.obw) #tcard.v3full{grid-template-rows:auto 1fr!important;align-content:start}
