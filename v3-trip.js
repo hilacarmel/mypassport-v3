@@ -74,7 +74,7 @@
       if (b.getAttribute("data-a") === "edit" && !isUp()) {
         var ps = tc.querySelector('.ttab[data-t="story"]'); if (ps) ps.click();
         reorder(true);
-        try { MP.showToast("Edit the name or date, tap a photo to move it, caption it or delete it. Tap Done when finished."); } catch (x) {}
+        try { MP.showToast("Edit the name or date, or tap a photo, then tap where it should go. Tap Done when finished."); } catch (x) {}
         var gr = document.getElementById("pgrid"); if (gr) { try { gr.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) {} }
       } else if (b.getAttribute("data-a") === "edit") {
         var tab = tc.querySelector('.ttab[data-t="' + (isUp() ? "itin" : "blog") + '"]') || tc.querySelector(".ttab:last-child");
@@ -183,7 +183,7 @@
     var tile = t.closest("#pgrid .ptile"); if (!tile) return;
     e.stopPropagation(); e.preventDefault();
     var i = +tile.getAttribute("data-i"); if (isNaN(i)) return;
-    if (pick < 0) { pick = i; tile.classList.add("v3pick"); bar(true); return; }
+    if (pick < 0) { pick = i; tile.classList.add("v3pick"); return; }
     if (pick === i) { clear(); return; }
     var from = pick; clear();
     try { if (window.V3M && V3M.movePhoto) V3M.movePhoto(from, i); } catch (x) { console.warn(x); }
