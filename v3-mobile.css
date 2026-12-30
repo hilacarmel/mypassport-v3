@@ -563,3 +563,6 @@ body.mob:not(.obw) #tcard.v3full .dleft{flex:none!important;height:auto!importan
 body.mob:not(.obw) #tcard.v3full .dright{flex:1 1 auto!important}
 body.mob:not(.obw) #tcard.v3full{grid-template-rows:auto 1fr!important;align-content:start}
 body.mob:not(.obw) #tcard.v3full textarea.blog{min-height:calc(100dvh - 380px)}
+/* blog page: the blog title field is the page title, so the header title and the BLOG label row go away */
+body.mob:not(.obw) #tcard.v3blog .dleft h2,body.mob:not(.obw) #tcard.v3blog #tp-blog .dh{display:none!important}
+body.mob:not(.obw) #tcard.v3blog #tp-blog .btitle{margin-top:4px}

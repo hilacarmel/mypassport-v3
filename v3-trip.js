@@ -96,9 +96,10 @@
   var tabs = tc.querySelector(".ttabs"); if (!tabs) return;
   function sync() {
     var on = tabs.querySelector(".ttab.on");
+    tc.classList.toggle("v3blog", !!on && on.getAttribute("data-t") === "blog");
     tc.classList.toggle("v3full", !!on && (on.getAttribute("data-t") === "itin" || on.getAttribute("data-t") === "blog"));
   }
   new MutationObserver(sync).observe(tabs, { attributes: true, attributeFilter: ["class"], subtree: true });
-  new MutationObserver(function () { if (tc.hidden) tc.classList.remove("v3full"); else sync(); }).observe(tc, { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(function () { if (tc.hidden) tc.classList.remove("v3full", "v3blog"); else sync(); }).observe(tc, { attributes: true, attributeFilter: ["hidden"] });
   sync();
 })();
