@@ -522,21 +522,12 @@ body.mob #cs .v3pfr .v3pi{min-width:0;max-width:100%;padding:10px 8px;font-size:
 body.mob #cs #gcadd{display:none!important}
 body.mob #cs .gcgo.v3it{min-width:0;padding:7px 11px;white-space:nowrap;font-size:11.5px}
 
-/* ---------- trip page: compact header so the story and photos show without scrolling ---------- */
-body.mob:not(.obw) #tcard .dleft{padding:4px 18px 12px;display:grid;grid-template-columns:96px 1fr;column-gap:14px;align-items:center;text-align:left;overflow:visible;border-bottom:1px solid #e6dfcc}
-body.mob:not(.obw) #tcard .tback{grid-column:1/-1;justify-self:start;margin:0 0 2px -6px}
-body.mob:not(.obw) #tcard .dstamp{grid-column:1;grid-row:2/5;display:flex;align-items:center;justify-content:center}
-body.mob:not(.obw) #tcard .dstamp svg{width:96px;height:82px}
-body.mob:not(.obw) #tcard .dleft h2{grid-column:2;margin:0;font-size:21px;line-height:1.15}
-body.mob:not(.obw) #tcard .ddate{grid-column:2;margin-top:2px}
-body.mob:not(.obw) #tcard .dglobe{grid-column:2;justify-self:start;margin-top:8px;padding:5px 13px;font-size:12px}
-body.mob:not(.obw) #tcard .trips{display:none}
-body.mob:not(.obw) #tcard .dwent{grid-column:1/-1;justify-self:center;margin:12px 0 0}
-body.mob:not(.obw) #tcard .dshare{grid-column:1/-1;margin-top:10px;padding-top:8px}
-body.mob:not(.obw) #tcard .dshare > .lbl{display:none}
-body.mob:not(.obw) #tcard .dshare > .sw-row:first-of-type{margin-top:0}
-body.mob:not(.obw) #tcard .sw-note{margin-top:6px;font-size:12px;line-height:1.3}
-body.mob:not(.obw) #tcard .dright{padding:10px 18px 24px}
-body.mob:not(.obw) #tcard .ttabs{margin:0 0 12px}
-body.mob:not(.obw) #tcard .playcard{height:84px;padding:0 16px}
-body.mob:not(.obw) #tcard .dh[style]{margin-top:14px!important}
+/* ---------- trip page: story is a ring around the stamp (no banner), original header size ---------- */
+body.mob:not(.obw) #tcard #playcard,body.mob:not(.obw) #tcard #v3addstory{display:none!important}
+body.mob:not(.obw) #tcard .ttabs{margin-bottom:14px}
+body.mob:not(.obw) #tcard #dstamp.v3sr{position:relative;cursor:pointer}
+body.mob:not(.obw) #tcard #dstamp.v3sr > svg{position:relative;z-index:1}
+body.mob:not(.obw) #tcard #dstamp.v3sr::before{content:"";position:absolute;inset:-16px -14px;border-radius:50%;border:2px dashed #cbbf98;pointer-events:none}
+body.mob:not(.obw) #tcard #dstamp.v3sr.on::before{border:3px solid #d1a444;box-shadow:0 0 0 2px #fbf9f3,0 0 0 4px #d1a444}
+body.mob:not(.obw) #tcard #dstamp .v3plus{position:absolute;right:-6px;bottom:-4px;z-index:2;width:26px;height:26px;border-radius:50%;border:2px solid #fbf9f3;background:#214a3a;color:#fff;font:600 17px/22px Inter,sans-serif;text-align:center;padding:0;cursor:pointer}
+body.mob:not(.obw) #tcard .dcard.up #dstamp .v3plus,body.mob:not(.obw) #tcard.up #dstamp .v3plus{display:none}
