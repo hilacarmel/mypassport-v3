@@ -313,7 +313,7 @@
     /* ---------- Stamps ---------- */
     function drawStamps() {
         var U = upItems(), n = countries.length;
-        var h = '<div class="mstop"><div><div class="mk">YOUR STAMPS</div><b>' + n + (n === 1 ? " country" : " countries") + '</b></div></div><div class="mgrid">';
+        var h = '<div class="mstop"><div><div class="mk">YOUR STAMPS</div><b>' + n + (n === 1 ? " country" : " countries") + '</b></div><button type="button" class="maddt" data-a="add">+ Add a trip</button></div><div class="mgrid">';
         U.forEach(function (t) {
             var ix = UPT.indexOf(t), cn = labelOf(t[1]);
             h += '<div class="mst up" role="button" tabindex="0" data-u="' + ix + '" aria-label="Open ' + esc(t[0]) + ' trip"><div class="cc">UPCOMING</div><div class="cy">' + esc(t[0]) + '</div>' + (t[0] === cn ? "" : '<div class="co">' + esc(cn) + '</div>') + '<div class="dt">' + esc(t.range || "Dates to be decided") + '</div></div>';

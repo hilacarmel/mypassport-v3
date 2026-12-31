@@ -624,3 +624,4 @@ body.mob:not(.obw) #tcard.v3full{min-height:0}
 /* ---------- Add a trip is a full page too ---------- */
 body.mob:not(.obw) .detail:has(#acard:not([hidden])){top:var(--mhd);bottom:var(--mtab);left:0;right:0;inset:var(--mhd) 0 var(--mtab) 0;background:#fbf9f3;align-items:stretch;justify-content:stretch}
 body.mob:not(.obw) #acard:not([hidden]){width:100%;max-height:none;height:100%;border-radius:0;box-shadow:none;overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
+#mob .mstop .maddt{flex:none;height:34px;padding:0 15px;border:1px solid #cbbf98;border-radius:999px;background:#fff;color:#214a3a;font:600 13px Inter,sans-serif;cursor:pointer;margin-bottom:4px}
