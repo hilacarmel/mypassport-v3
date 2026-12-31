@@ -756,11 +756,3 @@ body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over:hover{box-shadow:none}
 #mob .mgrid .mst.sw .cc{display:none}
 #mob .mgrid .mst.sw{height:116px}
 #mob .mgrid .mst.sw .cy{font-size:22px}
-
-/* West Elm look: arch-shaped, matte earth tones */
-#mob .mgrid .mst.sw{height:138px;border:0;border-radius:70px 70px 16px 16px;background:var(--c);box-shadow:none;color:#fbf6ea;justify-content:flex-end;gap:0;padding:0 10px 20px;transition:transform .15s}
-#mob .mgrid .mst.sw .cy{color:#fbf6ea;font:500 20px/1.15 'Playfair Display',Georgia,serif;letter-spacing:.01em;max-width:100%}
-#mob .mgrid .mst.sw .co{color:#fbf6ea;opacity:.82;font:400 10.5px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;margin-top:7px;font-weight:400}
-#mob .mgrid .mst.sw .dt{display:none}
-#mob .mgrid .mst.sw .shr{left:50%;right:auto;top:16px;transform:translateX(-50%);background:rgba(251,246,234,.92);width:22px;height:22px;border-radius:50%}
-#mob .mgrid .mst.sw .shr svg{width:12px;height:12px;color:var(--c);stroke:var(--c)}
