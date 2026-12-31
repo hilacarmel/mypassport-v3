@@ -643,3 +643,13 @@ body.mob:not(.obw) #tcard #tp-itin > .dh{display:none}
 body.mob:not(.obw) #itin .istop em{position:relative}
 body.mob:not(.obw) #itin .istop em .v3ti{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 body.mob:not(.obw) #itin .istop em.v3nt{color:#b3a57d;font-style:normal;text-transform:none;letter-spacing:.04em;font-weight:500}
+
+/* edit or delete an itinerary stop */
+body.mob:not(.obw) #itin .istop{position:relative}
+body.mob:not(.obw) #itin .istop > span{cursor:text}
+body.mob:not(.obw) #itin .istop.v3ed{flex-wrap:wrap;padding-bottom:10px}
+body.mob:not(.obw) #itin .v3se{width:100%;box-sizing:border-box;border:1px solid #cbbf98;border-radius:9px;background:#fff;padding:8px 10px;font:400 17px 'Source Serif 4',Georgia,serif;color:#1f2a24}
+body.mob:not(.obw) #itin .v3sdel{flex:0 0 100%;margin:8px 0 0;align-self:flex-start;width:auto;border:0;background:none;color:#a3374f;font:600 13px Inter,sans-serif;padding:4px 0;cursor:pointer;text-align:left}
+body.mob:not(.obw) #itin .v3sdel.arm{background:#a3374f;color:#fff;border-radius:999px;padding:7px 14px}
+body.mob:not(.obw) #itin .istop.v3ed > span{flex:1 1 0;min-width:0}
+body.mob:not(.obw) #itin .istop.v3ed{row-gap:0}
