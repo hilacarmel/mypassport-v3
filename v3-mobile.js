@@ -318,7 +318,8 @@
             var ix = UPT.indexOf(t), cn = labelOf(t[1]);
             h += '<div class="mst up" role="button" tabindex="0" data-u="' + ix + '" aria-label="Open ' + esc(t[0]) + ' trip"><div class="cc">UPCOMING</div><div class="cy">' + esc(t[0]) + '</div>' + (t[0] === cn ? "" : '<div class="co">' + esc(cn) + '</div>') + '<div class="dt">' + esc(t.range || "Dates to be decided") + '</div></div>';
         });
-        countries.forEach(function (c, i) {
+        countries.map(function (c, i) { return [c, i]; }).sort(function (a, b) { return String(a[0].name).localeCompare(String(b[0].name), undefined, { sensitivity: "base" }); }).forEach(function (pr) {
+            var c = pr[0], i = pr[1];
             var colr = hashPal(c.name), city = "";
             var nt = 0; try { nt = c.trips.filter(function (t) { return !(typeof isBare === "function" && isBare(t)); }).length; } catch (e) {}
             var big = c.name, small = nt ? nt + (nt === 1 ? " trip" : " trips") : "";
