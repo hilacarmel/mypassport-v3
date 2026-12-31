@@ -554,7 +554,7 @@
     function openTab(t) {
         if (SC.on) { scStop(); ftab = "find"; }
         closeFriendSafe(); menu(false); try { closeGC(); } catch (e) {}
-        try { if (!$id("detail").hidden && !$id("pcard").hidden) closeDetail(); } catch (e) {}
+        try { if (!$id("detail").hidden) closeDetail(); } catch (e) {}
         if (t === "messages") { if (!msgOn) msgShow(); }
         else if (t === "explore") { if (msgOn) msgHide(); if (!expOn) expShow(); }
         else { if (msgOn) msgHide(); if (expOn) expHide(); tab = t; sub = null; }
