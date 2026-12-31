@@ -756,10 +756,3 @@ body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over:hover{box-shadow:none}
 #mob .mgrid .mst.sw .cc{display:none}
 #mob .mgrid .mst.sw{height:116px}
 #mob .mgrid .mst.sw .cy{font-size:22px}
-
-/* faded flag behind the whole card */
-#mob .mgrid .mst.sw{overflow:hidden;isolation:isolate}
-#mob .mgrid .mst.sw .flg{position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:center;z-index:-2;line-height:1;display:block}
-#mob .mgrid .mst.sw:has(.flg)::after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.86);pointer-events:none}
-#mob .mgrid .mst.sw:has(.flg) .co{color:#4d4630;font-weight:500}
-#mob .mgrid .mst.sw:has(.flg) .dt{color:#7d7358;font-weight:500}

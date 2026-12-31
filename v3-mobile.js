@@ -323,10 +323,9 @@
             var nt = 0; try { nt = c.trips.filter(function (t) { return !(typeof isBare === "function" && isBare(t)); }).length; } catch (e) {}
             var big = c.name, small = nt ? nt + (nt === 1 ? " trip" : " trips") : "";
             var cc = (CISO[c.name] || c.name.replace(/[^A-Za-z]/g, "").slice(0, 3)).toUpperCase();
-            var iso2 = ""; try { var wn = (typeof worldName === "function" ? worldName(c.name) : c.name), ic = CISO[wn] || CISO[c.name] || ({ "USA": "US", "UK": "GB", "United States": "US", "UAE": "AE", "Czechia": "CZ", "Ivory Coast": "CI", "South Korea": "KR", "Russia": "RU", "Vietnam": "VN", "Turkey": "TR", "Turkiye": "TR" })[c.name] || ""; if (/^[A-Za-z]{2}$/.test(ic)) iso2 = ic.toLowerCase(); } catch (e) {}
             h += '<div class="sw mst' + (anyShared(c) ? " on" : "") + '" role="button" tabindex="0" data-i="' + i + '" style="--c:' + colr + '" aria-label="Open ' + esc(c.name) + '">' +
                 '<button type="button" class="v3sx mx" aria-label="Remove this stamp"><i>&times;</i></button><div class="shr" title="Shared with friends">' + SHR + '</div>' +
-                (iso2 ? '<span class="fi flg fi-' + iso2 + '" aria-hidden="true"></span>' : '') + '<div class="cc">' + esc(cc) + '</div><div class="cy">' + esc(big) + '</div>' + (small ? '<div class="co">' + esc(small) + '</div>' : "") + '<div class="dt">Since ' + esc(String(c.since)) + '</div></div>';
+                '<div class="cc">' + esc(cc) + '</div><div class="cy">' + esc(big) + '</div>' + (small ? '<div class="co">' + esc(small) + '</div>' : "") + '<div class="dt">Since ' + esc(String(c.since)) + '</div></div>';
         });
         h += '</div><button type="button" class="maddb" data-a="add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a trip</button>';
         $id("mS-stamps").innerHTML = h;
