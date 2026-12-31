@@ -102,20 +102,19 @@
         if (!t || !t.real) return _fth.apply(this, arguments);
         var pre = fopen.split(" ")[0], h = "";
         h += '<div class="fttl"><b>' + esc2(t.city) + (shortC(t.country) === t.city || t.country === t.city ? '' : ', ' + esc2(shortC(t.country))) + '</b><span>' + esc2(t.date) + ' &middot; ' + esc2(pre.toUpperCase()) + "'S TRIP</span></div>";
-        h += '<div class="fttabs"><div class="ftt' + (ftab === "story" ? " on" : "") + '" data-t="story">Story</div><div class="ftt' + (ftab === "itin" ? " on" : "") + '" data-t="itin">Itinerary</div><div class="ftt' + (ftab === "blog" ? " on" : "") + '" data-t="blog">Blog</div></div>';
+        h += '<div class="fttabs"><div class="ftt' + (ftab === "story" ? " on" : "") + '" data-t="story">Photos</div><div class="ftt' + (ftab === "itin" ? " on" : "") + '" data-t="itin">Itinerary</div><div class="ftt' + (ftab === "blog" ? " on" : "") + '" data-t="blog">Blog</div></div>';
         if (ftab === "story") {
             var n = t.stories.length;
             if (n) h += '<div class="fplay" id="fplay" style="' + gStyle(["#2f5a49", "#17382b"]) + '"><div class="pb"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="#214a3a"/></svg></div><div><b>Play story</b><small>' + n + (n === 1 ? " PHOTO" : " PHOTOS") + ' &middot; TAP TO WATCH</small></div></div>';
             else if (t.hiddenStories) h += '<div class="flock">' + esc2(pre) + " has " + t.hiddenStories + (t.hiddenStories === 1 ? " story photo" : " story photos") + " here, but the photo service would not show them to you yet. (" + esc2(t.whyHidden) + ")</div>";
-            else h += '<div class="flock">' + esc2(pre) + " has no story right now. Stories last 24 hours.</div>";
-            if (!t.sharedPhotos.length) {
-                var why = t.photoStatus === "none" ? "No posted photos are shared for this trip."
-                    : /^error/.test(t.photoStatus) ? "Posted photos could not be loaded (" + t.photoStatus + ")."
-                    : "Posted photos are not shared with you (" + t.photoStatus + ").";
-                h += '<div class="fnote">' + esc2(why) + '</div>';
+            if (!n && !t.hiddenStories && !t.sharedPhotos.length) {
+                var why = t.photoStatus === "none" || !t.photoStatus ? esc2(pre) + " hasn't shared photos for this trip."
+                    : /^error/.test(t.photoStatus) ? "Photos could not be loaded (" + esc2(t.photoStatus) + ")."
+                    : esc2(pre) + " hasn't shared photos with you.";
+                h += '<div class="flock">' + why + '</div>';
             }
             if (t.sharedPhotos.length) {
-                h += '<div class="sec" style="margin-top:14px"><span>PHOTOS</span></div><div class="fpg">' + t.sharedPhotos.map(function (p, i) {
+                h += (n || t.hiddenStories ? '<div class="sec" style="margin-top:14px"><span>PHOTOS</span></div>' : "") + '<div class="fpg">' + t.sharedPhotos.map(function (p, i) {
                     return '<div class="fph v3fph" data-i="' + i + '" data-id="' + esc2(p.id) + '" style="background:#d7dfd6"><span>' + esc2(p.cap) + '</span></div>';
                 }).join("") + '</div>';
             }
