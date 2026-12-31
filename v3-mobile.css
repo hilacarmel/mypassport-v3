@@ -791,3 +791,6 @@ body.mob #fvw .ftrow .fchips{display:none}
 #mob .mgrid .mst.sw .co,#mob .mgrid .mst.sw .dt{display:none}
 #mob .mgrid .mst.up{grid-column:1/-1}
 body.mob:not(.obw) #fvw .mgrid .mst small{display:none}
+
+/* country page: section label and trip count on one line, flush with the cards */
+body.mob:not(.obw) #ccard .dh{align-items:baseline;padding-right:0}
