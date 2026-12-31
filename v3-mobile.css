@@ -653,3 +653,23 @@ body.mob:not(.obw) #itin .v3sdel{flex:0 0 100%;margin:8px 0 0;align-self:flex-st
 body.mob:not(.obw) #itin .v3sdel.arm{background:#a3374f;color:#fff;border-radius:999px;padding:7px 14px}
 body.mob:not(.obw) #itin .istop.v3ed > span{flex:1 1 0;min-width:0}
 body.mob:not(.obw) #itin .istop.v3ed{row-gap:0}
+
+/* custom time sheet */
+#v3tsheet{position:fixed;top:0;bottom:0;left:0;right:0;z-index:99999;pointer-events:auto;font-family:Inter,system-ui,sans-serif}
+#v3tsheet .v3tb{position:absolute;inset:0;background:rgba(31,42,36,.38)}
+#v3tsheet .v3tp{position:absolute;left:0;right:0;bottom:0;background:#fbf9f3;border-radius:22px 22px 0 0;padding:10px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(31,42,36,.18)}
+#v3tsheet .v3tgrab{width:38px;height:4px;border-radius:2px;background:#cbbf98;margin:0 auto 10px}
+#v3tsheet .v3tshow{font:600 34px/1.1 'Playfair Display',Georgia,serif;color:#214a3a;text-align:center;margin:2px 0 14px}
+#v3tsheet .v3tl{font:600 10.5px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#7a6228;margin:10px 0 7px}
+#v3tsheet .v3tg{display:grid;gap:7px}
+#v3tsheet .v3th{grid-template-columns:repeat(6,1fr)}
+#v3tsheet .v3tm{grid-template-columns:repeat(6,1fr)}
+#v3tsheet .v3tg button,#v3tsheet .v3tap button{height:40px;border-radius:12px;border:1px solid #ece6d6;background:#fff;color:#1f2a24;font:500 15px Inter,sans-serif;cursor:pointer}
+#v3tsheet .v3tg button.on,#v3tsheet .v3tap button.on{background:#214a3a;border-color:#214a3a;color:#fff}
+#v3tsheet .v3tap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+#v3tsheet .v3tap button{background:#f2e8c9;border-color:#f2e8c9;color:#7a6228;font-weight:600;letter-spacing:.08em}
+#v3tsheet .v3tap button.on{background:#214a3a;color:#fff}
+#v3tsheet .v3tact{display:flex;gap:10px;margin-top:16px}
+#v3tsheet .v3tact button{flex:1;height:46px;border-radius:23px;font:600 15px Inter,sans-serif;cursor:pointer}
+#v3tsheet .v3tclr{background:transparent;border:1px solid #cbbf98;color:#7a6228}
+#v3tsheet .v3tok{background:#214a3a;border:1px solid #214a3a;color:#fff}

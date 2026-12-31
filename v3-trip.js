@@ -320,9 +320,6 @@
         var n = nice(s.t);
         if (n) { em.textContent = n; }
         else if (!s.t || s.t === "Stop") { em.textContent = "+ time"; em.classList.add("v3nt"); }
-        var inp = document.createElement("input"); inp.type = "time"; inp.className = "v3ti"; inp.value = /^\d{1,2}:\d{2}$/.test(s.t || "") ? ("0" + s.t).slice(-5) : "";
-        inp.setAttribute("aria-label", "Set a time for this stop");
-        em.appendChild(inp);
       }
     }
   }
@@ -358,13 +355,57 @@
     }
     try { MP.drawDetail(); } catch (x) { console.warn(x); }
   }
+
+  /* Our own time sheet (the browser's time picker can't be styled) */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function closeTime() { var o = document.getElementById("v3tsheet"); if (o) o.remove(); }
+  function openTime(em) {
+    closeTime();
+    var di = +em.getAttribute("data-di"), si = +em.getAttribute("data-si");
+    var pl = MP.curStamp, st = pl && MP.ST[MP.key(pl)], s = st && st.days[di] && st.days[di].stops[si]; if (!s) return;
+    var h = 9, m = 0, pm = false, had = false, mm = /^(\d{1,2}):(\d{2})$/.exec(s.t || "");
+    if (mm) { had = true; var H = +mm[1]; m = +mm[2]; pm = H >= 12; h = H % 12 || 12; m = Math.round(m / 5) * 5; if (m === 60) m = 55; }
+    var host = document.body, dt = document.getElementById("detail"), r = dt && dt.getBoundingClientRect();
+    var o = document.createElement("div"); o.id = "v3tsheet";
+    if (r && r.width) { o.style.left = r.left + "px"; o.style.width = r.width + "px"; o.style.right = "auto"; }
+    var hh = "", i;
+    for (i = 1; i <= 12; i++) hh += '<button type="button" data-h="' + i + '">' + i + '</button>';
+    var mn = "";
+    for (i = 0; i < 60; i += 5) mn += '<button type="button" data-m="' + i + '">' + pad(i) + '</button>';
+    o.innerHTML = '<div class="v3tb"></div><div class="v3tp"><div class="v3tgrab"></div>' +
+      '<div class="v3tshow"></div>' +
+      '<div class="v3tl">Hour</div><div class="v3tg v3th">' + hh + '</div>' +
+      '<div class="v3tl">Minute</div><div class="v3tg v3tm">' + mn + '</div>' +
+      '<div class="v3tap"><button type="button" data-p="0">AM</button><button type="button" data-p="1">PM</button></div>' +
+      '<div class="v3tact">' + (had ? '<button type="button" class="v3tclr">Clear time</button>' : '<button type="button" class="v3tclr">Cancel</button>') + '<button type="button" class="v3tok">Set time</button></div></div>';
+    host.appendChild(o);
+    function paint() {
+      o.querySelectorAll("[data-h]").forEach(function (b) { b.classList.toggle("on", +b.getAttribute("data-h") === h); });
+      o.querySelectorAll("[data-m]").forEach(function (b) { b.classList.toggle("on", +b.getAttribute("data-m") === m); });
+      o.querySelectorAll("[data-p]").forEach(function (b) { b.classList.toggle("on", (b.getAttribute("data-p") === "1") === pm); });
+      o.querySelector(".v3tshow").textContent = h + ":" + pad(m) + " " + (pm ? "PM" : "AM");
+    }
+    paint();
+    o.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var b = e.target.closest && e.target.closest("button,.v3tb"); if (!b) return;
+      if (b.classList.contains("v3tb")) { closeTime(); return; }
+      if (b.hasAttribute("data-h")) { h = +b.getAttribute("data-h"); paint(); return; }
+      if (b.hasAttribute("data-m")) { m = +b.getAttribute("data-m"); paint(); return; }
+      if (b.hasAttribute("data-p")) { pm = b.getAttribute("data-p") === "1"; paint(); return; }
+      if (b.classList.contains("v3tclr")) { if (had) { s.t = ""; try { MP.drawDetail(); } catch (x) { console.warn(x); } } closeTime(); return; }
+      if (b.classList.contains("v3tok")) {
+        var H = h % 12 + (pm ? 12 : 0); s.t = pad(H) + ":" + pad(m);
+        closeTime(); try { MP.drawDetail(); } catch (x) { console.warn(x); }
+      }
+    });
+  }
   window.addEventListener("click", function (e) {
     if (!document.body.classList.contains("mob")) return;
     var t = e.target; if (!t || !t.closest) return;
     var em = t.closest("#itin .istop em");
     if (em) {
-      var ti = em.querySelector(".v3ti");
-      if (ti) { e.stopPropagation(); e.preventDefault(); try { if (ti.showPicker) ti.showPicker(); else ti.focus(); } catch (x) { try { ti.focus(); } catch (y) {} } }
+      if (em.getAttribute("data-v3")) { e.stopPropagation(); e.preventDefault(); openTime(em); }
       return;
     }
     var del = t.closest("#itin .v3sdel");
