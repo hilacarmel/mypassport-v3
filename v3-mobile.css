@@ -783,3 +783,11 @@ body.mob:not(.obw) #fvw .mfvc .mfvcm small{color:#f5f0df}
 
 /* friend trip rows: just the trip, tap to open (no Story/Itinerary/Blog chips) */
 body.mob #fvw .ftrow .fchips{display:none}
+
+/* my stamps use the same tiles as a friend's passport; no country-code abbreviations */
+#mob .mgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+#mob .mgrid .mst.sw{height:104px;border:2px solid var(--c);border-radius:12px;background:#fff;box-shadow:none;color:var(--c);gap:2px;padding:0 4px}
+#mob .mgrid .mst.sw .cy{font:700 15px/1.1 'Playfair Display',Georgia,serif;color:var(--c);word-break:break-word}
+#mob .mgrid .mst.sw .co,#mob .mgrid .mst.sw .dt{display:none}
+#mob .mgrid .mst.up{grid-column:1/-1}
+body.mob:not(.obw) #fvw .mgrid .mst small{display:none}
