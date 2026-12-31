@@ -69,7 +69,7 @@
   }
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t || !t.closest || !document.body.classList.contains("mob")) return;
-    if (t.closest("#v3editpill")) { e.stopPropagation(); e.preventDefault(); if (tc.classList.contains("v3reorder")) { finish(); return; } if (menu.hidden) open(); else close(); return; }
+    if (t.closest("#v3editpill")) { e.stopPropagation(); e.preventDefault(); if (tc.classList.contains("v3reorder")) { finish(); return; } if (!isUp()) { close(); var ps0 = tc.querySelector('.ttab[data-t="story"]'); if (ps0 && !ps0.classList.contains("on")) ps0.click(); reorder(true); return; } if (menu.hidden) open(); else close(); return; }
     var b = t.closest("#v3editmenu button");
     if (b) {
       e.stopPropagation(); e.preventDefault(); close();
@@ -104,23 +104,35 @@
   var menu = document.createElement("div"); menu.id = "v3ceditmenu"; menu.hidden = true;
   cc.appendChild(pill); cc.appendChild(menu);
   function close() { menu.hidden = true; }
+  function decorate() {
+    if (!cc.classList.contains("v3cedit")) return;
+    var rows = cc.querySelectorAll("#ctrips .trow");
+    for (var i = 0; i < rows.length; i++) if (!rows[i].querySelector(".v3trx")) { var x = document.createElement("span"); x.className = "v3trx"; x.setAttribute("role", "button"); x.setAttribute("aria-label", "Delete this trip"); rows[i].appendChild(x); }
+    var ct = document.getElementById("ctrips");
+    if (ct && !document.getElementById("v3crm")) { var b = document.createElement("button"); b.type = "button"; b.id = "v3crm"; b.textContent = "Remove the whole stamp"; ct.parentNode.insertBefore(b, ct.nextSibling); }
+  }
+  function setEdit(on) {
+    cc.classList.toggle("v3cedit", on); pill.textContent = on ? "Done" : "Edit";
+    if (on) decorate(); else { var r = document.getElementById("v3crm"); if (r) r.remove(); var xs = cc.querySelectorAll(".v3trx"); for (var i = 0; i < xs.length; i++) xs[i].remove(); }
+  }
+  new MutationObserver(function () { if (cc.classList.contains("v3cedit")) decorate(); }).observe(document.getElementById("ctrips") || cc, { childList: true });
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t || !t.closest || !document.body.classList.contains("mob") || cc.hidden) return;
     if (t.closest("#v3cback")) { e.stopPropagation(); e.preventDefault(); var x = document.getElementById("cx"); if (x) x.click(); return; }
-    if (t.closest("#v3ceditpill")) {
+    if (t.closest("#v3ceditpill")) { e.stopPropagation(); e.preventDefault(); setEdit(!cc.classList.contains("v3cedit")); return; }
+    var rm = t.closest("#v3crm");
+    if (rm) { e.stopPropagation(); e.preventDefault(); try { var c = MP.curCountry; if (c && window.V3M) V3M.askRemove(c); } catch (x) { console.warn(x); } return; }
+    var tx = t.closest(".v3trx");
+    if (tx) {
       e.stopPropagation(); e.preventDefault();
-      if (menu.hidden) { menu.innerHTML = '<button type="button" data-a="rm" class="d">Remove stamp</button>'; menu.hidden = false; } else close();
+      var row = tx.closest(".trow"), c2 = MP.curCountry, k = row && +row.getAttribute("data-k");
+      if (c2 && c2.trips[k] && window.V3M) V3M.askDeleteTrip(c2.trips[k]);
       return;
     }
-    var b = t.closest("#v3ceditmenu button");
-    if (b) {
-      e.stopPropagation(); e.preventDefault(); close();
-      { try { var c = MP.curCountry; if (c && window.V3M) V3M.askRemove(c); } catch (x) { console.warn(x); } }
-      return;
-    }
+    if (cc.classList.contains("v3cedit") && t.closest("#ctrips .trow")) { e.stopPropagation(); e.preventDefault(); return; }   /* in Edit, tapping a trip does not open it */
     if (!menu.hidden) close();
   }, true);
-  new MutationObserver(function () { if (cc.hidden) close(); }).observe(cc, { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(function () { if (cc.hidden && cc.classList.contains("v3cedit")) setEdit(false); }).observe(cc, { attributes: true, attributeFilter: ["hidden"] });
 })();
 
 /* Phone trip page: the Itinerary and Blog tabs are full pages (header collapses to back + title). */
@@ -532,7 +544,6 @@
     else if (msg) { bar.innerHTML = '<span class="v3sm">' + msg + '</span>'; }
     else {
       bar.innerHTML = '<span class="v3sm">' + (n ? n + " selected" : "Tap photos to select") + '</span>' +
-        '<button type="button" data-a="broken" class="v3sb">Select broken</button>' +
         '<button type="button" data-a="all" class="v3sb">All</button>' +
         '<button type="button" data-a="cancel" class="v3sb">Cancel</button>' +
         (n ? '<button type="button" data-a="del" class="v3sb red">Delete ' + n + '</button>' : "");

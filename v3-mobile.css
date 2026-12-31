@@ -729,3 +729,9 @@ body.mob:not(.obw) #tcard.v3sel #pgrid .ptile{cursor:pointer;touch-action:manipu
 body.mob:not(.obw) #tcard.v3sel #pgrid .ptile::after{content:"";position:absolute;top:7px;left:7px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(31,42,36,.28);box-sizing:border-box}
 body.mob:not(.obw) #tcard.v3sel #pgrid .ptile.v3chk{outline:3px solid #214a3a;outline-offset:-3px}
 body.mob:not(.obw) #tcard.v3sel #pgrid .ptile.v3chk::after{background:#214a3a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat;border-color:#fff}
+
+/* country page Edit: delete a trip / remove the stamp */
+body.mob:not(.obw) #ccard.v3cedit #ctrips .trow{position:relative;padding-right:56px}
+body.mob:not(.obw) #ccard.v3cedit #ctrips .trow .ch{display:none}
+body.mob:not(.obw) .v3trx{position:absolute;top:50%;right:12px;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid #e6c3cb;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3374f' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/14px no-repeat;cursor:pointer}
+body.mob:not(.obw) #v3crm{display:block;width:calc(100% - 4px);margin:18px 2px 8px;height:46px;border-radius:23px;border:1px solid #e6c3cb;background:#fff;color:#a3374f;font:600 14.5px Inter,sans-serif;cursor:pointer}

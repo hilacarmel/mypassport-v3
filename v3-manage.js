@@ -215,7 +215,36 @@
             }
         });
     }
-    window.V3M = window.V3M || {}; window.V3M.askRemove = askRemove;
+
+    /* delete one trip, from the country page */
+    function askDeleteTrip(pl, back) {
+        closeConfirm();
+        var s = ST[key(pl)], ph = s ? s.photosList.length : 0, name = pl[0] + (pl[2] ? " (" + pl[2] + ")" : "");
+        cf = document.createElement("div");
+        cf.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(20,28,24,.55);display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif";
+        cf.innerHTML = '<div style="background:#faf8f1;border-radius:16px;padding:22px 24px;width:min(380px,90vw);box-shadow:0 20px 60px rgba(0,0,0,.35);color:#24402f">' +
+            '<div style="font:600 19px \'Source Serif 4\',Georgia,serif;margin-bottom:8px">Delete this trip?</div>' +
+            '<div style="font:400 14px/1.5 Inter,sans-serif;color:#4d3b1c;margin-bottom:16px">' + esc(name) + ' will be deleted for good' + (ph ? ', with its ' + ph + (ph === 1 ? " photo" : " photos") : "") + '. This cannot be undone.</div>' +
+            '<div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" id="v3cfno" style="border:1px solid #d9cfb7;border-radius:999px;background:none;color:#6b5a2c;font:600 13px Inter,sans-serif;padding:9px 16px;cursor:pointer">Keep it</button>' +
+            '<button type="button" id="v3cfgo" style="border:0;border-radius:999px;background:#b3412f;color:#fff;font:600 13px Inter,sans-serif;padding:9px 16px;cursor:pointer">Delete trip</button></div></div>';
+        document.body.appendChild(cf);
+        window.__v3modal = true;
+        cf.addEventListener("click", async function (e) {
+            e.stopPropagation();
+            var t = e.target;
+            if (t === cf || t.id === "v3cfno") { closeConfirm(); return; }
+            if (t.id === "v3cfgo") {
+                t.disabled = true; t.textContent = "Deleting...";
+                try {
+                    var removedCountry = await purge([pl]);
+                    closeConfirm(); refreshStats(); try { closeDetail(); } catch (x) {}
+                    if (!removedCountry) { try { var cc = countries.filter(function (c) { return c.name === pl[1] || c.name === (pl[1] && pl[1].name); })[0]; if (cc) openCountry(cc, countries.indexOf(cc)); } catch (x) {} }
+                    toast(removedCountry ? pl[1] + " stamp removed." : "Trip deleted.");
+                } catch (err) { t.disabled = false; t.textContent = "Delete trip"; toast("Could not delete: " + errText(err)); }
+            }
+        });
+    }
+    window.V3M = window.V3M || {}; window.V3M.askRemove = askRemove; window.V3M.askDeleteTrip = askDeleteTrip;
     addEventListener("click", function (e) {
         if (cf) return;
         var x = hitAt(e, ".v3sx");
