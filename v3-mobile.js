@@ -320,8 +320,8 @@
         });
         countries.forEach(function (c, i) {
             var colr = hashPal(c.name), city = "";
-            try { var t = c.trips[c.trips.length - 1]; city = t && t[0] ? String(t[0]) : ""; } catch (e) {}
-            var big = city && city !== c.name ? city : c.name, small = big === c.name ? "" : c.name;
+            var nt = 0; try { nt = c.trips.filter(function (t) { return !(typeof isBare === "function" && isBare(t)); }).length; } catch (e) {}
+            var big = c.name, small = nt ? nt + (nt === 1 ? " trip" : " trips") : "";
             var cc = (CISO[c.name] || c.name.replace(/[^A-Za-z]/g, "").slice(0, 3)).toUpperCase();
             h += '<div class="sw mst' + (anyShared(c) ? " on" : "") + '" role="button" tabindex="0" data-i="' + i + '" style="--c:' + colr + '" aria-label="Open ' + esc(c.name) + '">' +
                 '<button type="button" class="v3sx mx" aria-label="Remove this stamp"><i>&times;</i></button><div class="shr" title="Shared with friends">' + SHR + '</div>' +
