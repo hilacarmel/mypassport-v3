@@ -561,6 +561,7 @@
         var t = e.target; if (!t || !t.closest || !ME) return;
         var tile = t.closest("#pgrid .ptile"); if (!tile) return;
         e.stopPropagation(); e.preventDefault();
+        var tcd = $id("tcard"); if (tcd && tcd.classList.contains("v3reorder")) return;   /* Edit trip: tapping a photo selects or moves it, it does not open it */
         var st = ST[key(curStamp)], i = +tile.getAttribute("data-i");
         var ph = st.photosList[i]; if (!ph || !ph.src) return;
         lbOpen(st.photosList.filter(function (x) { return x.src; }), st.photosList.filter(function (x) { return x.src; }).indexOf(ph));
