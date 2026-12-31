@@ -294,3 +294,38 @@
   setInterval(sync, 700);  /* the story box is filled in when the trip loads */
   sync();
 })();
+
+/* Itinerary stops: the "Stop" label becomes a time you can set ("+ time" until you do). Own finished trips only. */
+(function () {
+  var MP = window.MP; if (!MP) return;
+  var box = document.getElementById("itin"); if (!box) return;
+  function nice(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); if (!m) return null; var h = +m[1], ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + m[2] + " " + ap; }
+  function decorate() {
+    if (!document.body.classList.contains("mob")) return;
+    var pl = MP.curStamp; if (!pl || pl.up) return;
+    var days = box.querySelectorAll(".iday");
+    for (var di = 0; di < days.length; di++) {
+      var rows = days[di].querySelectorAll(".istop");
+      for (var si = 0; si < rows.length; si++) {
+        var em = rows[si].querySelector("em"); if (!em || em.getAttribute("data-v3")) continue;
+        var st = MP.ST[MP.key(pl)], s = st && st.days[di] && st.days[di].stops[si]; if (!s) continue;
+        em.setAttribute("data-v3", "1"); em.setAttribute("data-di", di); em.setAttribute("data-si", si);
+        var n = nice(s.t);
+        if (n) { em.textContent = n; }
+        else if (!s.t || s.t === "Stop") { em.textContent = "+ time"; em.classList.add("v3nt"); }
+        var inp = document.createElement("input"); inp.type = "time"; inp.className = "v3ti"; inp.value = /^\d{1,2}:\d{2}$/.test(s.t || "") ? ("0" + s.t).slice(-5) : "";
+        inp.setAttribute("aria-label", "Set a time for this stop");
+        em.appendChild(inp);
+      }
+    }
+  }
+  box.addEventListener("change", function (e) {
+    var inp = e.target; if (!inp || !inp.classList || !inp.classList.contains("v3ti")) return;
+    var em = inp.parentNode, di = +em.getAttribute("data-di"), si = +em.getAttribute("data-si");
+    var pl = MP.curStamp, st = pl && MP.ST[MP.key(pl)], s = st && st.days[di] && st.days[di].stops[si]; if (!s) return;
+    s.t = inp.value || "";
+    try { MP.drawDetail(); } catch (x) { console.warn(x); }
+  });
+  new MutationObserver(decorate).observe(box, { childList: true });
+  decorate();
+})();
