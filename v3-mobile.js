@@ -617,7 +617,7 @@
                 g.parentNode.insertBefore(mb, g.nextSibling);
             }
             var lab = document.createElement("div"); lab.className = "mfvh";
-            lab.innerHTML = '<b>' + esc(n.split(" ")[0]) + "'s stamps</b><span>Friends only</span>";
+            lab.innerHTML = '<b>' + esc(n.split(" ")[0]) + "'s stamps</b>";
             g.parentNode.insertBefore(lab, g);
             var sr = document.createElement("div"); sr.innerHTML = '<div class="msortr"><button type="button" class="msort" data-a="fsort" aria-label="Change sort order"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>' + (window.V3FS ? V3FS.label() : "A\u2013Z") + '</button></div>'; sr = sr.firstChild;
             sr.querySelector(".msort").addEventListener("click", function () { V3FS.toggle(); box.innerHTML = ""; renderFV(); });
