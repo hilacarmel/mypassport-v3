@@ -743,3 +743,13 @@ body.mob:not(.obw) #tcard.v3reorder:not(.v3sel) #pgrid .ptile:hover,body.mob:not
 body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over{box-shadow:none;transform:none}
 body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(251,249,243,.58);pointer-events:none}
 body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over:hover{box-shadow:none}
+
+/* Stamps grid, quiet and modern: one soft card, no double border, no X on the face (removing a stamp is under Edit on the country page) */
+#mob .mgrid .mst.sw{border:1px solid #ece6d6;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(31,42,36,.05),0 10px 22px -12px rgba(31,42,36,.22);height:128px;gap:5px;color:#1f2a24;transition:transform .15s,box-shadow .15s}
+#mob .mgrid .mst.sw:active{transform:scale(.98)}
+#mob .mgrid .mst.sw .mx{display:none}
+#mob .mgrid .mst.sw .cc{color:var(--c);background:color-mix(in srgb,var(--c) 11%,#fff);padding:4px 10px 3px;border-radius:999px;font-size:10px}
+#mob .mgrid .mst.sw .cy{color:#1f2a24;font-size:21px}
+#mob .mgrid .mst.sw .co{color:#6b6350;font-size:12.5px}
+#mob .mgrid .mst.sw .dt{color:#a29878;font-size:11px}
+#mob .mgrid .mst.sw .shr{right:11px;top:11px}
