@@ -105,6 +105,7 @@
             st.photosList.forEach(function (ph) { if (ph.rec && urls[ph.rec.id]) ph.src = urls[ph.rec.id]; });
         });
         redraw();
+        try { document.dispatchEvent(new Event("v3photos")); } catch (e) {}
     }
 
     /* ---------- make sure a place has a trip row to attach things to ---------- */
