@@ -322,15 +322,8 @@
             var colr = hashPal(c.name), city = "";
             var nt = 0; try { nt = c.trips.filter(function (t) { return !(typeof isBare === "function" && isBare(t)); }).length; } catch (e) {}
             var big = c.name, small = nt ? nt + (nt === 1 ? " trip" : " trips") : "";
-            var cover = "";
-            try {
-                for (var ti = c.trips.length - 1; ti >= 0 && !cover; ti--) {
-                    var tst = ST[key(c.trips[ti])], pls = (tst && tst.photosList) || [];
-                    for (var pi = 0; pi < pls.length; pi++) { if (pls[pi] && /^https?:/.test(pls[pi].src || "")) { cover = pls[pi].src; break; } }
-                }
-            } catch (e) {}
             var cc = (CISO[c.name] || c.name.replace(/[^A-Za-z]/g, "").slice(0, 3)).toUpperCase();
-            h += '<div class="sw mst' + (anyShared(c) ? " on" : "") + (cover ? " hasph" : "") + '" role="button" tabindex="0" data-i="' + i + '" style="--c:' + colr + (cover ? ";--ph:url(&quot;" + esc(cover) + "&quot;)" : "") + '" aria-label="Open ' + esc(c.name) + '">' +
+            h += '<div class="sw mst' + (anyShared(c) ? " on" : "") + '" role="button" tabindex="0" data-i="' + i + '" style="--c:' + colr + '" aria-label="Open ' + esc(c.name) + '">' +
                 '<button type="button" class="v3sx mx" aria-label="Remove this stamp"><i>&times;</i></button><div class="shr" title="Shared with friends">' + SHR + '</div>' +
                 '<div class="cc">' + esc(cc) + '</div><div class="cy">' + esc(big) + '</div>' + (small ? '<div class="co">' + esc(small) + '</div>' : "") + '<div class="dt">Since ' + esc(String(c.since)) + '</div></div>';
         });
@@ -742,7 +735,6 @@
             cur.friends.map(function (f) { var d = FD[f[0]]; return f[0] + (d && d.now ? d.now.city + d.now.live : "") + (d && d.c ? d.c.length : 0); })]);
     }
 
-    document.addEventListener("v3photos", function () { try { if (root && tab === "stamps") paint(true); } catch (e) {} });
     function paint(force) {
         if (!root) return;
         var s = sig();

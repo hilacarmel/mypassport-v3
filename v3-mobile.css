@@ -753,11 +753,3 @@ body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over:hover{box-shadow:none}
 #mob .mgrid .mst.sw .co{color:#6b6350;font-size:12.5px}
 #mob .mgrid .mst.sw .dt{color:#a29878;font-size:11px}
 #mob .mgrid .mst.sw .shr{right:11px;top:11px}
-
-/* photo stamps: the trip's first picture shows softly behind the card */
-#mob .mgrid .mst.sw.hasph{overflow:hidden;isolation:isolate}
-#mob .mgrid .mst.sw.hasph::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--ph) center/cover no-repeat;transform:scale(1.04)}
-#mob .mgrid .mst.sw.hasph::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(251,249,243,.5),rgba(251,249,243,.82))}
-#mob .mgrid .mst.sw.hasph .cy,#mob .mgrid .mst.sw.hasph .co,#mob .mgrid .mst.sw.hasph .dt{text-shadow:0 0 10px rgba(251,249,243,.9)}
-#mob .mgrid .mst.sw.hasph .co{color:#4d4630}
-#mob .mgrid .mst.sw.hasph .cc{background:rgba(255,255,255,.85)}
