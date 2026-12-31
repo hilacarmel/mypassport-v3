@@ -756,3 +756,8 @@ body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over:hover{box-shadow:none}
 #mob .mgrid .mst.sw .cc{display:none}
 #mob .mgrid .mst.sw{height:116px}
 #mob .mgrid .mst.sw .cy{font-size:22px}
+
+/* faint flag behind the stamp on the country page */
+body.mob:not(.obw) #ccard .dleft{position:relative;overflow:hidden;isolation:isolate}
+body.mob:not(.obw) #ccard .v3cfl{position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:center;opacity:.13;z-index:-1;line-height:1;display:none}
+body.mob:not(.obw) #ccard .v3cfl.fi{display:block}

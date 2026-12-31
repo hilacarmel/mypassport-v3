@@ -634,3 +634,27 @@
   safe.v3safe = true;
   MP.hitAt = safe;
 })();
+
+/* Country page: the country's flag, faint, behind the stamp. */
+(function () {
+  var MP = window.MP; if (!MP) return;
+  var cc = document.getElementById("ccard"), nm = document.getElementById("cname"); if (!cc || !nm) return;
+  var left = cc.querySelector(".dleft"); if (!left) return;
+  var fl = document.createElement("span"); fl.className = "v3cfl"; fl.setAttribute("aria-hidden", "true"); left.insertBefore(fl, left.firstChild);
+  var ALIAS = { "USA": "US", "United States": "US", "UK": "GB", "UAE": "AE", "Czechia": "CZ", "South Korea": "KR", "Russia": "RU", "Vietnam": "VN", "Turkey": "TR", "Turkiye": "TR", "Ivory Coast": "CI" };
+  function iso() {
+    var c = null; try { c = MP.curCountry; } catch (e) {}
+    var n = c && c.name; if (!n) return "";
+    var ci = MP.CISO || {}, w = n;
+    try { if (typeof MP.worldName === "function") w = MP.worldName(n); } catch (e) {}
+    var k = ci[w] || ci[n] || ALIAS[n] || "";
+    return /^[A-Za-z]{2}$/.test(k) ? k.toLowerCase() : "";
+  }
+  function sync() {
+    var k = iso();
+    fl.className = "v3cfl" + (k ? " fi fi-" + k : "");
+  }
+  new MutationObserver(sync).observe(nm, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(function () { if (!cc.hidden) sync(); }).observe(cc, { attributes: true, attributeFilter: ["hidden"] });
+  sync();
+})();
