@@ -465,3 +465,33 @@
   }, true);
   box.addEventListener("focusout", function (e) { if (e.target.classList && e.target.classList.contains("v3se")) setTimeout(function () { if (cur && document.activeElement !== e.target) finish(true); }, 120); }, true);
 })();
+
+/* Photo grid: load pictures as they scroll into view (48 full-size originals at once swamp the connection, so the ones you can see came last). */
+(function () {
+  var MP = window.MP; if (!MP) return;
+  var grid = document.getElementById("pgrid"); if (!grid || !window.IntersectionObserver) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      var t = en.target; io.unobserve(t);
+      var u = t.getAttribute("data-v3bg"); if (!u) return;
+      t.removeAttribute("data-v3bg");
+      var im = new Image();
+      im.onload = function () { t.style.backgroundImage = 'url("' + u + '")'; t.classList.add("v3ld"); };
+      im.onerror = function () { t.style.backgroundImage = 'url("' + u + '")'; };
+      im.src = u;
+    });
+  }, { rootMargin: "250px 0px" });
+  function scan() {
+    if (!document.body.classList.contains("mob")) return;
+    var tiles = grid.querySelectorAll(".ptile:not([data-v3seen])");
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i]; t.setAttribute("data-v3seen", "1");
+      var m = /url\((["']?)(.+?)\1\)/.exec(t.style.backgroundImage || ""); if (!m) continue;
+      t.setAttribute("data-v3bg", m[2]); t.style.backgroundImage = "";
+      io.observe(t);
+    }
+  }
+  new MutationObserver(scan).observe(grid, { childList: true });
+  scan();
+})();

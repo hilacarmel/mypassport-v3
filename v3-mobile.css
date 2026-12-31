@@ -715,3 +715,5 @@ body.mob:not(.obw) #itin .istop .v3sconf{flex:0 0 100%;width:100%;box-sizing:bor
 body.mob:not(.obw) #itin .istop:has(.v3sconf):not(.v3ed){padding-right:0}
 body.mob:not(.obw) #itin .istop:has(.v3sconf):not(.v3ed) > span:not(.v3sact){padding-right:76px;box-sizing:border-box}
 body.mob:not(.obw) #itin .v3sq{white-space:nowrap}
+
+body.mob:not(.obw) #pgrid .ptile{background-color:#ece6d6}
