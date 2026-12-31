@@ -62,7 +62,9 @@
   }
   function open() {
     var up = isUp();
-    menu.innerHTML = '<button type="button" data-a="edit">' + (up ? "Edit plan" : "Edit trip") + '</button><button type="button" data-a="del" class="d">' + (up ? "Delete plan" : "Delete trip") + "</button>";
+    var on = tc.querySelector(".ttab.on"), tab = on ? on.getAttribute("data-t") : "story";
+    var lab = tab === "story" ? "Edit trip" : "Edit name, date & photos";
+    menu.innerHTML = (up ? "" : '<button type="button" data-a="edit">' + lab + "</button>") + '<button type="button" data-a="del" class="d">' + (up ? "Delete plan" : "Delete trip") + "</button>";
     menu.hidden = false;
   }
   document.addEventListener("click", function (e) {
