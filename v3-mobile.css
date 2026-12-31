@@ -757,11 +757,6 @@ body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over:hover{box-shadow:none}
 #mob .mgrid .mst.sw{height:116px}
 #mob .mgrid .mst.sw .cy{font-size:22px}
 
-/* faint flag behind the stamp on the country page */
-body.mob:not(.obw) #ccard .dleft{position:relative;overflow:hidden;isolation:isolate}
-body.mob:not(.obw) #ccard .v3cfl{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);background-size:cover;background-position:center;opacity:.2;filter:blur(34px) saturate(1.1);z-index:-1;line-height:1;display:none}
-body.mob:not(.obw) #ccard .v3cfl.fi{display:block}
-
 /* no "shared with friends" badge on stamp cards */
 #mob .mst .shr,#mob .mst.on .shr{display:none!important}
 
@@ -794,3 +789,12 @@ body.mob:not(.obw) #fvw .mgrid .mst small{display:none}
 
 /* country page: section label and trip count on one line, flush with the cards */
 body.mob:not(.obw) #ccard .dh{align-items:baseline;padding-right:0}
+
+/* country page: friend-style stamp card, plain header */
+body.mob:not(.obw) #ccard .v3ccard{position:relative;width:min(320px,calc(100% - 32px));box-sizing:border-box;margin:54px auto 10px;padding:26px 16px 22px;border:3px solid var(--c);border-radius:20px;background:#fff;box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 8px var(--c);color:var(--c);text-align:center}
+body.mob:not(.obw) #ccard .v3ccard b{display:block;margin:0 0 4px;font:700 38px/1.05 'Playfair Display',Georgia,serif}
+body.mob:not(.obw) #ccard .v3ccard.lg b{font-size:30px}
+body.mob:not(.obw) #ccard .v3ccard span{display:block;font:400 14px Inter,sans-serif}
+body.mob:not(.obw) #ccard #cstamp,body.mob:not(.obw) #ccard #cname,body.mob:not(.obw) #ccard #csum,body.mob:not(.obw) #ccard .v3cfl{display:none!important}
+body.mob:not(.obw) #ccard .dleft{background:transparent;text-align:center;padding-bottom:6px}
+body.mob:not(.obw) #ccard #ctrips .trow .tm{display:none}

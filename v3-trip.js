@@ -635,24 +635,22 @@
   MP.hitAt = safe;
 })();
 
-/* Country page: the country's flag, faint, behind the stamp. */
+/* Country page: same boxed stamp card as a friend's country page (no flag, no rough stamp). */
 (function () {
   var MP = window.MP; if (!MP) return;
   var cc = document.getElementById("ccard"), nm = document.getElementById("cname"); if (!cc || !nm) return;
   var left = cc.querySelector(".dleft"); if (!left) return;
-  var fl = document.createElement("span"); fl.className = "v3cfl"; fl.setAttribute("aria-hidden", "true"); left.insertBefore(fl, left.firstChild);
-  var ALIAS = { "USA": "US", "United States": "US", "UK": "GB", "UAE": "AE", "Czechia": "CZ", "South Korea": "KR", "Russia": "RU", "Vietnam": "VN", "Turkey": "TR", "Turkiye": "TR", "Ivory Coast": "CI" };
-  function iso() {
-    var c = null; try { c = MP.curCountry; } catch (e) {}
-    var n = c && c.name; if (!n) return "";
-    var ci = MP.CISO || {}, w = n;
-    try { if (typeof MP.worldName === "function") w = MP.worldName(n); } catch (e) {}
-    var k = ci[w] || ci[n] || ALIAS[n] || "";
-    return /^[A-Za-z]{2}$/.test(k) ? k.toLowerCase() : "";
-  }
+  var card = document.createElement("div"); card.className = "mfcard v3ccard"; left.insertBefore(card, left.firstChild);
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function sync() {
-    var k = iso();
-    fl.className = "v3cfl" + (k ? " fi fi-" + k : "");
+    var c = null; try { c = MP.curCountry; } catch (e) {}
+    if (!c || !c.name) return;
+    var n = 0; try { n = c.trips.filter(function (t) { return !(typeof MP.isBare === "function" && MP.isBare(t)); }).length; } catch (e) {}
+    var name = c.name === "USA" ? "United States" : c.name;
+    var sub = (n ? n + (n === 1 ? " trip" : " trips") + " \u00b7 " : "") + "since " + c.since;
+    card.style.setProperty("--c", window.V3MobPal ? window.V3MobPal(c.name) : "#8a6f2c");
+    card.className = "mfcard v3ccard" + (name.length > 13 ? " lg" : "");
+    card.innerHTML = "<b>" + esc(name) + "</b><span>" + esc(sub) + "</span>";
   }
   new MutationObserver(sync).observe(nm, { childList: true, characterData: true, subtree: true });
   new MutationObserver(function () { if (!cc.hidden) sync(); }).observe(cc, { attributes: true, attributeFilter: ["hidden"] });
