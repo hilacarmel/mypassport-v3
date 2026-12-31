@@ -6,7 +6,7 @@
 <meta name="claude:search" content="An interactive preview of a travel passport that opens like a physical book: the cover hinges open, the first page turns, and it settles into a two-page spread. Click the cover to open, click the left arrow to close. Built as one page with real 3D CSS, a green leather cover and cream paper, with no sparkle effects. Also called a passport opening animation prototype.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="v3-mobile.css?v=20261231d">
+<link rel="stylesheet" href="v3-mobile.css?v=20261231e">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--W:410px;--H:580px;--k:1;--green:#214a3a;--gold:#a58b50;--paper:#fbf9f3;--ink:#1f2a25;--fit:1}
@@ -1487,7 +1487,7 @@ function boot(){
  addEventListener('pointermove',function(e){var c=where(e);hover=live()&&c.inside;hovX=c.x;hovY=c.y;if(!drag){hovC=null;if(hover&&!pick(e)){var iv=proj.invert([c.x,c.y]);if(iv)for(var wi=0;wi<WORLD.length;wi++){if(d3.geoContains({type:'Feature',geometry:WORLD[wi].g},iv)){hovC=wi;break}}}if(live())document.body.style.cursor=hover?(hovC!==null?'pointer':'grab'):'';return}hovC=null;
   var f=1/(parseFloat(getComputedStyle(root).getPropertyValue('--fit'))||1),k=.45*f,r=drag.r;moved=Math.max(moved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));if(moved>8)proj.rotate([r[0]+(e.clientX-drag.x)*k,Math.max(-80,Math.min(80,r[1]-(e.clientY-drag.y)*k))])},true);
  addEventListener('pointerup',function(e){if(drag&&moved<=8){var q=pick(e),again=q&&q===sel;sel=q||null;if(!q){extras=[];document.getElementById('lgfr').style.display='none';var cc=where(e);if(cc.inside&&typeof openGC==='function'){var inv=proj.invert([cc.x,cc.y]);if(inv){for(var wi=0;wi<WORLD.length;wi++){if(d3.geoContains({type:'Feature',geometry:WORLD[wi].g},inv)){openGC(WORLD[wi]);break}}}}}if(q)fly(q[3],q[4]);if(again&&typeof openGC==='function'){var wc=WORLD.filter(function(w){return w.n===wname(q[1])})[0];if(wc)openGC(wc)}}drag=null;document.body.style.cursor=hover?'grab':''},true);
- addEventListener('wheel',function(e){if(!live())return;var c=where(e);if(!c.inside)return;e.preventDefault();if(Math.abs(e.deltaY)<2)return;var n=Date.now();if(n-(window.__zw||0)<140)return;window.__zw=n;setZoom(e.deltaY<0?1:-1)},{capture:true,passive:false});
+ addEventListener('wheel',function(e){if(!live())return;if(document.body.classList.contains('mob')&&e.target.closest&&e.target.closest('#mob,.detail'))return;var c=where(e);if(!c.inside)return;e.preventDefault();if(Math.abs(e.deltaY)<2)return;var n=Date.now();if(n-(window.__zw||0)<140)return;window.__zw=n;setZoom(e.deltaY<0?1:-1)},{capture:true,passive:false});
  addEventListener('pointercancel',function(){drag=null;leave()},true);addEventListener('blur',leave);document.addEventListener('mouseleave',leave);
  function frame(t){requestAnimationFrame(frame);if(!body.classList.contains('is-open')||!body.classList.contains('p2')||body.classList.contains('p3')||gcopen){last=t;return}
   if(t<(window.__flipT||0)){last=t;return}
@@ -2058,21 +2058,21 @@ Object.defineProperty(window.MP,'openProfile',{get:function(){return openProfile
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="v3-friends.js?v=20261231d"></script>
-<script src="v3-stamps.js?v=20261231d"></script>
-<script src="v3-ftrips.js?v=20261231d"></script>
-<script src="v3-msgs.js?v=20261231d"></script>
-<script src="v3-itin.js?v=20261231d"></script>
-<script src="v3-explore.js?v=20261231d"></script>
-<script src="v3-cities.js?v=20261231d"></script>
-<script src="v3-events.js?v=20261231d"></script>
-<script src="v3-trip.js?v=20261231d"></script>
-<script src="v3-upcoming.js?v=20261231d"></script>
-<script src="v3-manage.js?v=20261231d"></script>
-<script src="v3-mobile.js?v=20261231d"></script>
-<script src="v3-privacy.js?v=20261231d"></script>
-<script src="v3-session.js?v=20261231d"></script>
-<script src="v3-reset.js?v=20261231d"></script>
-<script src="v3-data.js?v=20261231d"></script>
+<script src="v3-friends.js?v=20261231e"></script>
+<script src="v3-stamps.js?v=20261231e"></script>
+<script src="v3-ftrips.js?v=20261231e"></script>
+<script src="v3-msgs.js?v=20261231e"></script>
+<script src="v3-itin.js?v=20261231e"></script>
+<script src="v3-explore.js?v=20261231e"></script>
+<script src="v3-cities.js?v=20261231e"></script>
+<script src="v3-events.js?v=20261231e"></script>
+<script src="v3-trip.js?v=20261231e"></script>
+<script src="v3-upcoming.js?v=20261231e"></script>
+<script src="v3-manage.js?v=20261231e"></script>
+<script src="v3-mobile.js?v=20261231e"></script>
+<script src="v3-privacy.js?v=20261231e"></script>
+<script src="v3-session.js?v=20261231e"></script>
+<script src="v3-reset.js?v=20261231e"></script>
+<script src="v3-data.js?v=20261231e"></script>
 </body>
 </html>
