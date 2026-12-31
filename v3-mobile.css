@@ -756,7 +756,3 @@ body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over:hover{box-shadow:none}
 #mob .mgrid .mst.sw .cc{display:none}
 #mob .mgrid .mst.sw{height:116px}
 #mob .mgrid .mst.sw .cy{font-size:22px}
-
-/* round flag, top right; the shared badge moves to the bottom right */
-#mob .mgrid .mst.sw .flg{position:absolute;right:12px;top:12px;width:26px;height:26px;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 1px rgba(31,42,36,.14);line-height:1}
-#mob .mgrid .mst.sw .shr{top:auto;bottom:11px;right:11px}
