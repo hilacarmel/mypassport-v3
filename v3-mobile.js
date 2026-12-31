@@ -191,6 +191,8 @@
     function inits(n) { return esc(inis(n)); }
     function col(n) { var f = cur.friends.filter(function (x) { return x[0] === n; })[0]; return f ? f[2] : "#5f8a74"; }
     window.V3MobPal = function (s) { return hashPal(s); };
+    var EARTH = ["#b9674a", "#87977a", "#6f8799", "#c99a45", "#c98f80", "#7a5a44", "#8a8a55", "#5f6f7a"];
+    function earth(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return EARTH[h % EARTH.length]; }
     function hashPal(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return PAL[h % PAL.length]; }
     function name() { return ((PROF.name || "My account") + "").trim() || "My account"; }
     function ini2(n) { var p = n.split(/\s+/).filter(Boolean); return ((p[0] || "?").charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : (p[0] || "").charAt(1))).toUpperCase(); }
@@ -319,7 +321,7 @@
             h += '<div class="mst up" role="button" tabindex="0" data-u="' + ix + '" aria-label="Open ' + esc(t[0]) + ' trip"><div class="cc">UPCOMING</div><div class="cy">' + esc(t[0]) + '</div>' + (t[0] === cn ? "" : '<div class="co">' + esc(cn) + '</div>') + '<div class="dt">' + esc(t.range || "Dates to be decided") + '</div></div>';
         });
         countries.forEach(function (c, i) {
-            var colr = hashPal(c.name), city = "";
+            var colr = earth(c.name), city = "";
             var nt = 0; try { nt = c.trips.filter(function (t) { return !(typeof isBare === "function" && isBare(t)); }).length; } catch (e) {}
             var big = c.name, small = nt ? nt + (nt === 1 ? " trip" : " trips") : "";
             var cc = (CISO[c.name] || c.name.replace(/[^A-Za-z]/g, "").slice(0, 3)).toUpperCase();
