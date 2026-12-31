@@ -220,8 +220,9 @@
     if (!tc.classList.contains("v3reorder") || (e.pointerType === "mouse" && e.button !== 0)) return;
     var tile = e.target && e.target.closest && e.target.closest("#pgrid .ptile"); if (!tile) return;
     tile.draggable = false;  /* stop the browser's own drag so our pointer drag works */
-    st = { tile: tile, from: +tile.getAttribute("data-i"), x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, on: false, id: e.pointerId, touch: e.pointerType !== "mouse" };
-    if (st.touch) { var me = st; timer = setTimeout(function () { if (st === me && !me.on) begin(); }, 260); }  /* touch: press and hold, so normal swipes still scroll */
+    var grip = !!(e.target.closest && e.target.closest(".v3grip"));
+    st = { tile: tile, from: +tile.getAttribute("data-i"), x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, on: false, id: e.pointerId, touch: e.pointerType !== "mouse" && !grip };
+    if (st.touch) { var me = st; timer = setTimeout(function () { if (st === me && !me.on) begin(); }, 180); }  /* touch: press and hold, so normal swipes still scroll */
   }, true);
   window.addEventListener("pointermove", function (e) {
     if (!st || e.pointerId !== st.id) return;
@@ -250,4 +251,17 @@
   window.addEventListener("pointerup", up, true);
   window.addEventListener("pointercancel", up, true);
   window.addEventListener("click", function (e) { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+
+/* a small grip on each photo in edit mode: drag from it right away (no hold needed) */
+(function () {
+  var tc = document.getElementById("tcard"), g = document.getElementById("pgrid"); if (!tc || !g) return;
+  function add() {
+    if (!tc.classList.contains("v3reorder")) return;
+    var ts = g.querySelectorAll(".ptile");
+    for (var i = 0; i < ts.length; i++) if (!ts[i].querySelector(".v3grip")) { var e = document.createElement("i"); e.className = "v3grip"; e.textContent = "\u2807"; ts[i].appendChild(e); }
+  }
+  new MutationObserver(add).observe(g, { childList: true });
+  new MutationObserver(add).observe(tc, { attributes: true, attributeFilter: ["class"] });
+  add();
 })();
