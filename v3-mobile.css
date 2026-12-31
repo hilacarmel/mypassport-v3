@@ -637,3 +637,4 @@ body.mob:not(.obw) #tcard.v3blogempty #tp-blog .btitle,body.mob:not(.obw) #tcard
 #v3be p{margin:0;max-width:300px;font:400 16px/1.5 'Source Serif 4',Georgia,serif;color:#6b6350}
 #v3be button{margin-top:8px;border:0;border-radius:999px;background:#214a3a;color:#fff;font:600 15px Inter,sans-serif;padding:13px 26px;cursor:pointer}
 #v3be small{font:400 12px Inter,sans-serif;color:#9a8f6e}
+body.mob:not(.obw) #tcard #tp-itin > .dh{display:none}
