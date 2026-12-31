@@ -698,3 +698,20 @@ body.mob:not(.obw) #itin .v3sq{flex:1;font:500 13px Inter,sans-serif;color:#6b63
 body.mob:not(.obw) #itin .v3sconf button{height:34px;padding:0 16px;border-radius:999px;font:600 13px Inter,sans-serif;cursor:pointer}
 body.mob:not(.obw) #itin .v3skeep{background:#fff;border:1px solid #cbbf98;color:#7a6228}
 body.mob:not(.obw) #itin .v3sgo{background:#a3374f;border:1px solid #a3374f;color:#fff}
+
+/* per-line pencil + x */
+body.mob:not(.obw) #itin .istop:has(.v3sact){position:relative;padding-right:76px}
+body.mob:not(.obw) #itin .istop .v3sact{position:absolute;top:7px;right:0;display:flex;gap:6px;flex:none;width:auto;padding:0}
+body.mob:not(.obw) #itin .istop.v3ed .v3sact{top:12px;right:12px;transform:none}
+body.mob:not(.obw) #itin .v3sact button{width:30px;height:30px;border-radius:50%;border:1px solid #e3d9bd;background:#fff center/14px no-repeat;padding:0;cursor:pointer}
+body.mob:not(.obw) #itin .v3sact button.v3sed{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a6228' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E")}
+body.mob:not(.obw) #itin .istop.v3ed .v3sact button.v3sed{background-color:#214a3a;border-color:#214a3a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+body.mob:not(.obw) #itin .v3sact button.v3sx2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3374f' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")}
+body.mob:not(.obw) #itin .istop.v3ed{padding-right:14px}
+body.mob:not(.obw) #itin .v3sdel{display:none}
+
+body.mob:not(.obw) #itin .istop:has(.v3sconf){flex-wrap:wrap}
+body.mob:not(.obw) #itin .istop .v3sconf{flex:0 0 100%;width:100%;box-sizing:border-box}
+body.mob:not(.obw) #itin .istop:has(.v3sconf):not(.v3ed){padding-right:0}
+body.mob:not(.obw) #itin .istop:has(.v3sconf):not(.v3ed) > span:not(.v3sact){padding-right:76px;box-sizing:border-box}
+body.mob:not(.obw) #itin .v3sq{white-space:nowrap}
