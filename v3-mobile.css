@@ -735,3 +735,11 @@ body.mob:not(.obw) #ccard.v3cedit #ctrips .trow{position:relative;padding-right:
 body.mob:not(.obw) #ccard.v3cedit #ctrips .trow .ch{display:none}
 body.mob:not(.obw) .v3trx{position:absolute;top:50%;right:12px;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid #e6c3cb;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3374f' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center/14px no-repeat;cursor:pointer}
 body.mob:not(.obw) #v3crm{display:block;width:calc(100% - 4px);margin:18px 2px 8px;height:46px;border-radius:23px;border:1px solid #e6c3cb;background:#fff;color:#a3374f;font:600 14.5px Inter,sans-serif;cursor:pointer}
+
+/* Edit trip photos: no dots; gold ring on hover, soft wash on the photo you are about to swap with */
+body.mob:not(.obw) #tcard.v3reorder #pgrid .v3grip{display:none!important}
+body.mob:not(.obw) #tcard.v3reorder:not(.v3sel) #pgrid .ptile{cursor:grab;transition:box-shadow .15s}
+body.mob:not(.obw) #tcard.v3reorder:not(.v3sel) #pgrid .ptile:hover,body.mob:not(.obw) #tcard.v3reorder:not(.v3sel) #pgrid .ptile.v3drag{box-shadow:0 0 0 3px #d1a444}
+body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over{box-shadow:none;transform:none}
+body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(251,249,243,.58);pointer-events:none}
+body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over:hover{box-shadow:none}
