@@ -615,3 +615,8 @@ body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over{box-shadow:0 0 0 3px #d
 .v3grip{display:none}
 body.mob:not(.obw) #tcard.v3reorder #pgrid .v3grip{display:flex;position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;background:rgba(255,255,255,.85);color:#214a3a;font:700 18px/1 Inter,sans-serif;font-style:normal;touch-action:none;cursor:grab;z-index:2}
 .v3ghost .v3grip{display:none!important}
+
+/* ---------- trip and country pages are full pages, not bottom sheets ---------- */
+body.mob:not(.obw) .detail:has(#tcard:not([hidden])),body.mob:not(.obw) .detail:has(#ccard:not([hidden])){top:var(--mhd);bottom:var(--mtab);left:0;right:0;inset:var(--mhd) 0 var(--mtab) 0;background:#fbf9f3;align-items:stretch;justify-content:stretch}
+body.mob:not(.obw) #tcard:not([hidden]),body.mob:not(.obw) #ccard:not([hidden]){width:100%;max-height:none;height:100%;border-radius:0;box-shadow:none;overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box;grid-template-rows:auto auto;align-content:start}
+body.mob:not(.obw) #tcard.v3full{min-height:0}
