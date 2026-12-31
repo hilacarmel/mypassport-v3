@@ -122,11 +122,12 @@
             '<button type="button" class="sxbig' + (pend ? " done" : "") + '" data-a="xsw"' + (pend ? " disabled" : "") + '>' + (pend ? "Requested \u2713" : "Swap passports") + '</button></div>';
         else {
             try { both = cmp(S.c).both; } catch (e) {}
-            var list = S.c.slice().sort(function (a, b) { return String(a).localeCompare(String(b), undefined, { sensitivity: "base" }); }), show = SPALL[q.u] ? list : list.slice(0, 9);
+            var list = window.V3FS ? V3FS.sort(S.c, V3FS.ix()) : S.c.slice(), show = SPALL[q.u] ? list : list.slice(0, 9);
             h += '<div class="sxban"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a6228" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div>' + (both.length ? 'You have <b>' + both.length + (both.length === 1 ? ' country' : ' countries') + '</b> in common' : 'No countries in common yet') + '</div></div>';
             h += '<div class="mfvh"><b>' + esc(pre) + '&rsquo;s stamps</b><span>Public</span></div>';
             if (!list.length) h += '<div class="sxmsg">' + esc(pre) + ' has no stamps yet.</div>';
             else {
+                h += '<div class="msortr"><button type="button" class="msort" data-a="fsort" aria-label="Change sort order"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>' + (window.V3FS ? V3FS.label() : "A\u2013Z") + '</button><span>Tap to change</span></div>';
                 h += '<div class="mgrid">' + show.map(function (x) {
                     var iso = (CISO[x] || x.slice(0, 3)).toUpperCase();
                     return '<div class="mst" style="--c:' + (window.V3MobPal ? V3MobPal(x) : "#214a3a") + '"><small>' + esc(iso) + '</small><b>' + esc(shortC(x)) + '</b>' + (both.indexOf(x) > -1 ? '<span class="both">YOU BOTH</span>' : "") + '</div>';
@@ -160,6 +161,8 @@
             V3F.requestSwap(q.u, q.n).then(function () { SWREQ[q.n] = 1; if (fstr === q) renderFV(); }).catch(function (err) { sw.disabled = false; toast("Could not send the request: " + errText(err)); });
             return;
         }
+        var fs = t.closest("#fvw [data-a=fsort]");
+        if (fs && fstr) { e.stopPropagation(); e.preventDefault(); V3FS.toggle(); renderFV(); return; }
         var mo = t.closest("#fvw [data-a=xmore]");
         if (mo && fstr) { e.stopPropagation(); e.preventDefault(); SPALL[fstr.u] = !SPALL[fstr.u]; renderFV(); return; }
         var xt = t.closest(".xt");

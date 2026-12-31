@@ -311,6 +311,12 @@
     }
 
     /* ---------- Stamps ---------- */
+    window.V3FS = {
+        ix: function () { var v = 0; try { v = +localStorage.getItem("v3friendsort") || 0; } catch (e) {} return v === 1 ? 1 : 0; },
+        label: function () { return V3FS.ix() === 1 ? "Newest" : "A\u2013Z"; },
+        toggle: function () { try { localStorage.setItem("v3friendsort", String(V3FS.ix() === 1 ? 0 : 1)); } catch (e) {} },
+        sort: function (list, ix) { var l = list.slice(); if (ix === 1) return l.reverse(); return l.sort(function (a, b) { return String(a).localeCompare(String(b), undefined, { sensitivity: "base" }); }); }
+    };
     var SORTS = ["A\u2013Z", "Newest", "Most trips"];
     function sortIx() { var v = 0; try { v = +localStorage.getItem("v3stampsort") || 0; } catch (e) {} return v >= 0 && v < 3 ? v : 0; }
     function lastYr(c) { var m = 0; try { c.trips.forEach(function (t) { var d = Date.parse(t[2]), y = isNaN(d) ? new Date(+String(t[2]).slice(-4) || 0, 0, 1).getTime() : d; if (y > m) m = y; }); } catch (e) {} return m; }
@@ -597,7 +603,7 @@
         }
         var g = box.querySelector(".mgrid");
         if (g) {
-            var list = d.c.slice().sort(function (a, b) { return String(a).localeCompare(String(b), undefined, { sensitivity: "base" }); }), show = fvAll ? list : list.slice(0, 9);
+            var list = V3FS.sort(d.c, V3FS.ix()), show = fvAll ? list : list.slice(0, 9);
             g.innerHTML = show.map(function (x) {
                 var c = hashPal(x), iso = (CISO[x] || x.slice(0, 3)).toUpperCase(), both = cm.both.indexOf(x) > -1;
                 return '<div class="mst" data-c="' + esc(x) + '" style="--c:' + c + '"><small>' + esc(iso) + '</small><b>' + esc(shortC(x)) + '</b>' + (both ? '<span class="both">YOU BOTH</span>' : '') + '</div>';
@@ -613,6 +619,9 @@
             var lab = document.createElement("div"); lab.className = "mfvh";
             lab.innerHTML = '<b>' + esc(n.split(" ")[0]) + "'s stamps</b><span>Friends only</span>";
             g.parentNode.insertBefore(lab, g);
+            var sr = document.createElement("div"); sr.innerHTML = '<div class="msortr"><button type="button" class="msort" data-a="fsort" aria-label="Change sort order"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>' + (window.V3FS ? V3FS.label() : "A\u2013Z") + '</button><span>Tap to change</span></div>'; sr = sr.firstChild;
+            sr.querySelector(".msort").addEventListener("click", function () { V3FS.toggle(); box.innerHTML = ""; renderFV(); });
+            g.parentNode.insertBefore(sr, g);
         }
         Array.prototype.forEach.call(box.querySelectorAll(".fvbody > .sec"), function (x) { if (!x.nextElementSibling) x.parentNode.removeChild(x); });
         var back = box.querySelector("#fvback"); if (back) back.innerHTML = "&#8249; " + (fvFromMsg ? "Messages" : "Friends");
