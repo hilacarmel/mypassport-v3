@@ -753,3 +753,6 @@ body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over:hover{box-shadow:none}
 #mob .mgrid .mst.sw .co{color:#6b6350;font-size:12.5px}
 #mob .mgrid .mst.sw .dt{color:#a29878;font-size:11px}
 #mob .mgrid .mst.sw .shr{right:11px;top:11px}
+#mob .mgrid .mst.sw .cc{display:none}
+#mob .mgrid .mst.sw{height:116px}
+#mob .mgrid .mst.sw .cy{font-size:22px}
