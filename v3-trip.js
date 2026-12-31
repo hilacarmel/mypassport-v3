@@ -190,3 +190,56 @@
   }, true);
   new MutationObserver(function () { if (!tc.classList.contains("v3reorder")) clear(); }).observe(tc, { attributes: true, attributeFilter: ["class"] });
 })();
+
+/* Edit mode: press a photo and drag it onto another spot to move it there. */
+(function () {
+  var tc = document.getElementById("tcard"); if (!tc) return;
+  var st = null, ghost = null, over = null, swallow = false;
+  function tileAt(x, y) {
+    var els = document.elementsFromPoint(x, y);
+    for (var i = 0; i < els.length; i++) { if (els[i].classList && els[i].classList.contains("ptile") && tc.contains(els[i])) return els[i]; }
+    return null;
+  }
+  function end() {
+    if (ghost) { ghost.remove(); ghost = null; }
+    if (st && st.tile) st.tile.classList.remove("v3drag");
+    if (over) { over.classList.remove("v3over"); over = null; }
+    st = null;
+  }
+  window.addEventListener("pointerdown", function (e) {
+    if (!tc.classList.contains("v3reorder") || (e.pointerType === "mouse" && e.button !== 0)) return;
+    var tile = e.target && e.target.closest && e.target.closest("#pgrid .ptile"); if (!tile) return;
+    tile.draggable = false;  /* stop the browser's own drag so our pointer drag works */
+    st = { tile: tile, from: +tile.getAttribute("data-i"), x: e.clientX, y: e.clientY, on: false, id: e.pointerId };
+  }, true);
+  window.addEventListener("pointermove", function (e) {
+    if (!st || e.pointerId !== st.id) return;
+    if (!st.on) {
+      if (Math.abs(e.clientX - st.x) + Math.abs(e.clientY - st.y) < 8) return;
+      st.on = true;
+      var r = st.tile.getBoundingClientRect();
+      ghost = st.tile.cloneNode(true); ghost.className = "ptile v3ghost";
+      ghost.style.cssText += ";position:fixed;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;pointer-events:none;z-index:2147483000;margin:0";
+      st.dx = e.clientX - r.left; st.dy = e.clientY - r.top;
+      document.body.appendChild(ghost); st.tile.classList.add("v3drag");
+      var pk = tc.querySelector("#pgrid .ptile.v3pick"); if (pk) pk.classList.remove("v3pick");
+    }
+    e.preventDefault();
+    ghost.style.left = (e.clientX - st.dx) + "px"; ghost.style.top = (e.clientY - st.dy) + "px";
+    var t = tileAt(e.clientX, e.clientY);
+    if (t !== over) { if (over) over.classList.remove("v3over"); over = (t && t !== st.tile) ? t : null; if (over) over.classList.add("v3over"); }
+  }, { capture: true, passive: false });
+  function up(e) {
+    if (!st || e.pointerId !== st.id) return;
+    var did = st.on, from = st.from, t = e.type === "pointerup" ? tileAt(e.clientX, e.clientY) : null;
+    end();
+    if (did) {
+      swallow = true; setTimeout(function () { swallow = false; }, 400);
+      var to = t ? +t.getAttribute("data-i") : -1;
+      if (to > -1 && to !== from) { try { if (window.V3M && V3M.movePhoto) V3M.movePhoto(from, to); } catch (x) { console.warn(x); } }
+    }
+  }
+  window.addEventListener("pointerup", up, true);
+  window.addEventListener("pointercancel", up, true);
+  window.addEventListener("click", function (e) { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
+})();

@@ -607,3 +607,8 @@ body.mob:not(.obw) #v3pbar{position:sticky;bottom:10px;display:flex;align-items:
 body.mob:not(.obw) #v3pbar span{flex:1 1 100%}
 body.mob:not(.obw) #v3pbar button{border:0;border-radius:999px;padding:7px 14px;background:#fff;color:#214a3a;font:600 13px Inter,sans-serif;cursor:pointer}
 body.mob:not(.obw) #v3pbar button[data-a=cancel]{background:rgba(255,255,255,.18);color:#fff}
+body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile{touch-action:none;-webkit-user-select:none;user-select:none}
+body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3drag{opacity:.3;animation:none}
+body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over{box-shadow:0 0 0 3px #d1a444;transform:scale(1.04);animation:none}
+.v3ghost{transform:scale(1.06) rotate(2deg);box-shadow:0 14px 30px rgba(31,42,36,.4);border-radius:14px;opacity:.95;overflow:hidden}
+.v3ghost .v3mv{display:none!important}
