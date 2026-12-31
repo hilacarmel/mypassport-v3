@@ -761,3 +761,6 @@ body.mob:not(.obw) #tcard.v3reorder #pgrid .ptile.v3over:hover{box-shadow:none}
 body.mob:not(.obw) #ccard .dleft{position:relative;overflow:hidden;isolation:isolate}
 body.mob:not(.obw) #ccard .v3cfl{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);background-size:cover;background-position:center;opacity:.2;filter:blur(34px) saturate(1.1);z-index:-1;line-height:1;display:none}
 body.mob:not(.obw) #ccard .v3cfl.fi{display:block}
+
+/* no "shared with friends" badge on stamp cards */
+#mob .mst .shr,#mob .mst.on .shr{display:none!important}
