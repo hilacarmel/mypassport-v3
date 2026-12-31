@@ -122,7 +122,7 @@
             '<button type="button" class="sxbig' + (pend ? " done" : "") + '" data-a="xsw"' + (pend ? " disabled" : "") + '>' + (pend ? "Requested \u2713" : "Swap passports") + '</button></div>';
         else {
             try { both = cmp(S.c).both; } catch (e) {}
-            var list = S.c, show = SPALL[q.u] ? list : list.slice(0, 9);
+            var list = S.c.slice().sort(function (a, b) { return String(a).localeCompare(String(b), undefined, { sensitivity: "base" }); }), show = SPALL[q.u] ? list : list.slice(0, 9);
             h += '<div class="sxban"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a6228" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div>' + (both.length ? 'You have <b>' + both.length + (both.length === 1 ? ' country' : ' countries') + '</b> in common' : 'No countries in common yet') + '</div></div>';
             h += '<div class="mfvh"><b>' + esc(pre) + '&rsquo;s stamps</b><span>Public</span></div>';
             if (!list.length) h += '<div class="sxmsg">' + esc(pre) + ' has no stamps yet.</div>';

@@ -587,7 +587,7 @@
         }
         var g = box.querySelector(".mgrid");
         if (g) {
-            var list = d.c.slice().reverse(), show = fvAll ? list : list.slice(0, 9);
+            var list = d.c.slice().sort(function (a, b) { return String(a).localeCompare(String(b), undefined, { sensitivity: "base" }); }), show = fvAll ? list : list.slice(0, 9);
             g.innerHTML = show.map(function (x) {
                 var c = hashPal(x), iso = (CISO[x] || x.slice(0, 3)).toUpperCase(), both = cm.both.indexOf(x) > -1;
                 return '<div class="mst" data-c="' + esc(x) + '" style="--c:' + c + '"><small>' + esc(iso) + '</small><b>' + esc(shortC(x)) + '</b>' + (both ? '<span class="both">YOU BOTH</span>' : '') + '</div>';
