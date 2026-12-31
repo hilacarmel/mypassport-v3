@@ -592,15 +592,11 @@
         var live = d.now && d.now.live ? "In " + d.now.city + " now" : "";
         var info = card.querySelector(":scope > div:not(.ring):not(.av):not(.mfvc)"); if (live && info) { var lv = document.createElement("em"); lv.className = "mfvlive"; lv.textContent = "\u25CF " + live; info.appendChild(lv); }
         var st = document.createElement("div"); st.className = "mfvc";
-        st.innerHTML = '<div><b>' + d.c.length + '</b><small>COUNTRIES</small></div><div><b>' + cm.both.length + '</b><small>IN COMMON</small></div>';
+        st.innerHTML = '<div><b>' + d.c.length + '</b><small>COUNTRIES</small></div><button type="button" class="mfvcm" aria-label="See what you have in common"><b>' + cm.both.length + '</b><small>IN COMMON &#8250;</small></button>';
         card.appendChild(st);
+        var cmb = st.querySelector(".mfvcm");
+        if (cmb) cmb.addEventListener("click", function (ev) { ev.stopPropagation(); try { fvTab("compare"); } catch (e) {} });
         var tabs = box.querySelector(".fvtabs");
-        if (tabs && cm.both.length) {
-            var bn = document.createElement("div"); bn.className = "mfvb";
-            var names = cm.both.slice(0, 2).map(function (x) { return shortC(x); });
-            bn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a6228" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div>You have both been to <b>' + esc(names.join(" and ")) + '</b>' + (cm.both.length > 2 ? ' and ' + (cm.both.length - 2) + ' more' : '') + '</div>';
-            tabs.parentNode.insertBefore(bn, tabs);
-        }
         var g = box.querySelector(".mgrid");
         if (g) {
             var list = V3FS.sort(d.c, V3FS.ix()), show = fvAll ? list : list.slice(0, 9);

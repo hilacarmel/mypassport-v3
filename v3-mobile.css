@@ -776,3 +776,7 @@ body.mob:not(.obw) #ccard .v3cfl.fi{display:block}
 #fvw .msort{display:inline-flex;align-items:center;gap:6px;border:1px solid #ece6d6;background:#fff;color:#6b6350;border-radius:999px;padding:6px 12px;font:500 13px Inter,sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none}
 #fvw .msort svg{color:#7a6228}
 #fvw .msortr span{font:400 12px Inter,sans-serif;color:#a89c78}
+
+/* "In common" stat is tappable */
+body.mob:not(.obw) #fvw .mfvc .mfvcm{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:center;cursor:pointer;-webkit-appearance:none;appearance:none}
+body.mob:not(.obw) #fvw .mfvc .mfvcm small{color:#f5f0df}
