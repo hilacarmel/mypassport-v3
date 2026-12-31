@@ -625,3 +625,15 @@ body.mob:not(.obw) #tcard.v3full{min-height:0}
 body.mob:not(.obw) .detail:has(#acard:not([hidden])){top:var(--mhd);bottom:var(--mtab);left:0;right:0;inset:var(--mhd) 0 var(--mtab) 0;background:#fbf9f3;align-items:stretch;justify-content:stretch}
 body.mob:not(.obw) #acard:not([hidden]){width:100%;max-height:none;height:100%;border-radius:0;box-shadow:none;overflow-y:auto;-webkit-overflow-scrolling:touch;box-sizing:border-box}
 #mob .mstop .maddt{flex:none;height:34px;padding:0 15px;border:1px solid #cbbf98;border-radius:999px;background:#fff;color:#214a3a;font:600 13px Inter,sans-serif;cursor:pointer;margin-bottom:4px}
+
+/* Edit pill belongs to the Photos page (own trips) and to upcoming plans; Itinerary and Blog are edited right on the page */
+body.mob:not(.obw) #tcard.v3full:not(.up) #v3editpill,body.mob:not(.obw) #tcard.v3full:not(.up) #v3editmenu{display:none!important}
+/* blog empty state */
+#v3be{display:none}
+body.mob:not(.obw) #tcard.v3blogempty #v3be{display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 18px 10px;gap:10px}
+body.mob:not(.obw) #tcard.v3blogempty #tp-blog .btitle,body.mob:not(.obw) #tcard.v3blogempty #tp-blog textarea.blog{display:none}
+#v3be .v3be-i{width:76px;height:76px;border-radius:50%;background:#f2e8c9;display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 0 0 6px #fbf9f3,0 0 0 8px #e3d6ac}
+#v3be h3{margin:8px 0 0;font:700 24px/1.15 'Playfair Display',Georgia,serif;color:#214a3a}
+#v3be p{margin:0;max-width:300px;font:400 16px/1.5 'Source Serif 4',Georgia,serif;color:#6b6350}
+#v3be button{margin-top:8px;border:0;border-radius:999px;background:#214a3a;color:#fff;font:600 15px Inter,sans-serif;padding:13px 26px;cursor:pointer}
+#v3be small{font:400 12px Inter,sans-serif;color:#9a8f6e}

@@ -267,3 +267,30 @@
   new MutationObserver(add).observe(tc, { attributes: true, attributeFilter: ["class"] });
   add();
 })();
+
+/* Blog tab: a friendly empty state with a "Write one now" button instead of a bare empty editor. */
+(function () {
+  var tc = document.getElementById("tcard"), pane = document.getElementById("tp-blog"), ta = document.getElementById("story"), ti = document.getElementById("btitle");
+  if (!tc || !pane || !ta || !ti) return;
+  var writing = false;
+  var box = document.createElement("div"); box.id = "v3be";
+  box.innerHTML = '<div class="v3be-i" aria-hidden="true">\u270D\uFE0F</div><h3>This trip has no blog yet</h3>' +
+    '<p>Right now it\u2019s a novel with no pages. What did you eat twice? Who did you meet? What went hilariously wrong? Future you will want every detail, and your friends might too.</p>' +
+    '<button type="button" id="v3bewrite">Write one now</button><small>No pressure. Three sentences still count as a travel diary.</small>';
+  pane.insertBefore(box, ti);
+  function sync() {
+    var empty = !String(ta.value || "").trim();
+    var show = empty && !writing;
+    tc.classList.toggle("v3blogempty", show);
+  }
+  box.addEventListener("click", function (e) {
+    if (!e.target.closest("#v3bewrite")) return;
+    writing = true; sync();
+    setTimeout(function () { try { ta.focus(); } catch (x) {} }, 30);
+  });
+  ta.addEventListener("input", sync);
+  new MutationObserver(function () { writing = false; sync(); }).observe(tc.querySelector("#dstamp") || tc, { childList: true });
+  new MutationObserver(function () { var on = tc.querySelector(".ttab.on"); if (!on || on.getAttribute("data-t") !== "blog") { writing = false; } sync(); }).observe(tc.querySelector(".ttabs"), { attributes: true, subtree: true, attributeFilter: ["class"] });
+  setInterval(sync, 700);  /* the story box is filled in when the trip loads */
+  sync();
+})();
