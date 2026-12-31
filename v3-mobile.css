@@ -764,3 +764,9 @@ body.mob:not(.obw) #ccard .v3cfl.fi{display:block}
 
 /* no "shared with friends" badge on stamp cards */
 #mob .mst .shr,#mob .mst.on .shr{display:none!important}
+
+/* stamps sort pill */
+#mob .msortr{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}
+#mob .msort{display:inline-flex;align-items:center;gap:6px;border:1px solid #ece6d6;background:#fff;color:#6b6350;border-radius:999px;padding:6px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
+#mob .msort svg{color:#7a6228}
+#mob .msortr span{font-size:12px;color:#a89c78}

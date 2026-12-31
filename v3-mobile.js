@@ -311,14 +311,24 @@
     }
 
     /* ---------- Stamps ---------- */
+    var SORTS = ["A\u2013Z", "Newest", "Most trips"];
+    function sortIx() { var v = 0; try { v = +localStorage.getItem("v3stampsort") || 0; } catch (e) {} return v >= 0 && v < 3 ? v : 0; }
+    function lastYr(c) { var m = 0; try { c.trips.forEach(function (t) { var d = Date.parse(t[2]), y = isNaN(d) ? new Date(+String(t[2]).slice(-4) || 0, 0, 1).getTime() : d; if (y > m) m = y; }); } catch (e) {} return m; }
+    function realN(c) { try { return c.trips.filter(function (t) { return !(typeof isBare === "function" && isBare(t)); }).length; } catch (e) { return 0; } }
+    function sortFn(ix) {
+        var az = function (a, b) { return String(a[0].name).localeCompare(String(b[0].name), undefined, { sensitivity: "base" }); };
+        if (ix === 1) return function (a, b) { return (lastYr(b[0]) - lastYr(a[0])) || az(a, b); };
+        if (ix === 2) return function (a, b) { return (realN(b[0]) - realN(a[0])) || az(a, b); };
+        return az;
+    }
     function drawStamps() {
         var U = upItems(), n = countries.length;
-        var h = '<div class="mstop"><div><div class="mk">YOUR STAMPS</div><b>' + n + (n === 1 ? " country" : " countries") + '</b></div><button type="button" class="maddt" data-a="add">+ Add a trip</button></div><div class="mgrid">';
+        var h = '<div class="mstop"><div><div class="mk">YOUR STAMPS</div><b>' + n + (n === 1 ? " country" : " countries") + '</b></div><button type="button" class="maddt" data-a="add">+ Add a trip</button></div><div class="msortr"><button type="button" class="msort" data-a="sort" aria-label="Change sort order: ' + SORTS[sortIx()] + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>' + SORTS[sortIx()] + '</button><span>Tap to change</span></div><div class="mgrid">';
         U.forEach(function (t) {
             var ix = UPT.indexOf(t), cn = labelOf(t[1]);
             h += '<div class="mst up" role="button" tabindex="0" data-u="' + ix + '" aria-label="Open ' + esc(t[0]) + ' trip"><div class="cc">UPCOMING</div><div class="cy">' + esc(t[0]) + '</div>' + (t[0] === cn ? "" : '<div class="co">' + esc(cn) + '</div>') + '<div class="dt">' + esc(t.range || "Dates to be decided") + '</div></div>';
         });
-        countries.map(function (c, i) { return [c, i]; }).sort(function (a, b) { return String(a[0].name).localeCompare(String(b[0].name), undefined, { sensitivity: "base" }); }).forEach(function (pr) {
+        countries.map(function (c, i) { return [c, i]; }).sort(sortFn(sortIx())).forEach(function (pr) {
             var c = pr[0], i = pr[1];
             var colr = hashPal(c.name), city = "";
             var nt = 0; try { nt = c.trips.filter(function (t) { return !(typeof isBare === "function" && isBare(t)); }).length; } catch (e) {}
@@ -717,6 +727,7 @@
         else if (act === "friends") { sub = "friends"; tab = "passport"; paint(true); var sc = $id("mS-friends"); if (sc) sc.scrollTop = 0; }
         else if (act === "back") { scStop(); ftab = "find"; SC.msg = ""; sub = null; paint(true); }
         else if (act === "add") { openAdd(); }
+        else if (act === "sort") { try { localStorage.setItem("v3stampsort", String((sortIx() + 1) % 3)); } catch (e) {} paint(true); }
         else if (act === "badges") { try { openBadges(); } catch (x) { console.warn(x); } }
         else if (act === "plan") { var ix = +a.getAttribute("data-i"); if (ix >= 0) openUpcoming(ix); }
         else if (act === "planadd") { openAdd(); try { addMode = "plan"; drawAdd(); } catch (x) {} }
