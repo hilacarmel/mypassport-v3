@@ -329,7 +329,7 @@
     }
     function drawStamps() {
         var U = upItems(), n = countries.length;
-        var h = '<div class="mstop"><div><div class="mk">YOUR STAMPS</div><b>' + n + (n === 1 ? " country" : " countries") + '</b></div><button type="button" class="maddt" data-a="add">+ Add a trip</button></div><div class="msortr"><button type="button" class="msort" data-a="sort" aria-label="Change sort order: ' + SORTS[sortIx()] + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>' + SORTS[sortIx()] + '</button><span>Tap to change</span></div><div class="mgrid">';
+        var h = '<div class="mstop"><div><div class="mk">YOUR STAMPS</div><b>' + n + (n === 1 ? " country" : " countries") + '</b></div><button type="button" class="maddt" data-a="add">+ Add a trip</button></div><div class="msortr"><button type="button" class="msort" data-a="sort" aria-label="Change sort order: ' + SORTS[sortIx()] + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>' + SORTS[sortIx()] + '</button></div><div class="mgrid">';
         U.forEach(function (t) {
             var ix = UPT.indexOf(t), cn = labelOf(t[1]);
             h += '<div class="mst up" role="button" tabindex="0" data-u="' + ix + '" aria-label="Open ' + esc(t[0]) + ' trip"><div class="cc">UPCOMING</div><div class="cy">' + esc(t[0]) + '</div>' + (t[0] === cn ? "" : '<div class="co">' + esc(cn) + '</div>') + '<div class="dt">' + esc(t.range || "Dates to be decided") + '</div></div>';
@@ -619,7 +619,7 @@
             var lab = document.createElement("div"); lab.className = "mfvh";
             lab.innerHTML = '<b>' + esc(n.split(" ")[0]) + "'s stamps</b><span>Friends only</span>";
             g.parentNode.insertBefore(lab, g);
-            var sr = document.createElement("div"); sr.innerHTML = '<div class="msortr"><button type="button" class="msort" data-a="fsort" aria-label="Change sort order"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>' + (window.V3FS ? V3FS.label() : "A\u2013Z") + '</button><span>Tap to change</span></div>'; sr = sr.firstChild;
+            var sr = document.createElement("div"); sr.innerHTML = '<div class="msortr"><button type="button" class="msort" data-a="fsort" aria-label="Change sort order"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/></svg>' + (window.V3FS ? V3FS.label() : "A\u2013Z") + '</button></div>'; sr = sr.firstChild;
             sr.querySelector(".msort").addEventListener("click", function () { V3FS.toggle(); box.innerHTML = ""; renderFV(); });
             g.parentNode.insertBefore(sr, g);
         }
