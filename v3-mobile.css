@@ -770,3 +770,9 @@ body.mob:not(.obw) #ccard .v3cfl.fi{display:block}
 #mob .msort{display:inline-flex;align-items:center;gap:6px;border:1px solid #ece6d6;background:#fff;color:#6b6350;border-radius:999px;padding:6px 12px;font:500 13px Inter,sans-serif;cursor:pointer}
 #mob .msort svg{color:#7a6228}
 #mob .msortr span{font-size:12px;color:#a89c78}
+
+/* sort pill on friend / stranger passports (these screens live outside #mob) */
+#fvw .msortr{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px}
+#fvw .msort{display:inline-flex;align-items:center;gap:6px;border:1px solid #ece6d6;background:#fff;color:#6b6350;border-radius:999px;padding:6px 12px;font:500 13px Inter,sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none}
+#fvw .msort svg{color:#7a6228}
+#fvw .msortr span{font:400 12px Inter,sans-serif;color:#a89c78}
