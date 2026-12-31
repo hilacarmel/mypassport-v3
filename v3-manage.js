@@ -220,6 +220,8 @@
         if (cf) return;
         var x = hitAt(e, ".v3sx");
         if (!x) return;
+        /* On the phone the stamp grid stays drawn under the trip pages, so a position test can hit an X that is not under your finger. Only react when the tap really is on that X. */
+        if (document.body.classList.contains("mob") && !(e.target && e.target.closest && e.target.closest(".v3sx"))) return;
         e.stopPropagation(); e.preventDefault();
         var sw = x.closest(".sw"), c = countries[+sw.getAttribute("data-i")];
         if (c) askRemove(c);
