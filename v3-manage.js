@@ -137,7 +137,7 @@
             var pr = await db.from("photos").select("cloudinary_public_id").in("trip_id", tids).eq("user_id", me);
             var sr = await db.from("stories").select("cloudinary_public_id").in("trip_id", tids).eq("user_id", me);
             var ids = [].concat((pr.data || []), (sr.data || [])).map(function (x) { return x.cloudinary_public_id; }).filter(Boolean);
-            for (var k = 0; k < ids.length; k++) { try { await V3S.cloudDelete(ids[k]); } catch (e) { console.warn("cloud delete", e); } }
+            for (var k = 0; k < ids.length; k++) { try { if (!(await V3S.stillUsed(ids[k], [], tids))) await V3S.cloudDelete(ids[k]); } catch (e) { console.warn("cloud delete", e); } }
             var d1 = await db.from("trips").delete().in("id", tids).eq("user_id", me).select("id");
             if (d1.error) throw d1.error;
         }

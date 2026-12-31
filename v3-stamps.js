@@ -65,6 +65,17 @@
         }
         return out;
     }
+    /* A picture file can be used by more than one row (a photo added to a second trip, a story, ...). Only delete the file when nothing else points at it. */
+    async function stillUsed(pid, skipPhotoIds, skipTripIds) {
+        try {
+            var a = await db.from("photos").select("id,trip_id").eq("cloudinary_public_id", pid);
+            var b = await db.from("stories").select("id,trip_id").eq("cloudinary_public_id", pid);
+            if (a.error || b.error) return true;   /* can't tell: keep the file */
+            var used = (a.data || []).some(function (r) { return (skipPhotoIds || []).indexOf(r.id) < 0 && (skipTripIds || []).indexOf(r.trip_id) < 0; });
+            if (used) return true;
+            return (b.data || []).some(function (r) { return (skipTripIds || []).indexOf(r.trip_id) < 0; });
+        } catch (e) { return true; }
+    }
     function redraw() { try { if (!$id("detail").hidden) drawDetail(); } catch (e) {} }
 
     /* ---------- load existing photos for every trip ---------- */
@@ -487,7 +498,7 @@
         b.disabled = true; b.textContent = "Deleting...";
         try {
             var pid = ph.rec.cloudinary_public_id;
-            if (pid) { try { await cloudAction({ action: "delete", publicId: pid }); } catch (e) { console.warn("cloud delete", e); } }
+            if (pid && !(await stillUsed(pid, [ph.rec.id], []))) { try { await cloudAction({ action: "delete", publicId: pid }); } catch (e) { console.warn("cloud delete", e); } }
             var r = await db.from("photos").delete().eq("id", ph.rec.id).eq("user_id", ME.id).select("id");
             if (r.error) throw r.error;
             var st = ST[key(curStamp)];
@@ -728,6 +739,7 @@
         resolve: resolveUrls, lastError: function () { return resolveUrls.lastError; },
         ensureTrip: function (pl) { return ensureTrip(pl); },
         cloudDelete: function (pid) { return cloudAction({ action: "delete", publicId: pid }); },
+        stillUsed: function (pid, skipPhotos, skipTrips) { return stillUsed(pid, skipPhotos, skipTrips); },
         start: function (user) { ME = user; setTimeout(function () { loadMine().catch(function (e) { console.warn(e); }); }, 1500); },
         load: function (places) { return load(places).catch(function (e) { console.warn("photo load failed", e); }).then(function () { return loadSharing(places); }).then(function () { return loadStories(places); }).catch(function (e) { console.warn("story load failed", e); }); }
     };
