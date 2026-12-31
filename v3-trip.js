@@ -173,7 +173,7 @@
   }
   function clear() { pick = -1; var o = tc.querySelectorAll("#pgrid .ptile.v3pick"); for (var i = 0; i < o.length; i++) o[i].classList.remove("v3pick"); bar(false); }
   window.addEventListener("click", function (e) {
-    var t = e.target; if (!t || !t.closest || !tc.classList.contains("v3reorder")) return;
+    var t = e.target; if (!t || !t.closest || !tc.classList.contains("v3reorder") || tc.classList.contains("v3sel")) return;
     var pb = t.closest("#v3pbar button");
     if (pb) {
       e.stopPropagation(); e.preventDefault();
@@ -219,7 +219,7 @@
     st = null;
   }
   window.addEventListener("pointerdown", function (e) {
-    if (!tc.classList.contains("v3reorder") || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (!tc.classList.contains("v3reorder") || tc.classList.contains("v3sel") || (e.pointerType === "mouse" && e.button !== 0)) return;
     var tile = e.target && e.target.closest && e.target.closest("#pgrid .ptile"); if (!tile) return;
     tile.draggable = false;  /* stop the browser's own drag so our pointer drag works */
     var grip = !!(e.target.closest && e.target.closest(".v3grip"));
@@ -494,4 +494,132 @@
   }
   new MutationObserver(scan).observe(grid, { childList: true });
   scan();
+})();
+
+
+/* Edit trip: select photos and delete several at once (also finds the ones whose picture file is gone). */
+(function () {
+  var MP = window.MP; if (!MP) return;
+  var tc = document.getElementById("tcard"), g = document.getElementById("pgrid"); if (!tc || !g) return;
+  var bar = null, sel = {}, busy = false;
+  function photos() { var pl = MP.curStamp, st = pl && MP.ST[MP.key(pl)]; return (st && st.photosList) || []; }
+  function count() { return Object.keys(sel).length; }
+  function ensureBar() {
+    if (bar && bar.parentNode) return bar;
+    bar = document.createElement("div"); bar.id = "v3selbar";
+    g.parentNode.insertBefore(bar, g);
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button"); if (!b) return;
+      e.stopPropagation(); e.preventDefault();
+      var a = b.getAttribute("data-a");
+      if (a === "start") { tc.classList.add("v3sel"); sel = {}; paint(); }
+      else if (a === "cancel") { exit(); }
+      else if (a === "broken") { findBroken(); }
+      else if (a === "all") { photos().forEach(function (p, i) { sel[i] = 1; }); paint(); }
+      else if (a === "del") { confirmDel(); }
+      else if (a === "yes") { runDelete(); }
+      else if (a === "no") { paint(); }
+    });
+    return bar;
+  }
+  function exit() { if (tc.classList.contains("v3sel")) tc.classList.remove("v3sel"); sel = {}; busy = false; paint(); }
+  function paint(msg) {
+    var on = tc.classList.contains("v3reorder");
+    if (!on) { if (bar && bar.innerHTML) bar.innerHTML = ""; if (tc.classList.contains("v3sel")) tc.classList.remove("v3sel"); return; }
+    ensureBar();
+    var n = count();
+    if (!tc.classList.contains("v3sel")) { bar.innerHTML = '<button type="button" data-a="start" class="v3sb">Select photos to delete</button>'; }
+    else if (msg) { bar.innerHTML = '<span class="v3sm">' + msg + '</span>'; }
+    else {
+      bar.innerHTML = '<span class="v3sm">' + (n ? n + " selected" : "Tap photos to select") + '</span>' +
+        '<button type="button" data-a="broken" class="v3sb">Select broken</button>' +
+        '<button type="button" data-a="all" class="v3sb">All</button>' +
+        '<button type="button" data-a="cancel" class="v3sb">Cancel</button>' +
+        (n ? '<button type="button" data-a="del" class="v3sb red">Delete ' + n + '</button>' : "");
+    }
+    mark();
+  }
+  function confirmDel() {
+    var n = count(); if (!n) return;
+    bar.innerHTML = '<span class="v3sm">Delete ' + n + (n === 1 ? " photo" : " photos") + ' for good?</span><button type="button" data-a="no" class="v3sb">Keep</button><button type="button" data-a="yes" class="v3sb red">Delete</button>';
+  }
+  function mark() {
+    var ts = g.querySelectorAll(".ptile"), sl = tc.classList.contains("v3sel");
+    for (var i = 0; i < ts.length; i++) {
+      var i2 = +ts[i].getAttribute("data-i");
+      ts[i].classList.toggle("v3chk", sl && !!sel[i2]);
+    }
+  }
+  window.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest || !tc.classList.contains("v3sel")) return;
+    var tile = t.closest("#pgrid .ptile"); if (!tile) return;
+    e.stopPropagation(); e.preventDefault();
+    var i = +tile.getAttribute("data-i"); if (sel[i]) delete sel[i]; else sel[i] = 1;
+    paint();
+  }, true);
+  function findBroken() {
+    var L = photos(), bad = [], idx = 0, active = 0, done = 0;
+    paint("Checking photos...");
+    function next() {
+      while (active < 6 && idx < L.length) {
+        (function (i) {
+          active++;
+          var src = L[i].src;
+          if (!src) { bad.push(i); active--; done++; return; }
+          var im = new Image();
+          im.onload = function () { active--; done++; fin(); };
+          im.onerror = function () { bad.push(i); active--; done++; fin(); };
+          im.src = src;
+        })(idx++);
+      }
+      fin();
+    }
+    function fin() {
+      if (done < L.length) { if (idx < L.length && active < 6) next(); return; }
+      if (fin.d) return; fin.d = 1;
+      sel = {}; bad.forEach(function (i) { sel[i] = 1; });
+      paint();
+      if (!bad.length) { try { MP.showToast("No broken photos found."); } catch (e) {} }
+    }
+    next();
+  }
+  async function runDelete() {
+    if (busy) return; busy = true;
+    var L = photos(), idxs = Object.keys(sel).map(Number).sort(function (a, b) { return b - a; });
+    var db = (typeof passportDB !== "undefined") ? passportDB : window.passportDB, S = window.V3S, ok = 0, fail = 0, gone = [];
+    for (var k = 0; k < idxs.length; k++) {
+      var ph = L[idxs[k]]; if (!ph || !ph.rec) continue;
+      paint("Deleting " + (k + 1) + " of " + idxs.length + "...");
+      try {
+        var pid = ph.rec.cloudinary_public_id;
+        if (pid && S && !(await S.stillUsed(pid, [ph.rec.id], []))) { try { await S.cloudDelete(pid); } catch (e) { /* the file may already be gone */ } }
+        var r = await db.from("photos").delete().eq("id", ph.rec.id).select("id");
+        if (r.error) throw r.error;
+        ok++; gone.push(ph);
+      } catch (e) { fail++; console.warn("photo delete", e); }
+    }
+    var pl = MP.curStamp, st = pl && MP.ST[MP.key(pl)];
+    if (st) st.photosList = st.photosList.filter(function (p) { return gone.indexOf(p) < 0; });
+    busy = false; sel = {}; if (tc.classList.contains("v3sel")) tc.classList.remove("v3sel");
+    if (fail) { try { MP.showToast(ok + " deleted, " + fail + " could not be deleted. Reload to see what is left."); } catch (e) {} }
+    else { try { MP.showToast(ok + (ok === 1 ? " photo deleted." : " photos deleted.")); } catch (e) {} }
+    try { MP.drawDetail(); } catch (e) {}
+    setTimeout(function () { paint(); }, 50);
+  }
+  new MutationObserver(function () { paint(); }).observe(tc, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(function () { if (tc.classList.contains("v3sel")) mark(); }).observe(g, { childList: true });
+})();
+
+/* On the phone, the desktop book's hidden buttons must never catch taps meant for the app on top of them
+   (they test where a tap landed on screen, not what was tapped). Only count a hit if the tap really was on that element. */
+(function () {
+  var MP = window.MP; if (!MP || !MP.hitAt || MP.hitAt.v3safe) return;
+  var orig = MP.hitAt;
+  var safe = function (e, sel) {
+    var r = orig(e, sel);
+    if (r && document.body.classList.contains("mob") && e && e.target && e.target.nodeType === 1 && !(r === e.target || r.contains(e.target))) return null;
+    return r;
+  };
+  safe.v3safe = true;
+  MP.hitAt = safe;
 })();

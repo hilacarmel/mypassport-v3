@@ -717,3 +717,15 @@ body.mob:not(.obw) #itin .istop:has(.v3sconf):not(.v3ed) > span:not(.v3sact){pad
 body.mob:not(.obw) #itin .v3sq{white-space:nowrap}
 
 body.mob:not(.obw) #pgrid .ptile{background-color:#ece6d6}
+
+/* select & delete photos (Edit trip) */
+#v3selbar{display:none}
+body.mob:not(.obw) #tcard.v3reorder #v3selbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 10px;position:sticky;top:0;z-index:3;background:#fbf9f3;padding:8px 0}
+#v3selbar .v3sm{flex:1 1 100%;font:500 13px Inter,sans-serif;color:#6b6350}
+#v3selbar .v3sb{height:34px;padding:0 14px;border-radius:999px;border:1px solid #cbbf98;background:#fff;color:#7a6228;font:600 13px Inter,sans-serif;cursor:pointer}
+#v3selbar .v3sb.red{background:#a3374f;border-color:#a3374f;color:#fff}
+body.mob:not(.obw) #tcard.v3sel #pgrid .v3grip{display:none}
+body.mob:not(.obw) #tcard.v3sel #pgrid .ptile{cursor:pointer;touch-action:manipulation}
+body.mob:not(.obw) #tcard.v3sel #pgrid .ptile::after{content:"";position:absolute;top:7px;left:7px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(31,42,36,.28);box-sizing:border-box}
+body.mob:not(.obw) #tcard.v3sel #pgrid .ptile.v3chk{outline:3px solid #214a3a;outline-offset:-3px}
+body.mob:not(.obw) #tcard.v3sel #pgrid .ptile.v3chk::after{background:#214a3a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat;border-color:#fff}
