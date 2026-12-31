@@ -240,7 +240,7 @@
     if (t !== over) { if (over) over.classList.remove("v3over"); over = (t && t !== st.tile) ? t : null; if (over) over.classList.add("v3over"); }
   }, { capture: true, passive: false });
   function up(e) {
-    if (!st || e.pointerId !== st.id) return;
+    if (!st) return;
     var did = st.on, from = st.from, t = e.type === "pointerup" ? tileAt(e.clientX, e.clientY) : null;
     end();
     if (did) {
@@ -249,7 +249,14 @@
       if (to > -1 && to !== from) { try { if (window.V3M && V3M.movePhoto) V3M.movePhoto(from, to); } catch (x) { console.warn(x); } }
     }
   }
-  window.addEventListener("touchmove", function (e) { if (st && st.on && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+  window.addEventListener("touchmove", function (e) { if (st && st.on && tc.classList.contains("v3reorder") && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+  /* safety net: whatever happens, a finished touch or click ends any drag so scrolling is never left blocked */
+  function release() { if (st) { var was = st.on; end(); if (was) { swallow = true; setTimeout(function () { swallow = false; }, 400); } } }
+  window.addEventListener("touchend", release, true);
+  window.addEventListener("touchcancel", release, true);
+  window.addEventListener("mouseup", release, true);
+  window.addEventListener("blur", release);
+  new MutationObserver(function () { if (!tc.classList.contains("v3reorder")) end(); }).observe(tc, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("pointerup", up, true);
   window.addEventListener("pointercancel", up, true);
   window.addEventListener("click", function (e) { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
