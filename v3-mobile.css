@@ -683,3 +683,18 @@ body.mob:not(.obw) #itin .v3se:focus{border-color:#214a3a;box-shadow:0 0 0 3px r
 body.mob:not(.obw) #itin .v3se::selection{background:#f2e8c9;color:#1f2a24}
 body.mob:not(.obw) #itin .v3sdel{flex:0 0 auto;margin:10px 0 0;border:1px solid #e6c3cb;background:#fff;border-radius:999px;padding:7px 16px;color:#a3374f;font:600 13px Inter,sans-serif}
 body.mob:not(.obw) #itin .v3sdel.arm{border-color:#a3374f}
+
+/* time chip is obviously tappable; delete confirm row */
+body.mob:not(.obw) #itin .istop em[data-v3]{cursor:pointer}
+body.mob:not(.obw) #itin .istop:not(:has(.v3se)) em.v3nt{display:inline-flex;align-items:center;align-self:flex-start;gap:4px;border:1px dashed #cbbf98;border-radius:999px;padding:3px 9px;color:#7a6228;background:#fff;font-size:11px}
+body.mob:not(.obw) #itin .istop:not(:has(.v3se)) em.v3nt::before{content:"\1F551";font-size:11px}
+body.mob:not(.obw) #itin .istop:has(.v3se) em[data-v3]{flex:0 0 auto;width:auto;max-width:none;white-space:nowrap;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;align-self:flex-start;border:1px solid #cbbf98;border-radius:999px;padding:6px 13px;background:#fff;color:#214a3a;text-transform:none;letter-spacing:.02em;font:600 13px Inter,sans-serif;margin:0 0 8px}
+body.mob:not(.obw) #itin .istop:has(.v3se) em[data-v3]::before{content:"\1F551";font-size:13px}
+body.mob:not(.obw) #itin .istop:has(.v3se) em[data-v3]::after{content:"Change";font-weight:500;color:#7a6228;font-size:12px;border-left:1px solid #e3d9bd;padding-left:8px}
+body.mob:not(.obw) #itin .istop:has(.v3se) em.v3nt::after{content:""; border:0; padding:0}
+body.mob:not(.obw) #itin .istop:has(.v3se) em.v3nt{font-size:13px}
+body.mob:not(.obw) #itin .v3sconf{flex:0 0 100%;display:flex;align-items:center;gap:8px;margin-top:10px}
+body.mob:not(.obw) #itin .v3sq{flex:1;font:500 13px Inter,sans-serif;color:#6b6350}
+body.mob:not(.obw) #itin .v3sconf button{height:34px;padding:0 16px;border-radius:999px;font:600 13px Inter,sans-serif;cursor:pointer}
+body.mob:not(.obw) #itin .v3skeep{background:#fff;border:1px solid #cbbf98;color:#7a6228}
+body.mob:not(.obw) #itin .v3sgo{background:#a3374f;border:1px solid #a3374f;color:#fff}

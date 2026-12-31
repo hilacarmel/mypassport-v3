@@ -408,12 +408,26 @@
       if (em.getAttribute("data-v3")) { e.stopPropagation(); e.preventDefault(); openTime(em); }
       return;
     }
+    var go = t.closest("#itin .v3sgo");
+    if (go) {
+      e.stopPropagation(); e.preventDefault();
+      if (cur && cur.k) cur.k.arr.splice(cur.k.si, 1);
+      cur = null; try { MP.drawDetail(); } catch (x) { console.warn(x); }
+      return;
+    }
+    var keep = t.closest("#itin .v3skeep");
+    if (keep) {
+      e.stopPropagation(); e.preventDefault();
+      var cf = keep.closest(".v3sconf"), rw = cf.parentNode, b0 = document.createElement("button");
+      b0.type = "button"; b0.className = "v3sdel"; b0.textContent = "Delete stop"; rw.replaceChild(b0, cf);
+      return;
+    }
     var del = t.closest("#itin .v3sdel");
     if (del) {
       e.stopPropagation(); e.preventDefault();
-      if (del.getAttribute("data-arm") !== "1") { del.setAttribute("data-arm", "1"); del.textContent = "Tap again to delete"; del.classList.add("arm"); return; }
-      if (cur && cur.k) cur.k.arr.splice(cur.k.si, 1);
-      cur = null; try { MP.drawDetail(); } catch (x) { console.warn(x); }
+      var c = document.createElement("div"); c.className = "v3sconf";
+      c.innerHTML = '<span class="v3sq">Delete this stop?</span><button type="button" class="v3skeep">Keep</button><button type="button" class="v3sgo">Delete</button>';
+      del.parentNode.replaceChild(c, del);
       return;
     }
     var sp = t.closest("#itin .istop > span");
@@ -426,14 +440,14 @@
       row.classList.add("v3ed");
       sp.innerHTML = '<input class="v3se" maxlength="200" autocomplete="off">';
       var inp = sp.querySelector(".v3se"); inp.value = k.s.x || "";
-      var b = document.createElement("button"); b.type = "button"; b.className = "v3sdel"; b.textContent = "Delete"; row.appendChild(b);
+      var b = document.createElement("button"); b.type = "button"; b.className = "v3sdel"; b.textContent = "Delete stop"; row.appendChild(b);
       setTimeout(function () { try { inp.focus(); inp.select(); } catch (x) {} }, 20);
       return;
     }
     if (cur && !t.closest("#itin .istop.v3ed")) finish(true);
   }, true);
-  box.addEventListener("pointerdown", function (e) { if (e.target.closest && e.target.closest(".v3sdel")) e.preventDefault(); }, true);
-  box.addEventListener("mousedown", function (e) { if (e.target.closest && e.target.closest(".v3sdel")) e.preventDefault(); }, true);
+  box.addEventListener("pointerdown", function (e) { if (e.target.closest && e.target.closest(".v3sdel,.v3skeep,.v3sgo")) e.preventDefault(); }, true);
+  box.addEventListener("mousedown", function (e) { if (e.target.closest && e.target.closest(".v3sdel,.v3skeep,.v3sgo")) e.preventDefault(); }, true);
   box.addEventListener("keydown", function (e) {
     if (!e.target.classList || !e.target.classList.contains("v3se")) return;
     if (e.key === "Enter") { e.preventDefault(); finish(true); } else if (e.key === "Escape") { finish(false); }
