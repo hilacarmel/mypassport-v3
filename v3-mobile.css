@@ -673,3 +673,13 @@ body.mob:not(.obw) #itin .istop.v3ed{row-gap:0}
 #v3tsheet .v3tact button{flex:1;height:46px;border-radius:23px;font:600 15px Inter,sans-serif;cursor:pointer}
 #v3tsheet .v3tclr{background:transparent;border:1px solid #cbbf98;color:#7a6228}
 #v3tsheet .v3tok{background:#214a3a;border:1px solid #214a3a;color:#fff}
+
+/* stop editor: calmer card, green focus, tidy Delete pill */
+body.mob:not(.obw) #itin .istop:has(.v3se){background:#f5f0e4;border:1px solid #ece6d6;border-radius:14px;padding:12px 14px;margin:6px 0;flex-wrap:wrap;align-items:center}
+body.mob:not(.obw) #itin .istop:has(.v3se) em{flex:0 0 100%;margin:0 0 6px}
+body.mob:not(.obw) #itin .istop:has(.v3se) span{flex:1 1 100%}
+body.mob:not(.obw) #itin .v3se{border:1px solid #cbbf98;border-radius:10px;padding:10px 12px;box-shadow:none;outline:none;transition:border-color .15s,box-shadow .15s}
+body.mob:not(.obw) #itin .v3se:focus{border-color:#214a3a;box-shadow:0 0 0 3px rgba(33,74,58,.14)}
+body.mob:not(.obw) #itin .v3se::selection{background:#f2e8c9;color:#1f2a24}
+body.mob:not(.obw) #itin .v3sdel{flex:0 0 auto;margin:10px 0 0;border:1px solid #e6c3cb;background:#fff;border-radius:999px;padding:7px 16px;color:#a3374f;font:600 13px Inter,sans-serif}
+body.mob:not(.obw) #itin .v3sdel.arm{border-color:#a3374f}
